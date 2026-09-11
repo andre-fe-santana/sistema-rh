@@ -6,6 +6,8 @@
 
 3) Para ter os registros que eu coloquei no banco de dados, utilize o comando 'flask db upgrade' para rodar os migrations (historico de mudanças) no app
 
+4) Para rodar o servidor, execute o arquivo 'main.py'
+
 ---------
 
 ANOTAÇÕES

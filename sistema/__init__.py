@@ -5,6 +5,8 @@ from flask_migrate import Migrate
 
 from dotenv import load_dotenv
 
+load_dotenv()
+
 app = Flask(__name__)
 
 app.config['SQLALCHEMY_DATABASE_URI'] = os.getenv('DATABASE_URL') #definindo qual vai ser o endereco do banco de dados

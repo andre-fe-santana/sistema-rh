@@ -1,5 +1,12 @@
-from sistema import app
-from flask import render_template, url_for # render_template -> biblioteca para utilizar arquivos html | url_for -> atualiza rota de links no template html
+from sistema import app, db
+from flask import render_template, url_for , request , redirect 
+# render_template -> biblioteca para utilizar arquivos html
+# url_for -> atualiza rota de links no template html
+# request -> requisições de formularios
+
+from sistema.forms import FuncionarioForm
+from sistema.models import Funcionario
+from datetime import datetime, time
 
 @app.route("/")
 def homepage():
@@ -11,10 +18,62 @@ def login_page():
 
 @app.route("/inicio")
 def home():
+    agora = datetime.now()
+    hora = agora.hour
+
+    if 0 < hora < 12:
+        saudacao = "Bom dia"
+    elif 12 < hora < 18:
+        saudacao = "Boa tarde"
+    else:
+        saudacao = "Boa noite"
+
+    # saudacao = "Bom dia" if  0 < hora < 12  else  "Boa tarde" 
 
     context = {
         'name' : 'Angelo',
-        'username': 'angel'
+        'username': 'angel',
+        'hora': hora,
+        'saudacao': saudacao
     }
     
     return render_template('home.html', context=context)
+
+# CRUD [FUNCIONARIOS]
+
+# Create
+@app.route("/funcionarios/criar", methods=['GET', 'POST']) # Criar funcionarios
+def criarFuncionario():
+
+    form = FuncionarioForm()
+    context = {}
+
+    if form.validate_on_submit(): # se os dados estão de acordo
+        form.save()
+
+        return redirect(url_for('listarFuncionarios'))
+
+
+    return render_template('funcionarios/criar.html', context=context, form=form)
+
+# Read
+@app.route("/funcionarios", methods=['GET']) # methods é para dizer quais estão permitidos
+def listarFuncionarios():
+    if request.method == 'GET':
+        pesquisa = request.args.get('pesquisa')
+
+    query = Funcionario.query.order_by('nome_completo')
+    
+    if pesquisa: # se a pesquisa não estiver vazia
+         query = query.filter(Funcionario.nome_completo.ilike(f"%{pesquisa}%"))
+
+    dados = query.all()
+
+    total_funcionarios = Funcionario.query.filter_by(status = "ativo").count() # faz contagem de todos os registros de funcionários da tabela
+
+    context = {
+        'dados': dados,
+        'total_funcionarios': total_funcionarios
+    }
+
+    return render_template('funcionarios/listar.html', context=context)

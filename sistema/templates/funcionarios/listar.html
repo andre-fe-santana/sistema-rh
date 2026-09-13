@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Funcionários</title>
+</head>
+<body>
+    
+    <h1>Funcionários</h1>
+
+    <form method="get">
+        <label for="input-search">
+            <!-- nome ou matricula-->
+            <input type="text" id="input-search" name="pesquisa" placeholder="Procure por nome, matrícula ou CPF">
+
+            <button type="submit">Pesquisar</button>
+        </label>
+    </form>
+
+    <a href="{{url_for('criarFuncionario')}}">
+        <button>Criar Novo</button>
+    </a>
+
+    <p>Você pesquisou pelo funcionário(a): {{context['pesquisa']}}</p>
+
+    <p>Total (ativos): {{context['total_funcionarios']}} funcionários</p>
+    <table>
+        <thead>
+            <tr>ID</tr>
+            <tr>Nome Completo</tr>
+            <tr>Email</tr>
+            <tr>Nome_Social</tr>
+            <tr>Gênero</tr>
+            <tr>Raça</tr>
+            <tr>CPF</tr>
+            <tr>Data de Admissão</tr>
+            <tr>Data de Desligamento</tr>
+            <tr>PIS/PASEP</tr>
+            <tr>CEP</tr>
+            <tr>Endereco</tr>
+            <tr>Telefone Fixo</tr>
+            <tr>Celular</tr>
+            <tr>Acesso</tr>
+            <tr>Status</tr>
+        </thead>
+        <tbody>
+            {% for linha in context['dados'] %}
+
+            <tr>
+                <td>{{linha.ID}}</td>
+                <td>{{linha.nome_completo}}</td>
+                <td>{{linha.email}}</td>
+                <td>{{linha.nome_social}}</td>
+                <td>{{linha.genero}}</td>
+                <td>{{linha.raca}}</td>
+                <td>{{linha.cpf}}</td>
+                <td>{{linha.data_admissao}}</td>
+                <td>
+                    {% if linha.data_desligamento == None %}
+                        Trabalhando
+                    {% else %}
+                        {{linha.data_desligamento}}
+                    {% endif %}
+                </td>
+                <td>{{linha.pis_pasep}}</td>
+                <td>{{linha.cep}}</td>
+                <td>{{linha.endereco}}</td>
+                <td>{{linha.telfixo}}</td>
+                <td>{{linha.celular}}</td>
+                <td>{{linha.acesso}}</td>
+                <td>{{linha.status}}</td>
+
+            </tr>
+
+            {% endfor %}
+        </tbody>
+    </table>
+
+</body>
+</html>

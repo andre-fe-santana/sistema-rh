@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Novo Funcionário</title>
+</head>
+<body>
+    <h1>Criar Funcionário</h1>
+
+    <form method="post">
+
+        {{ form.csrf_token }}
+
+        {% if form.errors %}
+        <ul class="errors">
+            {% for field_name, error_messages in form.errors.items() %}
+            {% for error in error_messages %}
+            <li style="color: red;"><strong>{{ field_name.title() }}:</strong> {{ error }}</li>
+            {% endfor %}
+            {% endfor %}
+        </ul>
+        {% endif %}
+
+
+        <fieldset>
+            <legend>Dados Pessoais</legend>
+            
+            {{ form.nome_completo.label(class="form-label") }} {{ form.nome_completo(class="form-input") }}
+            {{ form.nome_social.label(class="form-label") }} {{ form.nome_social(class="form-input") }}
+            {{ form.raca.label(class="form-label") }} {{ form.raca(class="form-input") }}
+            {{ form.genero.label(class="form-label") }} {{ form.genero(class="form-input") }}
+
+
+        </fieldset>
+
+        <fieldset>
+            <legend>Dados Governamentais</legend>
+            
+            {{ form.cpf.label(class="form-label") }} {{ form.cpf(class="form-input") }}
+            {{ form.pispasep.label(class="form-label") }} {{ form.pispasep(class="form-input") }}
+
+        </fieldset>
+
+        <fieldset>
+            <legend>Endereço</legend>
+
+            {{ form.cep.label(class="form-label") }} {{ form.cep(class="form-input") }}
+            {{ form.endereco.label(class="form-label") }} {{ form.endereco(class="form-input") }}
+
+        </fieldset>
+
+        <fieldset>
+            <legend>Conta no sistema</legend>
+
+            {{ form.email.label(class="form-label") }} {{ form.email(class="form-input") }}
+            {{ form.telfixo.label(class="form-label") }} {{ form.telfixo(class="form-input") }}
+            {{ form.celular.label(class="form-label") }} {{ form.celular(class="form-input") }}
+            {{ form.data_admissao.label(class="form-label") }} {{ form.data_admissao(class="form-input") }}
+            {{ form.acesso.label(class="form-label") }} {{ form.acesso(class="form-input") }}
+
+        </fieldset>
+
+        {{ form.submit }}
+
+
+        
+
+    </form>
+</body>
+</html>

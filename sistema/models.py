@@ -8,7 +8,7 @@ class Funcionario(db.Model):
     nome_social = db.Column(db.String(240))
     genero = db.Column(db.String(16), nullable=False)
     raca = db.Column(db.String(10), nullable=False)
-    cpf = db.Column(db.String(11), unique=True, nullable=False)
+    cpf = db.Column(db.String(14), unique=True, nullable=False)
     data_admissao = db.Column(db.Date, nullable=False)
     data_desligamento = db.Column(db.Date)
     pis_pasep = db.Column(db.String(13), unique=True, nullable=False )
@@ -18,6 +18,7 @@ class Funcionario(db.Model):
     celular = db.Column(db.String(17), nullable=False)
     acesso = db.Column(db.String(10), nullable=False)
     status = db.Column(db.String(15), nullable=False)
+
 
 # SALARIO
 

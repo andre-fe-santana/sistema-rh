@@ -1,10 +1,10 @@
 from flask_wtf import FlaskForm
-from wtforms import StringField, IntegerField, DateField, SelectField, FileField, PasswordField, SubmitField, TextAreaField, TelField # quais campos serão usados no formulario
+from wtforms import StringField, IntegerField, DecimalField, DateField, SelectField, FileField, PasswordField, SubmitField, TextAreaField, TelField, TimeField # quais campos serão usados no formulario
 from wtforms.validators import DataRequired, Email, Length
 from datetime import date
 
 from sistema import db
-from sistema.models import Funcionario
+from sistema.models import *
 
 class FuncionarioForm(FlaskForm):
 
@@ -86,8 +86,22 @@ class FuncionarioForm(FlaskForm):
         choices=[('comum', 'comum'), ('admin', 'admin')], 
         validators=[DataRequired()]
         )
+
+    contrato_id = SelectField('Contrato*', coerce=int, validators=[DataRequired()])    
+    setor_id = SelectField('Setor*', coerce=int, validators=[DataRequired()])
+    filial_id = SelectField('Filial*', coerce=int, validators=[DataRequired()])
+    equipe_id = SelectField('Equipe*', coerce=int, validators=[DataRequired()])
     
     submit = SubmitField('Criar Funcionário')
+
+    #Popula os selects com as opções no banco de dados
+    def __init__(self, *args, **kwargs):
+        super(FuncionarioForm, self).__init__(*args, **kwargs)
+
+        self.contrato_id.choices = [(s.id_contrato, s.tipocontrato_id) for s in Contrato.query.filter_by(status='ativo').all()]
+        self.setor_id.choices = [(s.id_setor, s.nome) for s in Setor.query.filter_by(status='ativo').all()]
+        self.filial_id.choices = [(f.id_filial, f.titulo) for f in Filial.query.filter_by(status='ativo').all()]
+        self.equipe_id.choices = [(e.id_equipe, e.titulo) for e in Equipe.query.filter_by(status='ativo').all()]
 
     def save(self):
         
@@ -106,12 +120,386 @@ class FuncionarioForm(FlaskForm):
             telfixo = self.telfixo.data,
             celular = self.celular.data,
             acesso = self.acesso.data,
-            status = 'ativo'
+            status = 'ativo',
+
+            contrato = self.contrato_id.data,
+            setor = self.setor_id.data,
+            filial = self.filial_id.data,
+            equipe = self.equipe_id.data,
 
         )
 
         db.session.add(funcionario)
         db.session.commit()
+
+# -- SALARIO  --
+
+class SalarioForm(FlaskForm):
+
+    valor_bruto =  DecimalField(
+        'Valor Bruto*',
+        render_kw={"placeholder", "R$"},
+        validators=[
+            DataRequired(),
+            Length(max=6)
+        ]
+    )
+
+    desconto_irpf =  DecimalField(
+        'Desconto IRPF* (%)',
+        render_kw={"placeholder", "Ex: 8%"},
+        validators=[
+            DataRequired(),
+            Length(max=2)
+        ]
+    )
+
+    desconto_inss =  DecimalField(
+        'Desconto INSS* (%)',
+        render_kw={"placeholder", "7,5%"},
+        validators=[
+            DataRequired(),
+            Length(max=2)
+        ]
+    )
+
+    desconto_vt =  DecimalField(
+        'Desconto Vale Transporte* (%)',
+        render_kw={"placeholder", "6%"},
+        validators=[
+            DataRequired(),
+            Length(max=2)
+        ]
+    )
+
+    desconto_va =  DecimalField(
+        'Desconto Vale Alimentação* (%)',
+        render_kw={"placeholder", "4%"},
+        validators=[
+            DataRequired(),
+            Length(max=2)
+        ]
+    )
+
+    desconto_vr =  DecimalField(
+        'Desconto Vale Refeição* (%)',
+        render_kw={"placeholder", "3%"},
+        validators=[
+            DataRequired(),
+            Length(max=2)
+        ]
+    )
+
+    valor_liquido =  DecimalField(
+        'Valor Final* (%)',
+        render_kw={"placeholder", "R$"},
+        validators=[
+            DataRequired(),
+            Length(max=6)
+        ]
+    )
+
+    data_inicio = DateField(
+        'Data de Início',
+        validators=[
+            DataRequired()
+        ]
+    )
+
+    funcionario_id = SelectField('Funcionario*', coerce=int, validators=[DataRequired()])    
+    
+    submit = SubmitField('Criar Salário')
+
+    #Popula os selects com as opções no banco de dados
+    def __init__(self, *args, **kwargs):
+        super(SalarioForm, self).__init__(*args, **kwargs)
+
+        self.funcionario_id.choices = [(f.id, f.nome_completo) for f in Funcionario.query.filter_by(status='ativo').all()]
+
+# -- BENEFICIOS --
+
+class OperadoraForm (FlaskForm):
+    
+    nome = StringField(
+        'Operadora do Benefício',
+        validators=[
+            DataRequired()
+        ]
+    )
+
+    submit = SubmitField('Cadastrar Benefício')
+
+class BeneficioForm (FlaskForm):
+
+    tipo = SelectField(
+        'Tipo do Benefício',
+        choices=[('', '-- Tipo --'), ('vt', 'Vale Transporte'), ('va', 'Vale Alimentação'), ('vr', 'Vale Refeição')],
+        validators=[
+            DataRequired()
+        ]
+    )
+
+    operadora_id = SelectField('Operadora*', coerce=int, validators=[DataRequired()])
+
+    submit = SubmitField('Cadastrar Benefício')
+
+    def __init__(self, *args, **kwargs):
+        super(SalarioForm, self).__init__(*args, **kwargs)
+
+        self.operadora_id.choices = [(o.id_operadora, o.nome_completo) for o in Operadora.query.filter_by(status='ativo').all()]
+
+## CRIAR FORMULARIO DE HISTORICO DE BENEFICIOS
+
+# -- DEPENDENTES --
+
+class DependenteForm(FlaskForm):
+
+    nome_completo = StringField(
+    'Nome Completo*',
+    validators=[
+        DataRequired(),
+        Length(max=200)
+        ]
+    )
+
+    cpf = StringField('CPF*', 
+        render_kw={'placeholder': '000.000.000-00'},
+        validators=[
+            DataRequired(),
+            Length(min=9, max=14)
+        ])
+    
+
+    funcionario_id = SelectField('Funcionario*', coerce=int, validators=[DataRequired()])    
+    
+    submit = SubmitField('Cadastrar Dependente')
+
+    #Popula os selects com as opções no banco de dados
+    def __init__(self, *args, **kwargs):
+        super(SalarioForm, self).__init__(*args, **kwargs)
+
+        self.funcionario_id.choices = [(f.id, f.nome_completo) for f in Funcionario.query.filter_by(status='ativo').all()]
+
+# -- CARGO --
+
+class CargoForm(FlaskForm):
+
+    titulo = StringField(
+    'Título do Cargo*',
+    validators=[
+        DataRequired(),
+        Length(max=100)
+        ]
+    )
+
+    submit = SubmitField('Cadastrar Cargo')
+
+
+    # CRIAR O FORM DE HISTORICO DE CARGO
+
+# -- ORGANOGRAMA --
+
+class SetorForm(FlaskForm):
+
+    nome = StringField(
+    'Nome do Setor*',
+    validators=[
+        DataRequired(),
+        Length(max=100)
+        ]
+    )
+
+    submit = SubmitField('Novo Setor')
+
+
+class EquipeForm(FlaskForm):
+
+    nome = StringField(
+    'Nome do Setor*',
+    validators=[
+        DataRequired(),
+        Length(max=100)
+        ]
+    )
+
+    submit = SubmitField('Cadastrar Equipe')
+
+
+class FiialForm(FlaskForm):
+
+    titulo = StringField(
+    'Título da Filial*',
+    render_kw={'placeholder': 'Título'},
+    validators=[
+        DataRequired(),
+        Length(max=100)
+        ]
+    )
+
+    cep = StringField(
+        'CEP*', 
+        render_kw={'placeholder': '99999-999'},
+        validators=[
+            DataRequired(),
+            Length(min=8, max=11)
+    ])
+
+    logradouro = StringField(
+    'Logradouro*',
+    render_kw={'placeholder': 'Rua, Avenida, Estrada...'},
+    validators=[
+        DataRequired(),
+        Length(max=100)
+        ]
+    )
+
+    numero = IntegerField(
+    'Numero',
+    render_kw={'placeholder': 'Ex: 55'},
+    validators=[
+        Length(max=10)
+        ]
+    )
+
+    bairro = StringField(
+    'Bairro*',
+    render_kw={'placeholder': 'Bairro'},
+    validators=[
+        DataRequired(),
+        Length(max=150)
+        ]
+    )
+
+    cidade = StringField(
+    'Cidade*',
+    render_kw={'placeholder': 'Cidade'},
+    validators=[
+        DataRequired(),
+        Length(max=150)
+        ]
+    )
+
+    estado = StringField(
+    'Estado*',
+    render_kw={'placeholder': 'Estado'},
+    validators=[
+        DataRequired(),
+        Length(max=100)
+        ]
+    )
+
+    submit = SubmitField('Cadastrar Filial')
+
+
+    # -- CONTRATO --
+
+    class TipoContratoForm(FlaskForm):
+        
+        titulo = StringField(
+        'Tipo*',
+        render_kw={'placeholder': 'Título'},
+        validators=[
+            DataRequired(),
+            Length(max=100)
+            ]
+        )
+        
+        submit = SubmitField('Cadastrar Tipo')
+
+
+    class EmpresaTerceiraForm (FlaskForm):
+        
+        nome_fantasia = StringField(
+        'Nome Fantasia*',
+        render_kw={'placeholder': 'Título'},
+        validators=[
+            DataRequired(),
+            Length(max=120)
+            ]
+        )
+
+        cnpj = StringField(
+        'CNPJ*',
+        render_kw={'placeholder': 'XX.XXX.XXX/XXXX-XX'},
+        validators=[
+            DataRequired(),
+            Length(min=14, max=18)
+            ]
+        )
+
+        email = StringField(
+            'Email*',
+            render_kw={'placeholder': 'exemplo@gmail.com'},
+            validators=[
+            DataRequired(),
+            Email()
+            ]
+        )
+
+        telfixo = TelField ('Telefone Fixo*', 
+        render_kw={'placeholder': '(99)9999-9999'},
+        validators=[
+        DataRequired(),
+        Length(min=10, max=13)
+        ])
+
+        celular = TelField ('Celular*', 
+            render_kw={'placeholder': '(99)99999-9999'},
+            validators=[
+            DataRequired(),
+            Length(min=11, max=17)
+        ])
+
+
+        submit = SubmitField('Cadastrar Empresa')
+
+    class JornadaForm (FlaskForm):
+
+        hora_inicio = TimeField(
+            'Início*',
+            validators=[
+                DataRequired()
+            ]
+        )
+
+        hora_fim = TimeField(
+            'Término*',
+            validators=[
+                DataRequired()
+            ]
+        )
+
+        hora_inicio = TimeField(
+            'Ida ao Almoço*',
+            validators=[
+                DataRequired()
+            ]
+        )
+        hora_inicio = TimeField(
+            'Volta do Almoço*',
+            validators=[
+                DataRequired()
+            ]
+        )
+
+        submit = SubmitField('Cadastrar Jornada')
+
+    
+    # CRIAR FORMULARIO DE CONTRATO
+
+
+
+
+
+    
+    
+
+
+
+ 
+    
+
+
 
     
 

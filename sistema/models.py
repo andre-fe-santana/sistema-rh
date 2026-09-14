@@ -1,9 +1,13 @@
 from sistema import db
 from datetime import datetime, date
 
+# --- FUNCIONARIO ---
+
 class Funcionario(db.Model):
+    __tablename__ = 'funcionario'
+
     id = db.Column(db.Integer, primary_key=True)
-    nome_completo = db.Column(db.String(240), nullable=False) # nulbable = False (NOT NULL)
+    nome_completo = db.Column(db.String(240), nullable=False)
     email = db.Column(db.String(120), nullable=False, unique=True)
     nome_social = db.Column(db.String(240))
     genero = db.Column(db.String(16), nullable=False)
@@ -11,90 +15,162 @@ class Funcionario(db.Model):
     cpf = db.Column(db.String(14), unique=True, nullable=False)
     data_admissao = db.Column(db.Date, nullable=False)
     data_desligamento = db.Column(db.Date)
-    pis_pasep = db.Column(db.String(13), unique=True, nullable=False )
+    pis_pasep = db.Column(db.String(15), unique=True, nullable=False)
     cep = db.Column(db.String(9), nullable=False)
-    endereco = db.Column(db.String(), nullable=False)
+    endereco = db.Column(db.Text, nullable=False)
     telfixo = db.Column(db.String(13), nullable=False)
     celular = db.Column(db.String(17), nullable=False)
     acesso = db.Column(db.String(10), nullable=False)
     status = db.Column(db.String(15), nullable=False)
+    
+    contrato_id = db.Column(db.Integer, db.ForeignKey('contrato.id_contrato'), nullable=True)
+    setor_id = db.Column(db.Integer, db.ForeignKey('setor.id_setor'), nullable=True)
+    filial_id = db.Column(db.Integer, db.ForeignKey('filial.id_filial'), nullable=True)
+    equipe_id = db.Column(db.Integer, db.ForeignKey('equipe.id_equipe'), nullable=True)
 
 
-# SALARIO
+# --- SALARIO ---
 
-class Salario (db.Model):
-    id_salario = db.Column(db.Integer, primary_key = True)
+class Salario(db.Model):
+    __tablename__ = 'salario'
+
+    id_salario = db.Column(db.Integer, primary_key=True)
     valor_bruto = db.Column(db.Float, nullable=False)
-    desconto_fgts = db.Column(db.Float, nullable=False)
     desconto_irpf = db.Column(db.Float, nullable=False)
+    desconto_inss = db.Column(db.Float, nullable=False)
+    desconto_vt = db.Column(db.Float, nullable=False)
+    desconto_va = db.Column(db.Float, nullable=False)
+    desconto_vr = db.Column(db.Float, nullable=False)
     valor_liquido = db.Column(db.Float, nullable=False)
-    data_criacao = db.Column(db.Date, nullable=False, default=date.today())
-    data_criacao = db.Column(db.Date)
+    data_inicio = data_criacao = db.Column(db.Date, nullable=False)
+    data_fim = data_criacao = db.Column(db.Date, nullable=False)
+    data_criacao = db.Column(db.Date, nullable=False, default=date.today)
+    ativo = db.Column(db.Boolean, default=True)
+    
+    funcionario_id = db.Column(db.Integer, db.ForeignKey('funcionario.id'), nullable=False)
+    funcionario = db.relationship('Funcionario', backref='salarios')
 
-# BENEFICIOS
 
-class HistoricoBeneficio (db.Model):
-    id_historico_cargo = db.Column(db.Integer, primary_key = True)
+# --- BENEFICIOS E OPERADORA ---
+
+class Operadora(db.Model):
+    __tablename__ = 'operadora'
+
+    id_operadora = db.Column(db.Integer, primary_key=True)
+    nome = db.Column(db.String(64), nullable=False)
+    data_criacao = db.Column(db.Date, nullable=False, default=date.today)
+    status = db.Column(db.String(16))
+
+    beneficios = db.relationship('Beneficio', backref='operadora', lazy=True)
+
+
+class Beneficio(db.Model):
+    __tablename__ = 'beneficio' 
+    
+    id_beneficio = db.Column(db.Integer, primary_key=True)
+    tipo = db.Column(db.String(64), nullable=False)
+    data_criacao = db.Column(db.Date, nullable=False, default=date.today)
+    status = db.Column(db.String(16))
+
+    operadora_id = db.Column(db.Integer, db.ForeignKey('operadora.id_operadora'), nullable=False)
+
+
+class HistoricoBeneficio(db.Model):
+    __tablename__ = 'historico_beneficio'
+
+    id_historico_beneficio = db.Column(db.Integer, primary_key=True)
     valor = db.Column(db.Float)
     data_inicio = db.Column(db.Date)
     data_fim = db.Column(db.Date)
-    ativo = db.Column(db.Boolean)
+    ativo = db.Column(db.Boolean, default=True)
 
-class Beneficio (db.Model):
-    id_beneficio = db.Column(db.Integer, primary_key = True)
-    tipo = db.Column(db.String(64))
-    data_criacao = db.Column(db.Date, nullable=False, default=date.today())
+    beneficio_id = db.Column(db.Integer, db.ForeignKey('beneficio.id_beneficio'), nullable=False)
+    funcionario_id = db.Column(db.Integer, db.ForeignKey('funcionario.id'), nullable=False)
+
+    beneficio = db.relationship('Beneficio', backref='historico_beneficios')
+    funcionario = db.relationship('Funcionario', backref='historico_beneficios')
+
+
+# --- DEPENDENTES ---
+
+class Dependentes(db.Model):
+    __tablename__ = 'dependentes'
+
+    id_dependente = db.Column(db.Integer, primary_key=True)
+    nome_completo = db.Column(db.String(200), nullable=False)
+    cpf = db.Column(db.String(14))
+    data_criacao = db.Column(db.Date, nullable=False, default=date.today)
     status = db.Column(db.String(16))
 
-class Operadora (db.Model):
-    id_operadora = db.Column(db.Integer, primary_key = True)
-    nome = db.Column(db.String(64))
-    data_criacao = db.Column(db.Date, nullable=False, default=date.today())
-    status = db.Column(db.String(16))
+    funcionario_id = db.Column(db.Integer, db.ForeignKey('funcionario.id'), nullable=False)
+    funcionario = db.relationship('Funcionario', backref='dependentes')
 
-class Dependentes (db.Model):
-    id_dependente = db.Column(db.Integer, primary_key = True)
-    nome_completo = db.Column(db.String(200))
-    cpf = db.Column(db.String(16))
-    cpf = db.Column(db.String(64))
-    data_criacao = db.Column(db.Date, nullable=False, default=date.today())
-    status = db.Column(db.String(16))
 
-# CARGO
+# --- CARGO ---
 
-class HistoricoCargo (db.Model):
-    id_historico_cargo = db.Column(db.Integer, primary_key = True)
-    data_criacao = db.Column(db.Date, nullable=False, default=date.today())
-    data_fim = db.Column(db.Date)
-    status = db.Column(db.String(12))
+class Cargo(db.Model):
+    __tablename__ = 'cargo'
 
-class Cargo (db.Model):
-    id_cargo = db.Column(db.Integer, primary_key = True)
+    id_cargo = db.Column(db.Integer, primary_key=True)
     titulo = db.Column(db.String(120), nullable=False)
-    data_criacao = db.Column(db.Date, nullable=False, default=date.today())
+    data_criacao = db.Column(db.Date, nullable=False, default=date.today)
     status = db.Column(db.String(15), nullable=False)
 
-# PONTO
 
-class Ponto (db.Model):
-    id_ponto = db.Column(db.Integer, primary_key = True)
-    data_registro = db.Column(db.Date, nullable=False, default=datetime.now())
+class HistoricoCargo(db.Model):
+    __tablename__ = 'historico_cargo'
 
-# ORGANOGRAMA
+    id_historico_cargo = db.Column(db.Integer, primary_key=True)
+    data_criacao = db.Column(db.Date, nullable=False, default=date.today)
+    data_fim = db.Column(db.Date)
+    ativo = db.Column(db.Boolean, default=True)
 
-class Setor (db.Model):
+    cargo_id = db.Column(db.Integer, db.ForeignKey('cargo.id_cargo'), nullable=False)
+    funcionario_id = db.Column(db.Integer, db.ForeignKey('funcionario.id'), nullable=False)
+
+    cargo = db.relationship('Cargo', backref='historico_cargos')
+    funcionario = db.relationship('Funcionario', backref='historico_cargos')
+
+
+# --- PONTO ---
+
+class Ponto(db.Model):
+    __tablename__ = 'ponto'
+
+    id_ponto = db.Column(db.Integer, primary_key=True)
+    data_registro = db.Column(db.DateTime, nullable=False, default=datetime.now)
+
+    funcionario_id = db.Column(db.Integer, db.ForeignKey('funcionario.id'), nullable=False)
+    funcionario = db.relationship('Funcionario', backref='pontos')
+
+
+# --- ORGANOGRAMA ---
+
+class Setor(db.Model):
+    __tablename__ = 'setor'
+    
     id_setor = db.Column(db.Integer, primary_key=True)
     nome = db.Column(db.String(64), nullable=False)
-    data_criacao = db.Column(db.Date, nullable=False, default=date.today())
+    data_criacao = db.Column(db.Date, nullable=False, default=date.today)
     status = db.Column(db.String(10), nullable=False)
 
-class Equipe (db.Model):
-    id_setor = db.Column(db.Integer, primary_key=True)
+    funcionarios = db.relationship('Funcionario', backref='setor', lazy=True)
+
+
+class Equipe(db.Model):
+    __tablename__ = 'equipe'
+
+    id_equipe = db.Column(db.Integer, primary_key=True)
     titulo = db.Column(db.String(64), nullable=False)
-    data_criacao = db.Column(db.Date, nullable=False, default=date.today())
+    data_criacao = db.Column(db.Date, nullable=False, default=date.today)
     status = db.Column(db.String(10), nullable=False)
 
-class Filial (db.Model):
+    funcionarios = db.relationship('Funcionario', backref='equipe', lazy=True)
+
+
+class Filial(db.Model):
+    __tablename__ = 'filial'
+
     id_filial = db.Column(db.Integer, primary_key=True)
     titulo = db.Column(db.String(64), nullable=False)
     logradouro = db.Column(db.String(120), nullable=False)
@@ -102,33 +178,59 @@ class Filial (db.Model):
     bairro = db.Column(db.String(64), nullable=False)
     cidade = db.Column(db.String(36), nullable=False)
     estado = db.Column(db.String(36), nullable=False)
-    data_criacao = db.Column(db.Date, nullable=False, default=date.today())
+    data_criacao = db.Column(db.Date, nullable=False, default=date.today)
     status = db.Column(db.String(10), nullable=False)
 
-# CONTRATO
+    funcionarios = db.relationship('Funcionario', backref='filial', lazy=True)
 
-class Contrato(db.Model):
-    id_contrato = db.Column(db.Integer, primary_key=True)
-    data_criacao = db.Column(db.Date, nullable=False, default=date.today())
-    status = db.Column(db.String(10), nullable=False)
 
-class TipoContrato (db.Model):
+# --- CONTRATO ---
+
+class TipoContrato(db.Model):
+    __tablename__ = 'tipo_contrato'
+
     id_tipo = db.Column(db.Integer, primary_key=True)
-    titulo = db.Column (db.String(120), nullable=False)
-    data_criacao = db.Column(db.Date, nullable=False, default=date.today())
+    titulo = db.Column(db.String(120), nullable=False)
+    data_criacao = db.Column(db.Date, nullable=False, default=date.today)
 
-class EmpresaTerceira (db.Model):
+    contratos = db.relationship('Contrato', backref='tipo_contrato', lazy=True)
+
+
+class EmpresaTerceira(db.Model):
+    __tablename__ = 'empresa_terceira'
+
     id_empresa = db.Column(db.Integer, primary_key=True)
     nome = db.Column(db.String(120), nullable=False)
     cnpj = db.Column(db.String(18), nullable=False)
-    data_criacao = db.Column(db.Date, nullable=False, default=date.today())
+    data_criacao = db.Column(db.Date, nullable=False, default=date.today)
     email = db.Column(db.String(200), nullable=False)
     telfixo = db.Column(db.String(13), nullable=False)
     celular = db.Column(db.String(17), nullable=False)
 
-class Jornada (db.Model):
+    contratos = db.relationship('Contrato', backref='empresa_terceira', lazy=True)
+
+
+class Jornada(db.Model):
+    __tablename__ = 'jornada'
+
     id_jornada = db.Column(db.Integer, primary_key=True)
     hora_inicio = db.Column(db.Time, nullable=False)
     hora_fim = db.Column(db.Time, nullable=False)
     almoco_inicio = db.Column(db.Time, nullable=False)
     almoco_fim = db.Column(db.Time, nullable=False)
+
+    contratos = db.relationship('Contrato', backref='jornada', lazy=True)
+
+
+class Contrato(db.Model):
+    __tablename__ = 'contrato'
+
+    id_contrato = db.Column(db.Integer, primary_key=True)
+    data_criacao = db.Column(db.Date, nullable=False, default=date.today)
+    status = db.Column(db.String(10), nullable=False)
+    
+    tipocontrato_id = db.Column(db.Integer, db.ForeignKey('tipo_contrato.id_tipo'), nullable=True)
+    empresaterceira_id = db.Column(db.Integer, db.ForeignKey('empresa_terceira.id_empresa'), nullable=True)
+    jornada_id = db.Column(db.Integer, db.ForeignKey('jornada.id_jornada'), nullable=True)
+
+    funcionarios = db.relationship('Funcionario', backref='contrato', lazy=True)

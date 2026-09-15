@@ -38,9 +38,9 @@
                 <th scope="col">Total de Membros</th>
             </thead>
             <tbody>
-                {% for equipe in context['dados'] %}
+                {% for equipe in context['equipes'] %}
                     <tr>
-                        <td scope="row">{{equipe.id}}</td>
+                        <td scope="row">{{equipe.id_equipe}}</td>
                         <td>{{equipe.titulo}}</td>
                         <td>{{equipe.data_criacao}}</td>
                         <td>{{equipe.status}}</td>

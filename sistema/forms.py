@@ -1,6 +1,6 @@
 from flask_wtf import FlaskForm
 from wtforms import StringField, IntegerField, DecimalField, DateField, SelectField, FileField, PasswordField, SubmitField, TextAreaField, TelField, TimeField # quais campos serão usados no formulario
-from wtforms.validators import DataRequired, Email, Length
+from wtforms.validators import DataRequired, Email, Length, NumberRange
 from datetime import date, datetime, time
 
 from sistema import db
@@ -73,7 +73,7 @@ class FuncionarioForm(FlaskForm):
     'Numero',
     render_kw={'placeholder': 'Ex: 55'},
     validators=[
-        Length(max=10)
+        NumberRange(min = 0, max=99999)
         ]
     )
 
@@ -135,10 +135,10 @@ class FuncionarioForm(FlaskForm):
     def __init__(self, *args, **kwargs):
         super(FuncionarioForm, self).__init__(*args, **kwargs)
 
-        self.contrato_id.choices = [(s.id_contrato, s.tipocontrato_id) for s in Contrato.query.filter_by(status='ativo').all()]
-        self.setor_id.choices = [(s.id_setor, s.nome) for s in Setor.query.filter_by(status='ativo').all()]
-        self.filial_id.choices = [(f.id_filial, f.titulo) for f in Filial.query.filter_by(status='ativo').all()]
-        self.equipe_id.choices = [(e.id_equipe, e.titulo) for e in Equipe.query.filter_by(status='ativo').all()]
+        self.contrato_id.choices = [(s.id_contrato, s.tipocontrato_id) for s in Contrato.query.filter_by(ativo=True).all()]
+        self.setor_id.choices = [(s.id_setor, s.nome) for s in Setor.query.filter_by(ativo=True).all()]
+        self.filial_id.choices = [(f.id_filial, f.titulo) for f in Filial.query.filter_by(ativo=True).all()]
+        self.equipe_id.choices = [(e.id_equipe, e.titulo) for e in Equipe.query.filter_by(ativo=True).all()]
 
     def save(self):
         
@@ -196,7 +196,7 @@ class SalarioForm(FlaskForm):
         render_kw={"placeholder", "7,5%"},
         validators=[
             DataRequired(),
-            Length(max=2)
+            NumberRange(min=0, max=10000)
         ]
     )
 
@@ -205,7 +205,7 @@ class SalarioForm(FlaskForm):
         render_kw={"placeholder", "6%"},
         validators=[
             DataRequired(),
-            Length(max=2)
+            NumberRange(min=0, max=10000)
         ]
     )
 
@@ -214,7 +214,7 @@ class SalarioForm(FlaskForm):
         render_kw={"placeholder", "4%"},
         validators=[
             DataRequired(),
-            Length(max=2)
+            NumberRange(min=0, max=10000)
         ]
     )
 
@@ -223,7 +223,7 @@ class SalarioForm(FlaskForm):
         render_kw={"placeholder", "3%"},
         validators=[
             DataRequired(),
-            Length(max=2)
+            NumberRange(min=0, max=10000)
         ]
     )
 
@@ -232,7 +232,7 @@ class SalarioForm(FlaskForm):
         render_kw={"placeholder", "R$"},
         validators=[
             DataRequired(),
-            Length(max=6)
+            NumberRange(min=1, max=100000)
         ]
     )
 
@@ -333,7 +333,63 @@ class BeneficioForm (FlaskForm):
         db.session.add(beneficio)
         db.session.commit()
 
-    # CRIAR FORMULÁRIO DE HISTÓRICO DE BENEFICIO
+class HistoricoBeneficioForm(FlaskForm):
+
+    valor = DecimalField(
+        'Valor do Benefício*',
+        render_kw={'placeholder': '600,00'},
+        validators=[
+            NumberRange(min=1, max=10000)
+        ]
+    )
+
+    data_inicio = DateField(
+        'Data de Início*',
+        validators=[
+            DataRequired()    
+        ]
+    )
+
+    # FKs
+
+    beneficio_id = SelectField(
+        'Benefício*',
+        coerce=int,
+        validators=[
+            DataRequired()
+        ]
+    )
+
+    funcionario_id = SelectField(
+        'Funcionário*',
+        coerce=int,
+        validators=[
+            DataRequired()
+        ]
+    )
+
+    submit = SubmitField('Cadastrar Benefício')
+
+    def __init__(self, *args, **kwargs):
+        super(HistoricoBeneficioForm, self).__init__(*args, **kwargs)
+
+        self.beneficio_id.choices = [(b.id_beneficio, b.tipo) for b in Beneficio.query.filter_by(ativo=True).all()]
+        self.funcionario_id.choices = [(f.id, f.nome_completo) for f in Funcionario.query.filter_by(ativo=True).all()]
+    
+    def save(self):
+
+        historico = HistoricoBeneficio (
+
+            valor = self.valor.data,
+            data_inicio = self.data_inicio.data,
+            ativo = True,
+            beneficio_id = self.beneficio_id.data,
+            funcionario_id = self.funcionario_id.data
+
+        )
+
+        db.session.add(historico)
+        db.session.commit()
 
 # -- DEPENDENTES --
 
@@ -472,7 +528,7 @@ class FilialForm(FlaskForm):
 
     cep = StringField(
         'CEP*', 
-        render_kw={'placeholder': '99999-999'},
+        render_kw={'placeholder': 'XXXXX-XXX'},
         validators=[
             DataRequired(),
             Length(min=8, max=11)
@@ -491,22 +547,22 @@ class FilialForm(FlaskForm):
     'Numero',
     render_kw={'placeholder': 'Ex: 55'},
     validators=[
-        Length(max=10)
+        NumberRange(min=0, max=99999)
         ]
     )
 
     bairro = StringField(
     'Bairro*',
-    render_kw={'placeholder': 'Bairro'},
+    render_kw={'placeholder': 'Ex: Centro'},
     validators=[
         DataRequired(),
-        Length(max=150)
+        NumberRange(min=1, max=100000)
         ]
     )
 
     cidade = StringField(
     'Cidade*',
-    render_kw={'placeholder': 'Cidade'},
+    render_kw={'placeholder': 'Ex: Rio de Janeiro'},
     validators=[
         DataRequired(),
         Length(max=150)
@@ -515,7 +571,7 @@ class FilialForm(FlaskForm):
 
     estado = StringField(
     'Estado*',
-    render_kw={'placeholder': 'Estado'},
+    render_kw={'placeholder': 'Ex: RJ'},
     validators=[
         DataRequired(),
         Length(max=100)

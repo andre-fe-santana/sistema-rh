@@ -82,7 +82,7 @@ def listarFuncionarios():
 
     dados = query.all()
 
-    total_funcionarios = Funcionario.query.filter_by(status = "ativo").count() # faz contagem de todos os registros de funcionários da tabela
+    total_funcionarios = Funcionario.query.filter_by(ativo = True).count() # faz contagem de todos os registros de funcionários da tabela
 
     context = {
         'titulo': 'Funcionários',
@@ -147,7 +147,7 @@ def criarFilial():
 
     context = {
 
-        'titulo': 'Criar Equipe',
+        'titulo': 'Nova Filial',
 
     }
 
@@ -176,7 +176,7 @@ def listarFiliais():
     total_filiais = Filial.query.count()
 
     context = {
-        'titulo': 'filial',
+        'titulo': 'Filiais',
         'filial': dados,
         'total_filial': total_filiais
     }

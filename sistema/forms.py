@@ -1,7 +1,7 @@
 from flask_wtf import FlaskForm
 from wtforms import StringField, IntegerField, DecimalField, DateField, SelectField, FileField, PasswordField, SubmitField, TextAreaField, TelField, TimeField # quais campos serão usados no formulario
 from wtforms.validators import DataRequired, Email, Length
-from datetime import date
+from datetime import date, datetime, time
 
 from sistema import db
 from sistema.models import *
@@ -157,7 +157,7 @@ class FuncionarioForm(FlaskForm):
             telfixo = self.telfixo.data,
             celular = self.celular.data,
             acesso = self.acesso.data,
-            status = 'ativo',
+            status = True,
 
             contrato = self.contrato_id.data,
             setor = self.setor_id.data,
@@ -253,6 +253,27 @@ class SalarioForm(FlaskForm):
 
         self.funcionario_id.choices = [(f.id, f.nome_completo) for f in Funcionario.query.filter_by(status='ativo').all()]
 
+    def save(self):
+
+        salario = Salario (
+
+            valor_bruto = self.valor_bruto.data,
+            desconto_irpf = self.desconto_irpf.data,
+            desconto_inss = self.desconto_inss.data,
+            desconto_vt = self.desconto_vt.data,
+            desconto_va = self.desconto_va.data,
+            desconto_vr = self.desconto_vr.data,
+            valor_liquido = self.valor_liquido.data,
+            data_inicio = self.data_inicio.data,
+            data_criacao = date.today(),
+            ativo = True,
+            funcionario_id = self.funcionario_id.data,
+
+        )
+
+        db.session.add(salario)
+        db.session.commit
+
 # -- BENEFICIOS --
 
 class OperadoraForm (FlaskForm):
@@ -265,6 +286,19 @@ class OperadoraForm (FlaskForm):
     )
 
     submit = SubmitField('Cadastrar Benefício')
+
+    def save(self):
+
+        operadora = Operadora(
+
+            nome = self.nome.data,
+            data_criacao = date.today(),
+            ativo = True,
+
+        )
+    
+        db.session.add(operadora)
+        db.session.commit()
 
 class BeneficioForm (FlaskForm):
 
@@ -285,7 +319,21 @@ class BeneficioForm (FlaskForm):
 
         self.operadora_id.choices = [(o.id_operadora, o.nome_completo) for o in Operadora.query.filter_by(status='ativo').all()]
 
-## CRIAR FORMULARIO DE HISTORICO DE BENEFICIOS
+    def save(self):
+
+        beneficio = Beneficio (
+
+            tipo = self.tipo.data,
+            data_criacao = date.today(),
+            ativo = True,
+            operadora_id = self.operadora_id.data
+
+        )
+
+        db.session.add(beneficio)
+        db.session.commit()
+
+    # CRIAR FORMULÁRIO DE HISTÓRICO DE BENEFICIO
 
 # -- DEPENDENTES --
 
@@ -317,6 +365,20 @@ class DependenteForm(FlaskForm):
 
         self.funcionario_id.choices = [(f.id, f.nome_completo) for f in Funcionario.query.filter_by(status='ativo').all()]
 
+    def save(self):
+        
+        dependente = Dependentes(
+
+            nome_completo = self.nome_completo.data,
+            cpf = self.cpf.data,
+            data_criacao = date.today(),
+            ativo = True    
+
+        )
+
+        db.session.add(dependente)
+        db.session.commit()
+
 # -- CARGO --
 
 class CargoForm(FlaskForm):
@@ -331,8 +393,20 @@ class CargoForm(FlaskForm):
 
     submit = SubmitField('Cadastrar Cargo')
 
+    def save(self):
 
-    # CRIAR O FORM DE HISTORICO DE CARGO
+        cargo = Cargo (
+
+            titulo = self.titulo.data,
+            data_criacao = date.today(),
+            ativo = True
+
+        )
+
+        db.session.add(cargo)
+        db.session.commit() 
+
+# CRIAR O FORM DE HISTORICO DE CARGO
 
 # -- ORGANOGRAMA --
 
@@ -348,6 +422,18 @@ class SetorForm(FlaskForm):
 
     submit = SubmitField('Novo Setor')
 
+    def save(self):
+
+        setor = Setor(
+
+            nome = self.nome.data,
+            data_criacao = date.today(),
+            ativo = True
+
+        )
+
+        db.session.add(setor)
+        db.session.commit()
 
 class EquipeForm(FlaskForm):
 
@@ -366,15 +452,14 @@ class EquipeForm(FlaskForm):
 
             titulo = self.nome.data,
             data_criacao = date.today(),
-            status = 'ativo',
+            ativo = True,
         
         )
 
         db.session.add(equipe)
         db.session.commit()
 
-
-class FiialForm(FlaskForm):
+class FilialForm(FlaskForm):
 
     titulo = StringField(
     'Título da Filial*',
@@ -440,107 +525,175 @@ class FiialForm(FlaskForm):
     submit = SubmitField('Cadastrar Filial')
 
 
-    # -- CONTRATO --
+    def save(self):
 
-    class TipoContratoForm(FlaskForm):
-        
-        titulo = StringField(
-        'Tipo*',
-        render_kw={'placeholder': 'Título'},
-        validators=[
-            DataRequired(),
-            Length(max=100)
-            ]
-        )
-        
-        submit = SubmitField('Cadastrar Tipo')
+        filial = Filial (
 
+            titulo = self.titulo.data,
+            logradouro = self.logradouro.data,
+            numero = self.numero.data,
+            bairro = self.bairro.data,
+            cidade = self.cidade.data,
+            estado = self.estado.data,
+            data_criacao = date.today(),
+            ativo = True,
 
-    class EmpresaTerceiraForm (FlaskForm):
-        
-        nome_fantasia = StringField(
-        'Nome Fantasia*',
-        render_kw={'placeholder': 'Título'},
-        validators=[
-            DataRequired(),
-            Length(max=120)
-            ]
         )
 
-        cnpj = StringField(
-        'CNPJ*',
-        render_kw={'placeholder': 'XX.XXX.XXX/XXXX-XX'},
-        validators=[
-            DataRequired(),
-            Length(min=14, max=18)
-            ]
+        db.session.add(filial)
+        db.session.commit()
+
+# -- CONTRATO --
+
+class TipoContratoForm(FlaskForm):
+    
+    titulo = StringField(
+    'Tipo*',
+    render_kw={'placeholder': 'Título'},
+    validators=[
+        DataRequired(),
+        Length(max=100)
+        ]
+    )
+    
+    submit = SubmitField('Cadastrar Tipo')
+
+    def save(self):
+
+        tipocontrato = TipoContrato (
+
+            titulo = self.titulo.data,
+            data_criacao = date.today(),
+
         )
 
-        email = StringField(
-            'Email*',
-            render_kw={'placeholder': 'exemplo@gmail.com'},
-            validators=[
-            DataRequired(),
-            Email()
-            ]
-        )
+        db.session.add(tipocontrato)
+        db.session.commit()
 
-        telfixo = TelField ('Telefone Fixo*', 
-        render_kw={'placeholder': '(99)9999-9999'},
+class EmpresaTerceiraForm (FlaskForm):
+    
+    nome_fantasia = StringField(
+    'Nome Fantasia*',
+    render_kw={'placeholder': 'Título'},
+    validators=[
+        DataRequired(),
+        Length(max=120)
+        ]
+    )
+
+    cnpj = StringField(
+    'CNPJ*',
+    render_kw={'placeholder': 'XX.XXX.XXX/XXXX-XX'},
+    validators=[
+        DataRequired(),
+        Length(min=14, max=18)
+        ]
+    )
+
+    email = StringField(
+        'Email*',
+        render_kw={'placeholder': 'exemplo@gmail.com'},
         validators=[
         DataRequired(),
-        Length(min=10, max=13)
-        ])
+        Email()
+        ]
+    )
 
-        celular = TelField ('Celular*', 
-            render_kw={'placeholder': '(99)99999-9999'},
-            validators=[
-            DataRequired(),
-            Length(min=11, max=17)
-        ])
+    telfixo = TelField ('Telefone Fixo*', 
+    render_kw={'placeholder': '(99)9999-9999'},
+    validators=[
+    DataRequired(),
+    Length(min=10, max=13)
+    ])
+
+    celular = TelField ('Celular*', 
+        render_kw={'placeholder': '(99)99999-9999'},
+        validators=[
+        DataRequired(),
+        Length(min=11, max=17)
+    ])
 
 
-        submit = SubmitField('Cadastrar Empresa')
+    submit = SubmitField('Cadastrar Empresa')
 
-    class JornadaForm (FlaskForm):
+    def save(self):
 
-        hora_inicio = TimeField(
-            'Início*',
-            validators=[
-                DataRequired()
-            ]
+        empresa_terceira = EmpresaTerceira (
+
+            nome = self.nome.data,
+            cnpj = self.cnpj.data,
+            data_criacao = date.today,
+            email = self.email.data,
+
         )
 
-        hora_fim = TimeField(
-            'Término*',
-            validators=[
-                DataRequired()
-            ]
+        db.session.add(empresa_terceira)
+        db.session.commit()
+            
+
+class JornadaForm (FlaskForm):
+
+    hora_inicio = TimeField(
+        'Início*',
+        validators=[
+            DataRequired()
+        ]
+    )
+
+    hora_fim = TimeField(
+        'Término*',
+        validators=[
+            DataRequired()
+        ]
+    )
+
+    hora_inicio = TimeField(
+        'Ida ao Almoço*',
+        validators=[
+            DataRequired()
+        ]
+    )
+    hora_inicio = TimeField(
+        'Volta do Almoço*',
+        validators=[
+            DataRequired()
+        ]
+    )
+
+    submit = SubmitField('Cadastrar Jornada')
+
+    def save(self):
+
+        jornada = Jornada (
+
+            hora_inicio = self.hora_inicio.data,
+            hora_fim = self.hora_fim.data,
+            almoco_inicio = self.almoco_inicio.data,
+            almoco_fim = self.almoco_fim.data,
+
         )
 
-        hora_inicio = TimeField(
-            'Ida ao Almoço*',
-            validators=[
-                DataRequired()
-            ]
-        )
-        hora_inicio = TimeField(
-            'Volta do Almoço*',
-            validators=[
-                DataRequired()
-            ]
-        )
-
-        submit = SubmitField('Cadastrar Jornada')
+        db.session.add(jornada)
+        db.session.commit()
 
     
-    # CRIAR FORMULARIO DE CONTRATO
+class PontoForm (FlaskForm):
 
-
-
-
-
+    submit = SubmitField('Registar Ponto')
     
+    def save(self):
+
+        ponto = Ponto (
+
+            data_registro = datetime.now(),
+            funcionario_id = 1, # trocar isso depois
+
+        )
+
+        db.session.add(ponto)
+        db.session.commit()
+    
+
     
 
 

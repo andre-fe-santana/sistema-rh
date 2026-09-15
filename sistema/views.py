@@ -173,12 +173,14 @@ def listarFiliais():
 
     dados = query.all()
 
+    print(dados)
+
     total_filiais = Filial.query.count()
 
     context = {
         'titulo': 'Filiais',
-        'filial': dados,
-        'total_filial': total_filiais
+        'filiais': dados,
+        'total_filiais': total_filiais
     }
 
     return render_template('filiais/listar.html', context=context)

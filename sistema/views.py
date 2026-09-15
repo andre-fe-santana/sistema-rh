@@ -10,11 +10,24 @@ from datetime import datetime, time
 
 @app.route("/")
 def homepage():
-    return render_template('index.html')
+    context = {
+
+        'titulo': 'Sistema RH'
+
+    }
+
+    return render_template('index.html', context=context)
 
 @app.route("/login")
 def login_page():
-    return render_template('login.html')
+
+    context = {
+
+        'titulo': 'Login'
+
+    }
+
+    return render_template('login.html', context=context)
 
 @app.route("/inicio")
 def home():
@@ -31,7 +44,8 @@ def home():
     # saudacao = "Bom dia" if  0 < hora < 12  else  "Boa tarde" 
 
     context = {
-        'name' : 'Angelo',
+        'titulo': 'Dashboard',
+        'name': 'Angelo',
         'username': 'angel',
         'hora': hora,
         'saudacao': saudacao
@@ -46,7 +60,11 @@ def home():
 def criarFuncionario():
 
     form = FuncionarioForm()
-    context = {}
+    context = {
+
+        'titulo': 'Novo Funcionário',
+
+    }
 
     if form.validate_on_submit(): # se os dados estão de acordo
         form.save()
@@ -73,6 +91,7 @@ def listarFuncionarios():
     total_funcionarios = Funcionario.query.filter_by(status = "ativo").count() # faz contagem de todos os registros de funcionários da tabela
 
     context = {
+        'titulo': 'Funcionários',
         'dados': dados,
         'total_funcionarios': total_funcionarios
     }
@@ -89,7 +108,7 @@ def criarEquipe():
 
     context = {
 
-        'titulo_pagina': 'Criar Equipe'
+        'titulo': 'Criar Equipe',
 
     }
 
@@ -118,6 +137,7 @@ def listarEquipes():
     total_equipes = Funcionario.query.count()
 
     context = {
+        'titulo': 'Equipes',
         'equipes': dados,
         'total_equipes': total_equipes
     }

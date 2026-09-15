@@ -60,12 +60,49 @@ class FuncionarioForm(FlaskForm):
             Length(min=8, max=11)
     ])
 
-    endereco = TextAreaField ('Endereco*', 
-        render_kw={'placeholder': 'Exemplo: '},
-        validators=[
+    logradouro = StringField(
+    'Logradouro*',
+    render_kw={'placeholder': 'Rua, Avenida, Estrada...'},
+    validators=[
         DataRequired(),
-        Length(max=300)
-    ])
+        Length(max=100)
+        ]
+    )
+
+    numero = IntegerField(
+    'Numero',
+    render_kw={'placeholder': 'Ex: 55'},
+    validators=[
+        Length(max=10)
+        ]
+    )
+
+    bairro = StringField(
+    'Bairro*',
+    render_kw={'placeholder': 'Bairro'},
+    validators=[
+        DataRequired(),
+        Length(max=150)
+        ]
+    )
+
+    cidade = StringField(
+    'Cidade*',
+    render_kw={'placeholder': 'Cidade'},
+    validators=[
+        DataRequired(),
+        Length(max=150)
+        ]
+    )
+
+    estado = StringField(
+    'Estado*',
+    render_kw={'placeholder': 'Estado'},
+    validators=[
+        DataRequired(),
+        Length(max=100)
+        ]
+    )
 
     telfixo = TelField ('Telefone Fixo*', 
         render_kw={'placeholder': '(99)9999-9999'},
@@ -116,7 +153,7 @@ class FuncionarioForm(FlaskForm):
             data_admissao = self.data_admissao.data,
             pis_pasep = self.pispasep.data,
             cep = self.cep.data,
-            endereco = self.endereco.data,
+            endereco = f"{self.logradouro.data}, {self.numero.data} - {self.bairro.data} - {self.cidade.data} {self.estado.data}",
             telfixo = self.telfixo.data,
             celular = self.celular.data,
             acesso = self.acesso.data,

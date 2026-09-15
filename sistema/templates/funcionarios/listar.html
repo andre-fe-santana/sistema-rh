@@ -16,7 +16,7 @@
             </form>
 
             <a class="col-sm-2" href="{{url_for('criarFuncionario')}}">
-                <button class="btn btn-primary">+ Criar Novo</button>
+                <button class="btn btn-primary">+ Novo Funcionário</button>
             </a>
         </div>
 
@@ -43,7 +43,6 @@
                     <th scope="col">Telefone Fixo</th>
                     <th scope="col">Celular</th>
                     <th scope="col">Acesso</th>
-                    <th scope="col">Status</th>
                 </thead>
                 <tbody>
                     {% for linha in context['dados'] %}
@@ -69,7 +68,6 @@
                         <td>{{linha.telfixo}}</td>
                         <td>{{linha.celular}}</td>
                         <td>{{linha.acesso}}</td>
-                        <td>{{linha.status}}</td>
                     </tr>
                     {% endfor %}
                 </tbody>

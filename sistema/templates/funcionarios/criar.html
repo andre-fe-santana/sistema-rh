@@ -11,13 +11,13 @@
             <form method="post" class="col-8">
                 {{ form.csrf_token }}
                 {% if form.errors %}
-                <ul class="errors">
-                    {% for field_name, error_messages in form.errors.items() %}
-                    {% for error in error_messages %}
-                    <li style="color: red;"><strong>{{ field_name.title() }}:</strong> {{ error }}</li>
-                    {% endfor %}
-                    {% endfor %}
-                </ul>
+                    <ul class="errors">
+                        {% for field_name, error_messages in form.errors.items() %}
+                        {% for error in error_messages %}
+                        <li style="color: red;"><strong>{{ field_name.title() }}:</strong> {{ error }}</li>
+                        {% endfor %}
+                        {% endfor %}
+                    </ul>
                 {% endif %}
                 <div class="row mb-3 g-3">
                     <span>Informações Gerais</span>
@@ -42,11 +42,25 @@
                 </div>
                 <div class="row mb-3 g-3 flex-column">
                     <span>Endereço</span>
-                    <div class="col">
-                        {{ form.cep.label(class="form-label") }} {{ form.cep(class="form-control") }}
+                    <div class="col input-group">
+                        {{ form.cep.label(class="input-group-text") }} {{ form.cep(class="form-control") }}
+                        <button class="btn btn-primary">Pesquisar</button>
                     </div>
                     <div class="col">
-                        {{ form.endereco.label(class="form-label") }} {{ form.endereco(class="form-control") }}
+                        {{ form.logradouro.label(class="form-label") }} 
+                        {{ form.logradouro(class="form-control") }}
+                        
+                        {{ form.numero.label(class="form-label") }} 
+                        {{ form.numero(class="form-control") }}
+                        
+                        {{ form.bairro.label(class="form-label") }} 
+                        {{ form.bairro(class="form-control") }}
+                        
+                        {{ form.cidade.label(class="form-label") }} 
+                        {{ form.cidade(class="form-control") }}
+                        
+                        {{ form.estado.label(class="form-label") }} 
+                        {{ form.estado(class="form-control") }}
                     </div>
                 </div>
                 <div class="row mb-3 g-3 flex-column">
@@ -63,6 +77,23 @@
                         {{ form.data_admissao.label(class="form-label") }} {{ form.data_admissao(class="form-control") }}
                         {{ form.acesso.label(class="form-label") }} {{ form.acesso(class="form-control") }}
                     </div>
+                </div>
+
+                <div class="row mb-3 g-3 flex-column">
+                    <span>Trabalho
+                        <div class="col">
+                            {{form.contrato_id.label(class="form-label")}} {{ form.contrato_id(class="form-control") }}
+                        </div>
+                        <div class="col">
+                            {{form.setor_id.label(class="form-label")}} {{ form.setor_id(class="form-control") }}
+                        </div>
+                        <div class="col">
+                            {{form.filial_id.label(class="form-label")}} {{ form.filial_id(class="form-control") }}
+                        </div>
+                        <div class="col">
+                            {{form.equipe_id.label(class="form-label")}} {{ form.equipe_id(class="form-control") }}
+                        </div>
+                    </span>
                 </div>
                 {{ form.submit(class="btn btn-primary") }}
             </form>

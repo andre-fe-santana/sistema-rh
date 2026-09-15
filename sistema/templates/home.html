@@ -1,18 +1,6 @@
-<!DOCTYPE html>
-<html lang="pt-br">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Bem-vindo</title>
-</head>
-<body>
-    <h1>{{context.saudacao}} ({{context.hora}})!</h1>
-    <h3>Olá {{context.name}} (@{{context.username}})!</h3>
+{% extends 'partials/base.html' %}
 
-    <div>
-        <a href="{{url_for('listarFuncionarios')}}">
-            <button>Ver Funcionários</button>
-        </a>
-    </div>
-</body>
-</html>
+{% block content %}
+    <h1>{{context.saudacao}} {{context.name}}!</h1>
+
+{% endblock %}

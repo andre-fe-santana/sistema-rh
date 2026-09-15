@@ -1,6 +1,13 @@
-{% extends 'partials/base.html' %}
+{% extends '.partials/base.html' %}
 
 {% block content %}
-    <h3>{{context.saudacao}} {{context.name}}!</h3>
+    <h3 class="mb-3">{{context.saudacao}} {{context.name}}!</h3>
+
+    <form method="post">
+
+        {{ form.csrf_token }}
+        {{ form.submit(class="btn btn-primary") }}
+
+    </form>
 
 {% endblock %}

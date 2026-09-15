@@ -21,7 +21,7 @@ class Funcionario(db.Model):
     telfixo = db.Column(db.String(13), nullable=False)
     celular = db.Column(db.String(17), nullable=False)
     acesso = db.Column(db.String(10), nullable=False)
-    status = db.Column(db.String(15), nullable=False)
+    ativo = db.Column(db.Boolean(), nullable=False)
     
     contrato_id = db.Column(db.Integer, db.ForeignKey('contrato.id_contrato'), nullable=True)
     setor_id = db.Column(db.Integer, db.ForeignKey('setor.id_setor'), nullable=True)
@@ -43,11 +43,12 @@ class Salario(db.Model):
     desconto_vr = db.Column(db.Float, nullable=False)
     valor_liquido = db.Column(db.Float, nullable=False)
     data_inicio = data_criacao = db.Column(db.Date, nullable=False)
-    data_fim = data_criacao = db.Column(db.Date, nullable=False)
+    data_fim = data_criacao = db.Column(db.Date)
     data_criacao = db.Column(db.Date, nullable=False, default=date.today)
-    ativo = db.Column(db.Boolean, default=True)
+    ativo = db.Column(db.Boolean(), nullable=False)
     
     funcionario_id = db.Column(db.Integer, db.ForeignKey('funcionario.id'), nullable=False)
+
     funcionario = db.relationship('Funcionario', backref='salarios')
 
 
@@ -59,7 +60,7 @@ class Operadora(db.Model):
     id_operadora = db.Column(db.Integer, primary_key=True)
     nome = db.Column(db.String(64), nullable=False)
     data_criacao = db.Column(db.Date, nullable=False, default=date.today)
-    status = db.Column(db.String(16))
+    ativo = db.Column(db.Boolean(), nullable=False)
 
     beneficios = db.relationship('Beneficio', backref='operadora', lazy=True)
 
@@ -70,7 +71,7 @@ class Beneficio(db.Model):
     id_beneficio = db.Column(db.Integer, primary_key=True)
     tipo = db.Column(db.String(64), nullable=False)
     data_criacao = db.Column(db.Date, nullable=False, default=date.today)
-    status = db.Column(db.String(16))
+    ativo = db.Column(db.Boolean(), nullable=False)
 
     operadora_id = db.Column(db.Integer, db.ForeignKey('operadora.id_operadora'), nullable=False)
 
@@ -100,7 +101,7 @@ class Dependentes(db.Model):
     nome_completo = db.Column(db.String(200), nullable=False)
     cpf = db.Column(db.String(14))
     data_criacao = db.Column(db.Date, nullable=False, default=date.today)
-    status = db.Column(db.String(16))
+    ativo = db.Column(db.Boolean(), nullable=False)
 
     funcionario_id = db.Column(db.Integer, db.ForeignKey('funcionario.id'), nullable=False)
     funcionario = db.relationship('Funcionario', backref='dependentes')
@@ -114,7 +115,7 @@ class Cargo(db.Model):
     id_cargo = db.Column(db.Integer, primary_key=True)
     titulo = db.Column(db.String(120), nullable=False)
     data_criacao = db.Column(db.Date, nullable=False, default=date.today)
-    status = db.Column(db.String(15), nullable=False)
+    ativo = db.Column(db.Boolean(), nullable=False)
 
 
 class HistoricoCargo(db.Model):
@@ -152,7 +153,7 @@ class Setor(db.Model):
     id_setor = db.Column(db.Integer, primary_key=True)
     nome = db.Column(db.String(64), nullable=False)
     data_criacao = db.Column(db.Date, nullable=False, default=date.today)
-    status = db.Column(db.String(10), nullable=False)
+    ativo = db.Column(db.Boolean(), nullable=False)
 
     funcionarios = db.relationship('Funcionario', backref='setor', lazy=True)
 
@@ -163,7 +164,7 @@ class Equipe(db.Model):
     id_equipe = db.Column(db.Integer, primary_key=True, autoincrement=True)
     titulo = db.Column(db.String(64), nullable=False)
     data_criacao = db.Column(db.Date, nullable=False, default=date.today)
-    status = db.Column(db.String(10), nullable=False)
+    ativo = db.Column(db.Boolean(), nullable=False)
 
     funcionarios = db.relationship('Funcionario', backref='equipe', lazy=True)
 
@@ -179,7 +180,7 @@ class Filial(db.Model):
     cidade = db.Column(db.String(36), nullable=False)
     estado = db.Column(db.String(36), nullable=False)
     data_criacao = db.Column(db.Date, nullable=False, default=date.today)
-    status = db.Column(db.String(10), nullable=False)
+    ativo = db.Column(db.Boolean(), nullable=False)
 
     funcionarios = db.relationship('Funcionario', backref='filial', lazy=True)
 
@@ -227,7 +228,7 @@ class Contrato(db.Model):
 
     id_contrato = db.Column(db.Integer, primary_key=True)
     data_criacao = db.Column(db.Date, nullable=False, default=date.today)
-    status = db.Column(db.String(10), nullable=False)
+    ativo = db.Column(db.Boolean(), nullable=False)
     
     tipocontrato_id = db.Column(db.Integer, db.ForeignKey('tipo_contrato.id_tipo'), nullable=True)
     empresaterceira_id = db.Column(db.Integer, db.ForeignKey('empresa_terceira.id_empresa'), nullable=True)

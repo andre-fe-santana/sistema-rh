@@ -18,18 +18,7 @@ def homepage():
 
     return render_template('index.html', context=context)
 
-@app.route("/login")
-def login_page():
-
-    context = {
-
-        'titulo': 'Login'
-
-    }
-
-    return render_template('login.html', context=context)
-
-@app.route("/inicio")
+@app.route("/inicio", methods=['GET', 'POST'])
 def home():
     agora = datetime.now()
     hora = agora.hour
@@ -43,15 +32,20 @@ def home():
 
     # saudacao = "Bom dia" if  0 < hora < 12  else  "Boa tarde" 
 
+    form = PontoForm() 
+
+    if form.validate_on_submit(): # se os dados estão de acordo
+        form.save()
+
     context = {
-        'titulo': 'Dashboard',
+        'titulo': 'Início',
         'name': 'Angelo',
         'username': 'angel',
         'hora': hora,
         'saudacao': saudacao
     }
     
-    return render_template('home.html', context=context)
+    return render_template('home.html', context=context, form=form)
 
 # CRUD [FUNCIONARIOS]
 
@@ -143,3 +137,48 @@ def listarEquipes():
     }
 
     return render_template('equipes/listar.html', context=context)
+
+# FILIAIS [CRUD]
+# Create
+@app.route("/filiais/criar", methods=['GET', 'POST'])
+def criarFilial():
+
+    form = FilialForm()
+
+    context = {
+
+        'titulo': 'Criar Equipe',
+
+    }
+
+    if form.validate_on_submit():
+        form.save()
+
+        return redirect(url_for('listarFiliais'))
+    
+    return render_template('filiais/criar.html', context=context, form=form)
+
+
+# Read
+@app.route('/filial', methods=['GET'])
+def listarFiliais():
+
+    if request.method == 'GET':
+        pesquisa = request.args.get('pesquisa')
+
+    query = Filial.query.order_by('titulo')
+
+    if pesquisa:
+        query = query.filter(Filial.titulo.ilike(f"%{pesquisa}%"))
+
+    dados = query.all()
+
+    total_filiais = Filial.query.count()
+
+    context = {
+        'titulo': 'filial',
+        'filial': dados,
+        'total_filial': total_filiais
+    }
+
+    return render_template('filiais/listar.html', context=context)

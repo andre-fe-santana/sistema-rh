@@ -522,7 +522,7 @@ class FilialForm(FlaskForm):
     render_kw={'placeholder': 'Título'},
     validators=[
         DataRequired(),
-        Length(max=100)
+        Length(max=200)
         ]
     )
 
@@ -556,7 +556,7 @@ class FilialForm(FlaskForm):
     render_kw={'placeholder': 'Ex: Centro'},
     validators=[
         DataRequired(),
-        NumberRange(min=1, max=100000)
+        Length(min=1, max=100)
         ]
     )
 

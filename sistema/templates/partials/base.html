@@ -8,9 +8,17 @@
     https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css
     " rel="stylesheet">
 </head>
-<body>
+<body class="d-flex flex-column min-vh-100">
     
-    {% block content %}    {% endblock %}
+    {% include 'partials/navbar.html' %}
+
+    {% block navbar %}{% endblock %}
+
+    <main class="container-fluid mt-2">
+        {% block content %}{% endblock %}
+    </main>
+
+    {% include 'partials/footer.html' %}
 
     <script src="
     https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.min.js

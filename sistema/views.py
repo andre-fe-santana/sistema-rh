@@ -4,8 +4,8 @@ from flask import render_template, url_for , request , redirect
 # url_for -> atualiza rota de links no template html
 # request -> requisições de formularios
 
-from sistema.forms import FuncionarioForm
-from sistema.models import Funcionario
+from sistema.forms import *
+from sistema.models import *
 from datetime import datetime, time
 
 @app.route("/")
@@ -59,6 +59,7 @@ def criarFuncionario():
 # Read
 @app.route("/funcionarios", methods=['GET']) # methods é para dizer quais estão permitidos
 def listarFuncionarios():
+
     if request.method == 'GET':
         pesquisa = request.args.get('pesquisa')
 
@@ -77,3 +78,48 @@ def listarFuncionarios():
     }
 
     return render_template('funcionarios/listar.html', context=context)
+
+# CRUD [EQUIPES]
+
+# Create
+@app.route("/equipes/criar", methods=['GET', 'POST'])
+def criarEquipe():
+
+    form = EquipeForm()
+
+    context = {
+
+        'titulo_pagina': 'Criar Equipe'
+
+    }
+
+    if form.validate_on_submit():
+        form.save()
+
+        return redirect(url_for('listarEquipes'))
+    
+    return render_template('equipes/criar.html', context=context, form=form)
+
+
+# Read
+@app.route('/equipes', methods=['GET'])
+def listarEquipes():
+
+    if request.method == 'GET':
+        pesquisa = request.args.get('pesquisa')
+
+    query = Equipe.query.order_by('titulo')
+
+    if pesquisa:
+        query = query.filter(Equipe.titulo.ilike(f"%{pesquisa}%"))
+
+    dados = query.all()
+
+    total_equipes = Funcionario.query.count()
+
+    context = {
+        'equipes': dados,
+        'total_equipes': total_equipes
+    }
+
+    return render_template('equipes/listar.html', context=context)

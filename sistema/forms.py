@@ -315,7 +315,7 @@ class SetorForm(FlaskForm):
 class EquipeForm(FlaskForm):
 
     nome = StringField(
-    'Nome do Setor*',
+    'Nome da Equipe*',
     validators=[
         DataRequired(),
         Length(max=100)
@@ -323,6 +323,18 @@ class EquipeForm(FlaskForm):
     )
 
     submit = SubmitField('Cadastrar Equipe')
+
+    def save(self):
+        equipe = Equipe (
+
+            titulo = self.nome.data,
+            data_criacao = date.today(),
+            status = 'ativo',
+        
+        )
+
+        db.session.add(equipe)
+        db.session.commit()
 
 
 class FiialForm(FlaskForm):

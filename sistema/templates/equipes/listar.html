@@ -3,7 +3,7 @@
 {% block content %}
 
 <main class="container-fluid">
-    <h1>Funcionários</h1>
+    <h1>Equipes</h1>
 
     <div class="row mb-3">
 
@@ -11,18 +11,20 @@
             <label class="d-flex" for="input-search">
                 <!-- nome ou matricula-->
                 <input type="text" class="form-control me-2" id="input-search" name="pesquisa"
-                    placeholder="Procure por nome, matrícula ou CPF">
+                    placeholder="Procure por nome da equipe">
                 <button class="btn btn-primary" type="submit">Pesquisar</button>
             </label>
         </form>
 
-        <a class="col-sm-2" href="{{url_for('criarFuncionario')}}">
-            <button class="btn btn-primary">+ Criar Novo</button>
+        <a class="col-sm-2" href="{{url_for('criarEquipe')}}">
+            <button class="btn btn-primary">Nova Equipe</button>
         </a>
     </div>
 
-    <p>Você pesquisou pela equipe(a): {{context['pesquisa']}}</p>
-    <p>Total (ativos): {{context['total_equipes']}} equipe(s)</p>
+    {% if context['pesquisa'] != "" %}
+        <p>Você pesquisou por <strong>{{ context['pesquisa'] }}</strong></p>
+        
+    {% endif %}
 
     <hr>
 

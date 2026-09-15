@@ -160,7 +160,7 @@ class Setor(db.Model):
 class Equipe(db.Model):
     __tablename__ = 'equipe'
 
-    id_equipe = db.Column(db.Integer, primary_key=True)
+    id_equipe = db.Column(db.Integer, primary_key=True, autoincrement=True)
     titulo = db.Column(db.String(64), nullable=False)
     data_criacao = db.Column(db.Date, nullable=False, default=date.today)
     status = db.Column(db.String(10), nullable=False)

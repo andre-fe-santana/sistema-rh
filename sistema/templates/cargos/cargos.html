@@ -1,0 +1,68 @@
+{% extends '.partials/base.html' %}
+
+{% block content %}
+
+<main class="container-fluid">
+    <h1>{{titulo}}</h1>
+
+    <div class="row mb-3">
+        <form method="post">
+
+            {{ form.csrf_token }}
+
+            <div class="input-group">
+                {{ form.titulo.label(class="input-group-text") }}
+                {{ form.titulo(class="form-control") }}
+                {{ form.submit(class="input-group-btn btn btn-primary") }}
+            </div>
+        </form>
+    </div>
+
+    <hr>
+
+    <div class="row mb-3">
+    
+        <form method="get" class="row mb-3">
+            <div class="input-group">
+                <input type="text" class="form-control" name="pesquisa" placeholder="Procure por nome do cargo...">
+                <button class="input-group-btn btn btn-primary">Buscar</button>
+            </div>
+        </form>
+
+        {% if not pesquisa %}
+
+            <p>Você pesquisou por: <strong>{{ pesquisa }}</strong></p>
+
+        {% endif %}
+    
+    </div>
+
+    <p class="text-right">Total: <strong>{{total_cargos}} cargo(s)</strong></p>
+    <div class="table-responsive">
+        <table class="table table-hover table-sm align-middle">
+            <thead class="table-primary">
+                <th scope="col">Titulo</th>
+                <th scope="col">Quantidade de funcionários</th>
+                <th scope="col">Criado em</th>
+                <th scope="col" colspan="2">Ações</th>
+            </thead>
+            <tbody>
+                {% for cargo in cargos %}
+                    <tr>
+                        <td>{{cargo.titulo}}</td>
+                        <td>CRIAR</td>
+                        <td>{{cargo.data_criacao.strftime("%d/%m/%Y")}}</td>
+                        <td>
+                            <button class="btn btn-primary">Editar</button>
+                        </td>
+                        <td>
+                            <button class="btn btn-primary">Excluir</button>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</main>
+
+{% endblock %}

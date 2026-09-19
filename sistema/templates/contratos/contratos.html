@@ -1,0 +1,78 @@
+{% extends '.partials/base.html' %}
+
+{% block content %}
+
+<main class="container-fluid">
+    <h1>{{ titulo }}</h1>
+
+    <div class="row mb-3">
+
+        <div class="row mb-3">
+            <form method="post">
+
+                {{ form.csrf_token }}
+        
+                <div class="input-group mb-3">
+                    {{ form.tipocontrato_id.label(class="input-group-text") }}
+                    {{ form.tipocontrato_id(class="form-control") }}
+                </div>
+        
+                <div class="input-group mb-3">
+                    {{ form.empresaterceira_id.label(class="input-group-text") }}
+                    {{ form.empresaterceira_id(class="form-control") }}
+                </div>
+        
+                <div class="input-group mb-3">
+                    {{ form.jornada_id.label(class="input-group-text") }}
+                    {{ form.jornada_id(class="form-control") }}
+                </div>
+                <div class="input-group mb-3">
+                    {{ form.submit(class="form-submit btn btn-primary") }}
+                </div>
+
+            </form>
+        </div>
+
+    </div>
+
+    <hr>
+
+    <p>Contratos Ativos: {{ total_contratos }}</p>
+
+    <div class="table-responsive">
+        <table class="table table-hover table-sm align-middle">
+            <thead class="table-primary">
+                <th scope="col">Tipo de Contrato</th>
+                <th scope="col">Jornada de Trabalho</th>
+                <th scope="col">Empresa Responsável</th>
+                <th scope="col">Data de Criação</th>
+                <th scope="col" colspan="2">Ações</th>
+            </thead>
+            <tbody>
+                {% for contrato in contratos %}
+                <tr>
+                    <td>{{contrato.tipocontrato_id}}</td>
+                    <td>{{contrato.jornada_id}}</td>
+
+                    {% if contrato.empresaterceira_id != 0 %}
+                        <td>CONTRATO TERCEIRO</td>
+                    {% else %}
+                        <td>CONTRATO INTERNO</td>
+                    {% endif %}
+
+                    <td>{{contrato.data_criacao.strtotime("%d/%m/%Y")}}</td>
+
+                    <td>
+                        <button class="btn btn-primary">Editar</button>
+                    </td>
+                    <td>
+                        <button class="btn btn-primary">Deletar</button>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</main>
+
+{% endblock %}

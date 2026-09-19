@@ -28,4 +28,3 @@ db = SQLAlchemy(app, metadata=metadata)
 migrate = Migrate(app, db, render_as_batch=True)
 
 from sistema.views import homepage # Importa a view raiz "/" obrigatoriamente quando fizer o init
-from sistema.models import Funcionario # Importa a tabela Funcionario

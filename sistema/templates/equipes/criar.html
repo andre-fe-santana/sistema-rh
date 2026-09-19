@@ -13,15 +13,16 @@
             {% if form.errors %}
             <ul class="errors">
                 {% for field_name, error_messages in form.errors.items() %}
-                {% for error in error_messages %}
-                <li style="color: red;"><strong>{{ field_name.title() }}:</strong> {{ error }}</li>
-                {% endfor %}
+                    {% for error in error_messages %}
+                    <li style="color: red;"><strong>{{ field_name.title() }}:</strong> {{ error }}</li>
+                    {% endfor %}
                 {% endfor %}
             </ul>
             {% endif %}
             <div class="row mb-3 g-3">
                 <div class="col">
-                    {{ form.nome.label(class="form-label") }} {{ form.nome(class="form-control") }}
+                    {{ form.nome.label(class="form-label") }} 
+                    {{ form.nome(class="form-control") }}
                 </div>
             </div>
             {{ form.submit(class="btn btn-primary") }}

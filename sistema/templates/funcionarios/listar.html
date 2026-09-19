@@ -20,8 +20,8 @@
             </a>
         </div>
 
-        <p>Você pesquisou pelo funcionário(a): {{context['pesquisa']}}</p>
-        <p>Total (ativos): {{context['total_funcionarios']}} funcionários</p>
+        <p>Você pesquisou pelo funcionário(a): {{ pesquisa }}</p>
+        <p>Total (ativos): {{ total_funcionarios }} funcionários</p>
         
 <hr>    
 
@@ -43,31 +43,38 @@
                     <th scope="col">Telefone Fixo</th>
                     <th scope="col">Celular</th>
                     <th scope="col">Acesso</th>
+                    <th scope="col" colspan="2">Ações</th>
                 </thead>
                 <tbody>
-                    {% for linha in context['dados'] %}
+                    {% for funcionario in funcionarios %}
                     <tr>
-                        <td scope="row">{{linha.id}}</td>
-                        <td>{{linha.nome_completo}}</td>
-                        <td>{{linha.email}}</td>
-                        <td>{{linha.nome_social}}</td>
-                        <td>{{linha.genero}}</td>
-                        <td>{{linha.raca}}</td>
-                        <td>{{linha.cpf}}</td>
-                        <td>{{linha.data_admissao}}</td>
+                        <td scope="row">{{funcionario.id}}</td>
+                        <td>{{funcionario.nome_completo}}</td>
+                        <td>{{funcionario.email}}</td>
+                        <td>{{funcionario.nome_social}}</td>
+                        <td>{{funcionario.genero}}</td>
+                        <td>{{funcionario.raca}}</td>
+                        <td>{{funcionario.cpf}}</td>
+                        <td>{{funcionario.data_admissao}}</td>
                         <td>
-                            {% if linha.data_desligamento == None %}
+                            {% if funcionario.data_desligamento == None %}
                                 Trabalhando
                             {% else %}
-                                {{linha.data_desligamento}}
+                                {{funcionario.data_desligamento}}
                             {% endif %}
                         </td>
-                        <td>{{linha.pis_pasep}}</td>
-                        <td>{{linha.cep}}</td>
-                        <td>{{linha.endereco}}</td>
-                        <td>{{linha.telfixo}}</td>
-                        <td>{{linha.celular}}</td>
-                        <td>{{linha.acesso}}</td>
+                        <td>{{funcionario.pis_pasep}}</td>
+                        <td>{{funcionario.cep}}</td>
+                        <td>{{funcionario.endereco}}</td>
+                        <td>{{funcionario.telfixo}}</td>
+                        <td>{{funcionario.celular}}</td>
+                        <td>{{funcionario.acesso}}</td>
+                        <td>
+                            <button class="btn btn-primary">Editar</button>
+                        </td>
+                        <td>
+                            <button class="btn btn-primary">Excluir</button>
+                        </td>
                     </tr>
                     {% endfor %}
                 </tbody>

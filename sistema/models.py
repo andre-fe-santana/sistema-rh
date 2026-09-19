@@ -123,6 +123,7 @@ class HistoricoCargo(db.Model):
 
     id_historico_cargo = db.Column(db.Integer, primary_key=True)
     data_criacao = db.Column(db.Date, nullable=False, default=date.today)
+    data_inicio = db.Column(db.Date, nullable=False)
     data_fim = db.Column(db.Date)
     ativo = db.Column(db.Boolean, default=True)
 
@@ -217,8 +218,8 @@ class Jornada(db.Model):
     id_jornada = db.Column(db.Integer, primary_key=True)
     hora_inicio = db.Column(db.Time, nullable=False)
     hora_fim = db.Column(db.Time, nullable=False)
-    almoco_inicio = db.Column(db.Time, nullable=False)
-    almoco_fim = db.Column(db.Time, nullable=False)
+    almoco_inicio = db.Column(db.Time)
+    almoco_fim = db.Column(db.Time)
 
     contratos = db.relationship('Contrato', backref='jornada', lazy=True)
 

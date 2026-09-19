@@ -437,6 +437,55 @@ class DependenteForm(FlaskForm):
 
 # -- CARGO --
 
+class HistoricoCargo(FlaskForm):
+    
+    data_inicio = DateField(
+        'Data de Início*',
+        validators=[
+            DataRequired()
+        ]
+    )
+
+    cargo_id = SelectField(
+        'Cargo Designado*',
+        coerce=int,
+        validators=[
+            DataRequired()
+        ]
+    )
+
+    funcionario_id = SelectField(
+        'Cargo Designado*',
+        coerce=int,
+        validators=[
+            DataRequired()
+        ]
+    )
+
+    submit = SubmitField('Atribuir Cargo')
+
+    def __init__(self, *args, **kwargs):
+        super(HistoricoBeneficioForm, self).__init__(*args, **kwargs)
+
+        self.cargo_id.choices = [(c.id_cargo, c.titulo) for c in Cargo.query.filter_by(ativo=True).all()]
+        self.funcionario_id.choices = [(f.id, f.nome_completo) for f in Funcionario.query.filter_by(ativo=True).all()]
+
+    def save(self):
+
+        historico_cargo = HistoricoCargo (
+
+            data_criacao = date.today(),
+            data_inicio = self.data_inicio.data,
+            data_fim = self.data_fim.data,
+            ativo = True,
+            cargo_id = self.cargo_id.data,
+            funcionario_id = self.funcionario_id.data,
+
+        )
+        
+        db.session.add(historico_cargo)
+        db.session.commit()
+
 class CargoForm(FlaskForm):
 
     titulo = StringField(
@@ -601,6 +650,63 @@ class FilialForm(FlaskForm):
 
 # -- CONTRATO --
 
+class ContratoForm(FlaskForm):
+
+    tipocontrato_id = SelectField(
+        'Tipo*',
+        coerce=int,
+        validators=[
+            DataRequired()
+        ]
+    )
+
+    empresaterceira_id = SelectField(
+        'Empresa Responsável (Opcional)',
+        coerce=int
+    )
+
+    jornada_id = SelectField(
+        'Jornada de Trabalho*',
+        coerce=int,
+        validators=[
+            DataRequired()
+        ]
+    )
+
+    submit = SubmitField('Gerar Contrato')
+
+    def __init__(self, *args, **kwargs):
+        super(ContratoForm, self).__init__(*args, **kwargs)
+
+        self.tipocontrato_id.choices = [
+            (t.id_tipo, t.titulo) 
+            for t in TipoContrato.query.all()
+            ] # (1, "CLT")
+
+        self.empresaterceira_id.choices = [(0, 'Interno')] + [(e.id_empresa, f"{e.nome} ({e.cnpj})") for e in EmpresaTerceira.query.all()] # (1, "Empresa (123.132345-12)")
+
+        self.jornada_id.choices = [
+            (j.id_jornada, f"{j.hora_inicio.strftime('%H:%M')} - {j.hora_fim.strftime('%H:%M')}") 
+            for j in Jornada.query.all()
+            ] # (1, "08:00 - 12:00")
+
+    def save(self):
+
+        contrato = Contrato (
+
+            data_criacao = date.today(),
+            tipocontrato_id = self.tipocontrato_id.data,
+            empresaterceira_id = self.empresaterceira_id.data,
+            jornada_id = self.jornada_id.data,
+            ativo = True
+
+        )
+
+        print(contrato)
+
+        db.session.add(contrato)
+        db.session.commit()
+
 class TipoContratoForm(FlaskForm):
     
     titulo = StringField(
@@ -686,7 +792,6 @@ class EmpresaTerceiraForm (FlaskForm):
         db.session.add(empresa_terceira)
         db.session.commit()
             
-
 class JornadaForm (FlaskForm):
 
     hora_inicio = TimeField(
@@ -732,7 +837,6 @@ class JornadaForm (FlaskForm):
         db.session.add(jornada)
         db.session.commit()
 
-    
 class PontoForm (FlaskForm):
 
     submit = SubmitField('Registar Ponto')

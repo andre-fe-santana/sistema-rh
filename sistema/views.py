@@ -1,9 +1,5 @@
 from sistema import app, db
 from flask import render_template, url_for , request , redirect , flash
-# render_template -> biblioteca para utilizar arquivos html
-# url_for -> atualiza rota de links no template html
-# request -> requisições de formularios
-
 from sistema.forms import *
 from sistema.models import *
 from datetime import datetime, time
@@ -18,8 +14,16 @@ def homepage():
 
     return render_template('index.html', **context)
 
+# -- LOGIN --
+
 @app.route("/login")
 def login():
+
+    context = {
+
+        'titulo': 'Login',
+
+    }
 
     return render_template('usuarios/login.html', **context)
 

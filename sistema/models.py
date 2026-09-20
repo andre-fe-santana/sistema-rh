@@ -8,20 +8,26 @@ class Funcionario(db.Model):
 
     id = db.Column(db.Integer, primary_key=True)
     nome_completo = db.Column(db.String(240), nullable=False)
-    email = db.Column(db.String(120), nullable=False, unique=True)
     nome_social = db.Column(db.String(240))
-    genero = db.Column(db.String(16), nullable=False)
-    raca = db.Column(db.String(10), nullable=False)
     cpf = db.Column(db.String(14), unique=True, nullable=False)
-    data_admissao = db.Column(db.Date, nullable=False)
-    data_desligamento = db.Column(db.Date)
-    pis_pasep = db.Column(db.String(15), unique=True, nullable=False)
     cep = db.Column(db.String(9), nullable=False)
     endereco = db.Column(db.Text, nullable=False)
+
     telfixo = db.Column(db.String(13), nullable=False)
     celular = db.Column(db.String(17), nullable=False)
+
+    matricula = db.Column(db.Integer(), nullable=False)
+    email = db.Column(db.String(120), nullable=False, unique=True)
+    senha = db.Column(db.String, nullable=False)
     acesso = db.Column(db.String(10), nullable=False)
-    ativo = db.Column(db.Boolean(), nullable=False)
+
+    genero = db.Column(db.String(16), nullable=False)
+    raca = db.Column(db.String(10), nullable=False)
+
+    data_admissao = db.Column(db.Date, nullable=False)
+    data_desligamento = db.Column(db.Date)
+
+    status = db.Column(db.String(15), nullable=False)
     
     contrato_id = db.Column(db.Integer, db.ForeignKey('contrato.id_contrato'), nullable=True)
     setor_id = db.Column(db.Integer, db.ForeignKey('setor.id_setor'), nullable=True)

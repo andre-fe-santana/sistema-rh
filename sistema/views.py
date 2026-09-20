@@ -18,6 +18,11 @@ def homepage():
 
     return render_template('index.html', **context)
 
+@app.route("/login")
+def login():
+
+    return render_template('usuarios/login.html', **context)
+
 @app.route("/inicio", methods=['GET', 'POST'])
 def home():
     agora = datetime.now()

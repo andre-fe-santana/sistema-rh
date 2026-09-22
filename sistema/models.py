@@ -29,6 +29,7 @@ class Funcionario(UserMixin, db.Model):
     data_desligamento = db.Column(db.Date)
 
     status = db.Column(db.String(15), nullable=False)
+    ativo = db.Column(db.Boolean(), nullable=False)
     
     contrato_id = db.Column(db.Integer, db.ForeignKey('contrato.id_contrato'), nullable=True)
     setor_id = db.Column(db.Integer, db.ForeignKey('setor.id_setor'), nullable=True)

@@ -4,7 +4,7 @@ from sistema.forms import *
 from sistema.models import *
 from datetime import datetime, time
 
-from flask_login import LoginManager
+from sistema import lm #importa o objeto do LoginManager
 
 
 @app.route("/")

@@ -3,6 +3,7 @@ from flask import Flask
 from flask_sqlalchemy import SQLAlchemy
 from flask_migrate import Migrate
 from sqlalchemy import MetaData
+from flask_login import LoginManager
 
 from dotenv import load_dotenv
 
@@ -13,6 +14,7 @@ app = Flask(__name__)
 app.config['SQLALCHEMY_DATABASE_URI'] = os.getenv('DATABASE_URL') #definindo qual vai ser o endereco do banco de dados
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False # desabilita a checagem instantânea do bd a cada save 
 app.config['SECRET_KEY'] = os.getenv('SECRET_KEY')
+lm = LoginManager(app)
 
 #nomeia regras de registros unicos automaticamente
 convention = {

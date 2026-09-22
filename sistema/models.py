@@ -1,9 +1,10 @@
 from sistema import db
 from datetime import datetime, date
+from flask_login import UserMixin # estabelece qual tabela vai ser considerada como Usuarios
 
 # --- FUNCIONARIO ---
 
-class Funcionario(db.Model):
+class Funcionario(UserMixin, db.Model):
     __tablename__ = 'funcionario'
 
     id = db.Column(db.Integer, primary_key=True)

@@ -4,8 +4,15 @@ from sistema.forms import *
 from sistema.models import *
 from datetime import datetime, time
 
-from sistema import lm #importa o objeto do LoginManager
+from flask_login import LoginManager, login_user, login_required, logout_user, current_user
 
+lm = LoginManager(app)
+lm.login_view = 'login' #faz o redirecionamento para a view caso o usuário tente acessar sem logar
+
+@lm.user_loader
+def user_loader(id):
+    usuario = db.session.query(Funcionario).filter_by(id=id).first()
+    return usuario
 
 @app.route("/")
 def homepage():
@@ -19,19 +26,47 @@ def homepage():
 
 # -- LOGIN --
 
-@app.route("/login")
+@app.route("/login", methods=['GET', 'POST'])
 def login():
-
     context = {
 
         'titulo': 'Login',
 
     }
 
+    if request.method == "GET":
+        return render_template('usuarios/login.html')
+    
+    elif request.method == 'POST':
+        matricula = request.form['matriculaForm']
+        senha = hash(request.form['senhaForm'])
+        print(senha)
+
+        user = db.session.query(Funcionario).filter_by(matricula=matricula, senha=senha).first()
+
+        if not user:
+            return "Usuário não encontrado!"
+
+        login_user(user)
+        return redirect(url_for('home'))
+
     return render_template('usuarios/login.html', **context)
 
+# -- LOGOUT --
+
+@app.route('/logout')
+@login_required # se há logout então teve login
+def logout():
+    logout_user()
+
+    return redirect(url_for('homepage'))
+
 @app.route("/inicio", methods=['GET', 'POST'])
+@login_required
 def home():
+
+    print(current_user)
+
     agora = datetime.now()
     hora = agora.hour
 
@@ -64,6 +99,7 @@ def home():
 
 # Create    
 @app.route("/funcionarios/criar", methods=['GET', 'POST']) # Criar funcionarios
+@login_required
 def criarFuncionario():
 
     form = FuncionarioForm()
@@ -84,6 +120,7 @@ def criarFuncionario():
 
 # Read
 @app.route("/funcionarios", methods=['GET']) # methods é para dizer quais estão permitidos
+@login_required
 def listarFuncionarios():
 
     if request.method == 'GET':
@@ -109,6 +146,7 @@ def listarFuncionarios():
 # -- EQUIPES --
 
 @app.route("/equipes/criar", methods=['GET', 'POST'])
+@login_required
 def criarEquipe():
 
     form = EquipeForm()
@@ -130,6 +168,7 @@ def criarEquipe():
 
 # Read
 @app.route('/equipes', methods=['GET'])
+@login_required
 def listarEquipes():
 
     if request.method == 'GET':
@@ -155,6 +194,7 @@ def listarEquipes():
 # -- FILIAIS --
 
 @app.route("/filiais/criar", methods=['GET', 'POST'])
+@login_required
 def criarFilial():
 
     form = FilialForm()
@@ -174,6 +214,7 @@ def criarFilial():
 
 
 @app.route('/filial', methods=['GET'])
+@login_required
 def listarFiliais():
 
     if request.method == 'GET':
@@ -200,6 +241,7 @@ def listarFiliais():
 # -- CARGOS --
 
 @app.route('/cargos', methods=['GET', 'POST'])
+@login_required
 def cargos():
 
     # -- CONSULTA --
@@ -235,6 +277,7 @@ def cargos():
 # -- CONTRATOS --
 
 @app.route('/contratos', methods=['GET', 'POST'])
+@login_required
 def contratos():
 
     # CADASTRO

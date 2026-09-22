@@ -30,14 +30,12 @@
                 <thead class="table-primary">
                     <th scope="col">#</th>
                     <th scope="col">Nome Completo</th>
-                    <th scope="col">Email</th>
                     <th scope="col">Nome Social</th>
+                    <th scope="col">Email</th>
                     <th scope="col">Gênero</th>
                     <th scope="col">Raça</th>
                     <th scope="col">CPF</th>
                     <th scope="col">Data de Admissão</th>
-                    <th scope="col">Data de Desligamento</th>
-                    <th scope="col">PIS/PASEP</th>
                     <th scope="col">CEP</th>
                     <th scope="col">Endereco</th>
                     <th scope="col">Telefone Fixo</th>
@@ -50,20 +48,12 @@
                     <tr>
                         <td scope="row">{{funcionario.id}}</td>
                         <td>{{funcionario.nome_completo}}</td>
-                        <td>{{funcionario.email}}</td>
                         <td>{{funcionario.nome_social}}</td>
+                        <td>{{funcionario.email}}</td>
                         <td>{{funcionario.genero}}</td>
                         <td>{{funcionario.raca}}</td>
                         <td>{{funcionario.cpf}}</td>
                         <td>{{funcionario.data_admissao}}</td>
-                        <td>
-                            {% if funcionario.data_desligamento == None %}
-                                Trabalhando
-                            {% else %}
-                                {{funcionario.data_desligamento}}
-                            {% endif %}
-                        </td>
-                        <td>{{funcionario.pis_pasep}}</td>
                         <td>{{funcionario.cep}}</td>
                         <td>{{funcionario.endereco}}</td>
                         <td>{{funcionario.telfixo}}</td>

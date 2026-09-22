@@ -2,10 +2,10 @@
     
     {% block content %}
 
-    <div>
-        <h1>Bem-vindo!</h1>
-        <p>Essa é a página inicial</p>
-        <a href="{{url_for('home')}}">Home</a>
+    <div class="containe-fluid mt-4">
+        <h1>Bem-vindo ao Sistema de RH!</h1>
+        <p>Faça Login para entrar no sistema</p>
+        <a href="{{ url_for('login' ) }}"><button class="btn btn-primary">Entrar</button></a>
     </div>
 
     {% endblock %}

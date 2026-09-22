@@ -4,6 +4,9 @@ from sistema.forms import *
 from sistema.models import *
 from datetime import datetime, time
 
+from flask_login import LoginManager
+
+
 @app.route("/")
 def homepage():
     context = {

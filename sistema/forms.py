@@ -2,9 +2,15 @@ from flask_wtf import FlaskForm
 from wtforms import StringField, IntegerField, DecimalField, DateField, SelectField, FileField, PasswordField, SubmitField, TextAreaField, TelField, TimeField # quais campos serão usados no formulario
 from wtforms.validators import DataRequired, Email, Length, NumberRange
 from datetime import date, datetime, time
+import random
+import hashlib # criptografia de informacoes sensiveis
 
 from sistema import db
 from sistema.models import *
+
+def hash(txt):
+    hash_obj = hashlib.sha256(txt.encode('utf-8'))
+    return hash_obj.hexdigest()
 
 class FuncionarioForm(FlaskForm):
 
@@ -17,47 +23,18 @@ class FuncionarioForm(FlaskForm):
     
     nome_social = StringField('Nome Social')
 
-    email = StringField('E-mail*', 
-        render_kw={"placeholder": "email@exemplo.com"},
-        validators=[
-            DataRequired(),
-            Email(),
-        ])
-    
-    genero = SelectField('Gênero*', 
-        choices=[('', '-- Gênero --'), ('masculino', 'Masculino'), ('feminino', 'Feminino'), ('nao-binario', 'Não-Binário')],
-        validators=[DataRequired()]
-        )
-    
-    raca = SelectField('Raça*', 
-        choices=[('', '-- Raça --'), ('branco', 'Branco'), ('pardo', 'Pardo'), ('preto', 'Preto'), ('amarela', 'Amarela'), ('indigena', 'Indiígena')],
-        validators=[DataRequired()]
-        )
-    
     cpf = StringField('CPF*', 
-        render_kw={'placeholder': '000.000.000-00'},
-        validators=[
-            DataRequired(),
-            Length(min=9, max=14)
-        ])
-    
-    data_admissao = DateField('Data de Admissão*', 
-        default=date.today,
-        validators=[DataRequired()]
-        )
-
-    pispasep = StringField('PIS/PASEP*', 
-        render_kw={'placeholder': '000.00000.00-0'},                   
-        validators=[
-            DataRequired(),
-            Length(min=11, max=15)
+    render_kw={'placeholder': '000.000.000-00'},
+    validators=[
+        DataRequired(),
+        Length(min=9, max=14)
     ])
 
     cep = StringField('CEP*', 
-        render_kw={'placeholder': '99999-999'},
-        validators=[
-            DataRequired(),
-            Length(min=8, max=11)
+    render_kw={'placeholder': '99999-999'},
+    validators=[
+        DataRequired(),
+        Length(min=8, max=11)
     ])
 
     logradouro = StringField(
@@ -118,9 +95,39 @@ class FuncionarioForm(FlaskForm):
         Length(min=11, max=17)
     ])
 
-    acesso = SelectField(
-        'Acesso*',
-        choices=[('comum', 'comum'), ('admin', 'admin')], 
+    # MATRICULA
+
+    email = StringField('E-mail*', 
+        render_kw={"placeholder": "email@exemplo.com"},
+        validators=[
+            DataRequired(),
+            Email(),
+        ])
+    
+    senha = StringField('Senha*', 
+        render_kw={"placeholder": "Nome + Três Primeiros Dígitos do CPF"},
+        validators=[
+            DataRequired(),
+        ])
+    
+    acesso = SelectField('Acesso*',
+    choices=[('comum', 'comum'), ('admin', 'admin')], 
+    validators=[DataRequired()]
+    )
+    
+    genero = SelectField('Gênero*', 
+        choices=[('', '-- Gênero --'), ('masculino', 'Masculino'), ('feminino', 'Feminino'), ('nao-binario', 'Não-Binário')],
+        validators=[DataRequired()]
+        )
+    
+    raca = SelectField('Raça*', 
+        choices=[('', '-- Raça --'), ('branco', 'Branco'), ('pardo', 'Pardo'), ('preto', 'Preto'), ('amarela', 'Amarela'), ('indigena', 'Indiígena')],
+        validators=[DataRequired()]
+        )
+
+    
+    data_admissao = DateField('Data de Admissão*', 
+        default=date.today,
         validators=[DataRequired()]
         )
 
@@ -146,23 +153,24 @@ class FuncionarioForm(FlaskForm):
 
             nome_completo = self.nome_completo.data,
             nome_social = self.nome_social.data,
-            genero = self.genero.data,
-            email = self.email.data,
-            raca = self.raca.data,
             cpf = self.cpf.data,
-            data_admissao = self.data_admissao.data,
-            pis_pasep = self.pispasep.data,
             cep = self.cep.data,
             endereco = f"{self.logradouro.data}, {self.numero.data} - {self.bairro.data} - {self.cidade.data} {self.estado.data}",
             telfixo = self.telfixo.data,
             celular = self.celular.data,
+            matricula = random.randint(00000, 99999),
+            email = self.email.data,
+            senha = hash(self.senha.data),
             acesso = self.acesso.data,
-            status = True,
-
-            contrato = self.contrato_id.data,
-            setor = self.setor_id.data,
-            filial = self.filial_id.data,
-            equipe = self.equipe_id.data,
+            genero = self.genero.data,
+            raca = self.raca.data,
+            data_admissao = self.data_admissao.data,
+            status = 'ativo',
+            ativo = True,
+            contrato_id = self.contrato_id.data,
+            setor_id = self.setor_id.data,
+            filial_id = self.filial_id.data,
+            equipe_id = self.equipe_id.data
 
         )
 

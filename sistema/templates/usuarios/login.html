@@ -2,21 +2,30 @@
 
 {% block content %}
     
-    <section class="d-flex justify-content-center align-items-center">
-        <form method="post" class=" w-50 d-flex flex-column p-4">
+    <section class="d-flex justify-content-center flex-column align-items-center mt-4">
+        <h2>Bem-vindo ao Sistema de RH</h2>
+        <form method="post" class=" w-25 d-flex flex-column p-4">
             <section class="mb-4 flex-column">
-                <label for="loginUser" class="form-label">Seu Email ou Matrícula</label>
-                <input type="text" class="form-control form-control-lg" id="loginUser" name="matriculaForm" placeholder="Seu Email ou Matrícula">
+                <label for="loginUser" class="form-label">Matrícula:</label>
+                <input type="text" class="form-control form-control-lg" id="loginUser" name="matriculaForm" placeholder="Matrícula">
             </section>
 
             <section class="mb-4 flex-column">
-                <label for="loginPassword" class="form-label">Sua Senha</label>
+                <label for="loginPassword" class="form-label">Senha:</label>
                 <input type="password" class="form-control form-control-lg" id="loginPassword" name="senhaForm"  placeholder="Sua Senha">
             </section>
 
             <section>
                 <button class="w-100 btn btn-primary btn-lg" type="submit">Entrar</button>
             </section>
+
+            {% with messages = get_flashed_messages()  %}
+                {% if messages %}
+                    {% for msg in messages %}
+                        <span class="alert alert-danger mt-2" role="alert">{{ msg }}</span>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
         </form>
     </section>
 

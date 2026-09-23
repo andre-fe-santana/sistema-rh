@@ -1,5 +1,5 @@
 from sistema import app, db
-from flask import render_template, url_for , request , redirect , flash
+from flask import render_template, url_for , request , redirect , flash , abort
 from sistema.forms import *
 from sistema.models import *
 from datetime import datetime, time
@@ -111,37 +111,45 @@ def meuPerfil():
     if request.method == 'GET':
         return render_template('usuarios/meu-perfil.html', usuario=usuario, **context)
 
-# -- FUNCIONARIOS --
+@app.errorhandler(404)
+def error404(e):
 
-# Create    
-@app.route("/funcionarios/criar", methods=['GET', 'POST']) # Criar funcionarios
-@login_required
-def criarFuncionario():
-
-    if current_user.acesso != 'admin':
-        flash('Você não tem permissão para acessar essa página', 'danger')
-        return redirect(url_for('home'))
-
-    form = FuncionarioForm()
     context = {
 
-        'titulo': 'Novo Funcionário',
-        'form': form
+        'codigo': e.code,
+        'nome': e.name,
+        'descricao': e.description
 
     }
 
-    if form.validate_on_submit(): # se os dados estão de acordo
-        form.save()
+    return render_template('.partials/erro.html', **context)
 
-        return redirect(url_for('listarFuncionarios'))
+@app.errorhandler(403)
+def error404(e):
 
+    context = {
 
-    return render_template('funcionarios/criar.html', **context)
+        'codigo': e.code,
+        'nome': e.name,
+        'descricao': e.description
+
+    }
+
+    return render_template('.partials/erro.html', **context)
+
+# --------------------------------------------
+
+# ADMIN
+
+# -- FUNCIONARIOS --
 
 # Read
 @app.route("/funcionarios", methods=['GET']) # methods é para dizer quais estão permitidos
 @login_required
 def listarFuncionarios():
+
+    if current_user.acesso != 'admin':
+        abort(403, 'Acesso não autorizado!')
 
     if request.method == 'GET':
         pesquisa = request.args.get('pesquisa')
@@ -163,11 +171,39 @@ def listarFuncionarios():
 
     return render_template('funcionarios/listar.html', **context)
 
+# Create    
+@app.route("/funcionarios/criar", methods=['GET', 'POST']) # Criar funcionarios
+@login_required
+def criarFuncionario():
+
+    if current_user.acesso != 'admin':
+        abort(403, 'Acesso não autorizado!')
+
+    form = FuncionarioForm()
+    context = {
+
+        'titulo': 'Novo Funcionário',
+        'form': form
+
+    }
+
+    if form.validate_on_submit(): # se os dados estão de acordo
+        form.save()
+
+        return redirect(url_for('listarFuncionarios'))
+
+
+    return render_template('funcionarios/criar.html', **context)
+
+
 # -- EQUIPES --
 
 @app.route("/equipes/criar", methods=['GET', 'POST'])
 @login_required
 def criarEquipe():
+
+    if current_user.acesso != 'admin':
+        abort(403, 'Acesso não autorizado!')
 
     form = EquipeForm()
 

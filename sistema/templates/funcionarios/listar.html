@@ -23,14 +23,14 @@
         <p>Você pesquisou pelo funcionário(a): {{ pesquisa }}</p>
         <p>Total (ativos): {{ total_funcionarios }} funcionários</p>
         
-<hr>    
+        <hr>    
 
         <div class="table-responsive">
             <table class="table table-hover table-sm align-middle">
                 <thead class="table-primary">
                     <th scope="col">#</th>
                     <th scope="col">Nome Completo</th>
-                    <th scope="col">Nome Social</th>
+                    <th scope="col">Matrícula</th>
                     <th scope="col">Email</th>
                     <th scope="col">Gênero</th>
                     <th scope="col">Raça</th>
@@ -48,12 +48,12 @@
                     <tr>
                         <td scope="row">{{funcionario.id}}</td>
                         <td>{{funcionario.nome_completo}}</td>
-                        <td>{{funcionario.nome_social}}</td>
+                        <td>{{funcionario.matricula}}</td>
                         <td>{{funcionario.email}}</td>
                         <td>{{funcionario.genero}}</td>
                         <td>{{funcionario.raca}}</td>
                         <td>{{funcionario.cpf}}</td>
-                        <td>{{funcionario.data_admissao}}</td>
+                        <td>{{funcionario.data_admissao.strftime('%d/%m/%Y')}}</td>
                         <td>{{funcionario.cep}}</td>
                         <td>{{funcionario.endereco}}</td>
                         <td>{{funcionario.telfixo}}</td>

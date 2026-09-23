@@ -3,6 +3,7 @@ from flask import render_template, url_for , request , redirect , flash
 from sistema.forms import *
 from sistema.models import *
 from datetime import datetime, time
+from time import sleep
 
 from flask_login import LoginManager, login_user, login_required, logout_user, current_user
 
@@ -35,22 +36,20 @@ def login():
     }
 
     if request.method == "GET":
-        return render_template('usuarios/login.html')
+        return render_template('usuarios/login.html', **context)
     
     elif request.method == 'POST':
         matricula = request.form['matriculaForm']
         senha = hash(request.form['senhaForm'])
-        print(senha)
 
         user = db.session.query(Funcionario).filter_by(matricula=matricula, senha=senha).first()
 
         if not user:
-            return "Usuário não encontrado!"
+            flash('ERRO: Usuário não encontrado ou conta desativada', 'danger')
+            return redirect(url_for('login'))
 
         login_user(user)
         return redirect(url_for('home'))
-
-    return render_template('usuarios/login.html', **context)
 
 # -- LOGOUT --
 
@@ -97,21 +96,20 @@ def home():
 
 # -- PERFIL --
 
-@app.route("/perfil/<int:id>", methods=['GET', 'POST'])
+@app.route("/meu-perfil", methods=['GET', 'POST'])
 @login_required
-def mostrarPerfil(id):
+def meuPerfil():
 
     context = {
 
-        'titulo': 'Perfil'
+        'titulo': 'Meu Perfil'
 
     }
 
-    funcionario = db.session.query(Funcionario).filter_by(id=id).first()
-
+    usuario = current_user
 
     if request.method == 'GET':
-        return render_template('usuarios/perfil.html', funcionario=funcionario, **context)
+        return render_template('usuarios/meu-perfil.html', usuario=usuario, **context)
 
 # -- FUNCIONARIOS --
 
@@ -122,6 +120,7 @@ def criarFuncionario():
 
     if current_user.acesso != 'admin':
         flash('Você não tem permissão para acessar essa página', 'danger')
+        return redirect(url_for('home'))
 
     form = FuncionarioForm()
     context = {

@@ -95,12 +95,33 @@ def home():
     
     return render_template('home.html', **context)
 
+# -- PERFIL --
+
+@app.route("/perfil/<int:id>", methods=['GET', 'POST'])
+@login_required
+def mostrarPerfil(id):
+
+    context = {
+
+        'titulo': 'Perfil'
+
+    }
+
+    funcionario = db.session.query(Funcionario).filter_by(id=id).first()
+
+
+    if request.method == 'GET':
+        return render_template('usuarios/perfil.html', funcionario=funcionario, **context)
+
 # -- FUNCIONARIOS --
 
 # Create    
 @app.route("/funcionarios/criar", methods=['GET', 'POST']) # Criar funcionarios
 @login_required
 def criarFuncionario():
+
+    if current_user.acesso != 'admin':
+        flash('Você não tem permissão para acessar essa página', 'danger')
 
     form = FuncionarioForm()
     context = {

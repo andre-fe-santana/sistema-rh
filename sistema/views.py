@@ -256,6 +256,7 @@ def excluirFuncionario():
     if current_user.acesso != "admin":
         abort(403, 'Você não tem permissão')
 
+    funcionario = Funcionario.query.get_or_404(id)
 
             # -- EQUIPES --
 

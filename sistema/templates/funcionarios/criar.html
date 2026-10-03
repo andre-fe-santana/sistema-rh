@@ -10,6 +10,7 @@
             </div>
             <form method="post" class="col-8">
                 {{ form.csrf_token }}
+                
                 {% if form.errors %}
                     <ul class="errors">
                         {% for field_name, error_messages in form.errors.items() %}
@@ -28,11 +29,8 @@
                             {{ form.raca.label(class="form-label") }} {{ form.raca(class="form-control") }}
                         </div>
                         <div class="col">
-                            {{ form.nome_social.label(class="form-label") }} {{ form.nome_social(class="form-control") }}
                             {{ form.genero.label(class="form-label") }} {{ form.genero(class="form-control") }}
                         </div>
-                                        </div>
-                                        <div class="row mb-3 g-3">
                         <div class="col">
                             {{ form.cpf.label(class="form-label") }}
                             {{ form.cpf(class="form-control") }}
@@ -44,24 +42,25 @@
                     <fieldset>
                         <legend>Endereço</legend>
                         <div class="col input-group">
-                            {{ form.cep.label(class="input-group-text") }} {{ form.cep(class="form-control") }}
-                            <button class="btn btn-primary">Pesquisar</button>
+                            {{ form.cep.label(class="input-group-text") }} 
+                            {{ form.cep(class="form-control", id="input-cep") }}
+                            <button class="btn btn-primary" id="btn-pesquisar">Pesquisar</button>
                         </div>
                         <div class="col">
                             {{ form.logradouro.label(class="form-label") }}
-                            {{ form.logradouro(class="form-control") }}
+                            {{ form.logradouro(class="form-control", id="input-logradouro") }}
                         
                             {{ form.numero.label(class="form-label") }}
-                            {{ form.numero(class="form-control") }}
+                            {{ form.numero(class="form-control", id="input-numero") }}
                         
                             {{ form.bairro.label(class="form-label") }}
-                            {{ form.bairro(class="form-control") }}
+                            {{ form.bairro(class="form-control", id="input-bairro") }}
                         
                             {{ form.cidade.label(class="form-label") }}
-                            {{ form.cidade(class="form-control") }}
+                            {{ form.cidade(class="form-control", id="input-cidade") }}
                         
                             {{ form.estado.label(class="form-label") }}
-                            {{ form.estado(class="form-control") }}
+                            {{ form.estado(class="form-control", id="input-estado") }}
                         </div>
                     </fieldset>
                 </div>
@@ -100,7 +99,7 @@
                             {{form.filial_id.label(class="form-label")}} {{ form.filial_id(class="form-control") }}
                         </div>
                         <div class="col">
-                            {{form.setor_id.label(class="form-label")}} {{ form.setor_id(class="form-control") }}
+                            {{form.departamento_id.label(class="form-label")}} {{ form.departamento_id(class="form-control") }}
                             {{form.equipe_id.label(class="form-label")}} {{ form.equipe_id(class="form-control") }}
                         </div>
                     </fieldset>
@@ -110,5 +109,7 @@
             </form>
         </div>
     </section>
+
+    <script src="{{ url_for('static', filename='js/buscacep.js') }}"></script>
 
 {% endblock%}

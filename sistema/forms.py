@@ -26,11 +26,11 @@ class FuncionarioForm(FlaskForm):
         validators=[DataRequired(), Length(min=3)])
     
     cpf = StringField('CPF*', 
-        render_kw={'placeholder': '000.000.000-00'},
+        render_kw={'placeholder': '00000000000'},
         validators=[DataRequired(), Length(min=9, max=14)])
 
     cep = StringField('CEP*', 
-        render_kw={'placeholder': '99999-999'},
+        render_kw={'placeholder': '99999999'},
         validators=[DataRequired(), Length(min=8, max=11)])
 
     logradouro = StringField('Logradouro*',
@@ -97,10 +97,14 @@ class FuncionarioForm(FlaskForm):
         super(FuncionarioForm, self).__init__(*args, **kwargs)
 
         self.gestor_id.choices = [(0, 'Nenhum (Topo do Organograma)')] + [(g.id, g.nome_completo) for g in Funcionario.query.filter_by(ativo=True).all()]
-        self.contrato_id.choices = [(c.id, f"Contrato #{c.id} ({c.tipo})") for c in Contrato.query.filter_by(ativo=True).all()]
+        
+        self.contrato_id.choices = [(c.id, f"[{c.tipo}] {c.hora_inicio.strftime('%H:%M')} - {c.hora_fim.strftime('%H:%M')}") for c in Contrato.query.filter_by(ativo=True).all()]
+
         self.departamento_id.choices = [(d.id, d.nome) for d in Departamento.query.filter_by(ativo=True).all()]
+        
         self.filial_id.choices = [(f.id, f.titulo) for f in Filial.query.filter_by(ativo=True).all()]
-        self.equipe_id.choices = [(e.id, e.titulo) for e in Equipe.query.filter_by(ativo=True).all()]
+        
+        self.equipe_id.choices = [(e.id, f"{e.titulo} ({e.departamento.nome})") for e in Equipe.query.filter_by(ativo=True).all()]
 
     def save(self):
         endereco_completo = f"{self.logradouro.data}, {self.numero.data or 'S/N'} - {self.bairro.data} - {self.cidade.data}/{self.estado.data}"

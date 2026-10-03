@@ -1,34 +1,34 @@
-<nav class="navbar navbar-expand bg-primary" data-bs-theme="dark">
-    <div class="container-fluid">
+<nav class="navbar">
+  <div class="brand">
+    <div class="brand-mark">👤</div>
+    <div class="brand-name">Sistema <span>RH</span></div>
+  </div>
 
-        <a class="navbar-brand h1" href="{{url_for('home')}}">Sistema RH</a>
+  <div class="nav-pill">
+    <a class="nav-link active" href="#">Funcionários</a>
+    <a class="nav-link" href="#">Organograma</a>
+    <a class="nav-link" href="#">Filiais</a>
+  </div>
 
-        <div class="collapse navbar-collapse" id="navbarNav">
 
-            <ul class="navbar-nav">
-                <li class="nav-item">
-                    <a class="nav-link" href="{{url_for('listarFuncionarios')}}">
-                        Funcionários
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="{{url_for('listarEquipes')}}">Equipes</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="{{url_for('listarFiliais')}}">Filiais</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="{{url_for('cargos')}}">Cargos</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="{{url_for('contratos')}}">Contratos</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="#">Meu Perfil</a>
-                </li>
-            </ul>
 
-        </div>
-
+<div class="user-menu" id="userMenu">
+  <button class="user-trigger" id="userTrigger">
+    <img class="avatar" src="{{ url_for('static', filename='images/placeholder.jpg') }}" alt="Foto do usuário">
+    <span class="name">Marina Costa</span>
+    <span class="chev">▾</span>
+  </button>
+  <div class="user-dropdown">
+    <div class="who">
+      <div class="n">Marina Costa</div>
+      <div class="r">Analista de RH</div>
     </div>
+    <button class="dd-item"><span class="ic">👤</span> Meu Perfil</button>
+    <button class="dd-item danger"><span class="ic">⏻</span> Logout</button>
+  </div>
+</div>
+  </div>
 </nav>
+
+
+

@@ -120,7 +120,7 @@ def minhaEquipe():
 
     equipe = db.session.query(Funcionario).filter_by(equipe_id = current_user.equipe_id)
 
-    return render_template('usuarios/minha-equipe.html', equipe=equipe)
+    return render_template('usuarios/minha-equipe.html', equipe=equipe, **context)
 
 @app.errorhandler(404)
 def error404(e):

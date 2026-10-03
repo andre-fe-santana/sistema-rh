@@ -65,8 +65,8 @@ class FuncionarioForm(FlaskForm):
         render_kw={"placeholder": "email@exemplo.com"},
         validators=[DataRequired(), Email()])
     
-    senha = PasswordField('Senha*', 
-        render_kw={"placeholder": "Nome + Três Primeiros Dígitos do CPF"},
+    senha = StringField('Senha*', 
+        render_kw={"placeholder": "Clique no botão ao lado para gerar a senha"},
         validators=[DataRequired()])
     
     acesso = SelectField('Acesso*',
@@ -74,11 +74,11 @@ class FuncionarioForm(FlaskForm):
         validators=[DataRequired()])
     
     genero = SelectField('Gênero*', 
-        choices=[('', '-- Gênero --'), ('masculino', 'Masculino'), ('feminino', 'Feminino'), ('nao-binario', 'Não-Binário')],
+        choices=[('', '-- Gênero --'), ('M', 'Masculino'), ('F', 'Feminino'), ('NB', 'Não-Binário')],
         validators=[DataRequired()])
     
     raca = SelectField('Raça*', 
-        choices=[('', '-- Raça --'), ('branco', 'Branco'), ('pardo', 'Pardo'), ('preto', 'Preto'), ('amarela', 'Amarela'), ('indigena', 'Indígena')],
+        choices=[('', '-- Raça --'), ('Branco', 'Branco'), ('Pardo', 'Pardo'), ('Preto', 'Preto'), ('Amarelo', 'Amarelo'), ('Indígena', 'Indígena')],
         validators=[DataRequired()])
 
     data_admissao = DateField('Data de Admissão*', 
@@ -127,7 +127,6 @@ class FuncionarioForm(FlaskForm):
             departamento_id=self.departamento_id.data,
             filial_id=self.filial_id.data,
             equipe_id=self.equipe_id.data,
-            status='ativo',
             ativo=True
         )
 

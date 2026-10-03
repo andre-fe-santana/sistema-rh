@@ -10,7 +10,7 @@
             </div>
             <form method="post" class="col-8">
                 {{ form.csrf_token }}
-                
+
                 {% if form.errors %}
                     <ul class="errors">
                         {% for field_name, error_messages in form.errors.items() %}
@@ -25,11 +25,15 @@
                     <fieldset>
                         <legend>Informações Gerais</legend>
                         <div class="col">
-                            {{ form.nome_completo.label(class="form-label") }} {{ form.nome_completo(class="form-control") }}
-                            {{ form.raca.label(class="form-label") }} {{ form.raca(class="form-control") }}
+                            {{ form.nome_completo.label(class="form-label") }} 
+                            {{ form.nome_completo(class="form-control") }}
+                            
+                            {{ form.raca.label(class="form-label") }} 
+                            {{ form.raca(class="form-control") }}
                         </div>
                         <div class="col">
-                            {{ form.genero.label(class="form-label") }} {{ form.genero(class="form-control") }}
+                            {{ form.genero.label(class="form-label") }} 
+                            {{ form.genero(class="form-control") }}
                         </div>
                         <div class="col">
                             {{ form.cpf.label(class="form-label") }}
@@ -44,7 +48,7 @@
                         <div class="col input-group">
                             {{ form.cep.label(class="input-group-text") }} 
                             {{ form.cep(class="form-control", id="input-cep") }}
-                            <button class="btn btn-primary" id="btn-pesquisar">Pesquisar</button>
+                            <button class="btn btn-primary" type="button" id="btn-pesquisar">Pesquisar</button>
                         </div>
                         <div class="col">
                             {{ form.logradouro.label(class="form-label") }}
@@ -74,7 +78,10 @@
                         </div>
                         <div class="col">
                             {{ form.senha.label(class="form-label") }}
-                            {{ form.senha(class="form-control") }}
+                            <div class="input-group">
+                                {{ form.senha(class="form-control", id="input-senha") }}
+                                <button class="btn btn-primary" type="button" id="btn-senha">Gerar Senha</button>
+                            </div>
                         </div>
                         <div class="col">
                             {{ form.telfixo.label(class="form-label") }} {{ form.telfixo(class="form-control") }}
@@ -110,6 +117,7 @@
         </div>
     </section>
 
-    <script src="{{ url_for('static', filename='js/buscacep.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/buscaCep.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/gerarSenha.js') }}"></script>
 
 {% endblock%}

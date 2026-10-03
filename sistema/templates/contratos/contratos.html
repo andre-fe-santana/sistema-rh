@@ -60,7 +60,7 @@
                         <td>CONTRATO INTERNO</td>
                     {% endif %}
 
-                    <td>{{contrato.data_criacao.strtotime("%d/%m/%Y")}}</td>
+                    <td>{{contrato.data_criacao.strftime('%d/%m/%Y')}}</td>
 
                     <td>
                         <button class="btn btn-primary">Editar</button>

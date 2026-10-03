@@ -3,7 +3,6 @@ from flask import render_template, url_for , request , redirect , flash , abort
 from sistema.forms import *
 from sistema.models import *
 from datetime import datetime, time
-from time import sleep
 
 from flask_login import LoginManager, login_user, login_required, logout_user, current_user
 
@@ -64,8 +63,6 @@ def logout():
 @login_required
 def home():
 
-    print(current_user)
-
     agora = datetime.now()
     hora = agora.hour
 
@@ -110,6 +107,20 @@ def meuPerfil():
 
     if request.method == 'GET':
         return render_template('usuarios/meu-perfil.html', usuario=usuario, **context)
+    
+@app.route('/minha-equipe', methods=['GET', 'POST'])
+@login_required
+def minhaEquipe():
+
+    context = {
+
+        'titulo': 'Sua Equipe'
+
+    }
+
+    equipe = db.session.query(Funcionario).filter_by(equipe_id = current_user.equipe_id)
+
+    return render_template('usuarios/minha-equipe.html', equipe=equipe)
 
 @app.errorhandler(404)
 def error404(e):
@@ -143,7 +154,7 @@ def error404(e):
 
 # -- FUNCIONARIOS --
 
-# Read
+# LISTA COMPLETA
 @app.route("/funcionarios", methods=['GET']) # methods é para dizer quais estão permitidos
 @login_required
 def listarFuncionarios():
@@ -152,26 +163,42 @@ def listarFuncionarios():
         abort(403, 'Acesso não autorizado!')
 
     if request.method == 'GET':
+        
         pesquisa = request.args.get('pesquisa')
 
-    query = Funcionario.query.order_by('nome_completo')
-    
-    if pesquisa: # se a pesquisa não estiver vazia
+        if pesquisa: # se a pesquisa não estiver vazia
          query = query.filter(Funcionario.nome_completo.ilike(f"%{pesquisa}%"))
 
-    dados = query.all()
+    query = Funcionario.query.order_by('id')
+
+    funcionarios = query.all()
 
     total_funcionarios = Funcionario.query.filter_by(ativo = True).count() # faz contagem de todos os registros de funcionários da tabela
 
     context = {
         'titulo': 'Funcionários',
-        'funcionarios': dados,
+        'funcionarios': funcionarios,
         'total_funcionarios': total_funcionarios,
     }
 
     return render_template('funcionarios/listar.html', **context)
 
-# Create    
+# FUNCIONARIO INDIVIDUAL
+@app.route("/funcionario/<int:id>", methods=['GET']) # methods é para dizer quais estão permitidos
+@login_required
+def funcionario(id):
+
+    funcionario = Funcionario.query.get_or_404(id)
+
+    context = {
+        'titulo': (funcionario.nome_completo).split(' ', 1)[0],
+        'funcionario': funcionario,
+    }
+
+    return render_template('funcionarios/funcionario.html', **context)
+
+
+# CRIAR    
 @app.route("/funcionarios/criar", methods=['GET', 'POST']) # Criar funcionarios
 @login_required
 def criarFuncionario():
@@ -196,7 +223,41 @@ def criarFuncionario():
     return render_template('funcionarios/criar.html', **context)
 
 
-# -- EQUIPES --
+# EDITAR
+@app.route("/funcionario/<int:id>/editar", methods=['GET', 'POST']) # methods é para dizer quais estão permitidos
+@login_required
+def editarFuncionario(id):
+    
+    if current_user.acesso != "admin":
+        abort(403, 'Você não tem permissão!')
+
+    funcionario = Funcionario.query.get_or_404(id) # faz a pesquisa se o usuário existe no sistema
+
+    form = FuncionarioForm(obj=funcionario) # cria o formulario
+
+    context = {
+        'titulo': (funcionario.nome_completo).split(' ', 1)[0],
+        'funcionario': funcionario,
+    }
+
+    if form.validate_on_submit():
+        funcionario.nome_completo = form.nome_completo.data
+
+        db.session.commit()
+        return redirect(url_for('listarFuncionarios'))
+
+    return render_template('funcionarios/editar.html', **context, form=form)
+
+# DELETAR
+@app.route("/funcionarios/<int:id>/deletar", methods=['GET', 'POST'])
+@login_required
+def excluirFuncionario():
+    
+    if current_user.acesso != "admin":
+        abort(403, 'Você não tem permissão')
+
+
+            # -- EQUIPES --
 
 @app.route("/equipes/criar", methods=['GET', 'POST'])
 @login_required

@@ -29,42 +29,39 @@
             <table class="table table-hover table-sm align-middle">
                 <thead class="table-primary">
                     <th scope="col">#</th>
-                    <th scope="col">Nome Completo</th>
                     <th scope="col">Matrícula</th>
+                    <th scope="col">Nome Completo</th>
                     <th scope="col">Email</th>
-                    <th scope="col">Gênero</th>
-                    <th scope="col">Raça</th>
                     <th scope="col">CPF</th>
                     <th scope="col">Data de Admissão</th>
-                    <th scope="col">CEP</th>
-                    <th scope="col">Endereco</th>
-                    <th scope="col">Telefone Fixo</th>
-                    <th scope="col">Celular</th>
                     <th scope="col">Acesso</th>
-                    <th scope="col" colspan="2">Ações</th>
+                    {% if current_user.acesso == "admin" %}
+                                            <th scope="col" colspan="2">Ações</th>
+                    {% endif %}                        
+                
                 </thead>
                 <tbody>
                     {% for funcionario in funcionarios %}
                     <tr>
                         <td scope="row">{{funcionario.id}}</td>
-                        <td>{{funcionario.nome_completo}}</td>
                         <td>{{funcionario.matricula}}</td>
+                        <td>
+                            <a href="{{ url_for('funcionario', id=funcionario.id ) }}">
+                                {{funcionario.nome_completo}}
+                            </a>
+                        </td>
                         <td>{{funcionario.email}}</td>
-                        <td>{{funcionario.genero}}</td>
-                        <td>{{funcionario.raca}}</td>
                         <td>{{funcionario.cpf}}</td>
                         <td>{{funcionario.data_admissao.strftime('%d/%m/%Y')}}</td>
-                        <td>{{funcionario.cep}}</td>
-                        <td>{{funcionario.endereco}}</td>
-                        <td>{{funcionario.telfixo}}</td>
-                        <td>{{funcionario.celular}}</td>
                         <td>{{funcionario.acesso}}</td>
-                        <td>
-                            <button class="btn btn-primary">Editar</button>
-                        </td>
-                        <td>
-                            <button class="btn btn-primary">Excluir</button>
-                        </td>
+                        {% if current_user.acesso == "admin" %}
+                            <td>
+                                <button class="btn btn-primary">Editar</button>
+                            </td>
+                            <td>
+                                <button class="btn btn-primary">Excluir</button>
+                            </td>
+                        {% endif %}
                     </tr>
                     {% endfor %}
                 </tbody>

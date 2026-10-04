@@ -236,12 +236,26 @@ def editarFuncionario(id):
     form = FuncionarioForm(obj=funcionario) # cria o formulario
 
     context = {
-        'titulo': (funcionario.nome_completo).split(' ', 1)[0],
+        'titulo': "Editar Funcionario",
         'funcionario': funcionario,
     }
 
     if form.validate_on_submit():
         funcionario.nome_completo = form.nome_completo.data
+        funcionario.genero = form.genero.data
+        funcionario.raca = form.raca.data
+        funcionario.cpf = form.cpf.data
+        funcionario.endereco = f"{form.logradouro.data} {form.numero.data} - {form.bairro.data} {form.cidade.data} {form.estado.data}"
+        funcionario.telfixo = form.telfixo.data
+        funcionario.celular = form.celular.data
+        funcionario.email = form.email.data
+        funcionario.senha = hash(form.senha.data)
+        funcionario.acesso = form.acesso.data
+        funcionario.gestor_id = form.gestor_id.data
+        funcionario.contrato_id = form.contrato_id.data
+        funcionario.departamento_id = form.departamento_id.data
+        funcionario.filial_id = form.filial_id.data
+        funcionario.equipe_id = form.equipe_id.data
 
         db.session.commit()
         return redirect(url_for('listarFuncionarios'))

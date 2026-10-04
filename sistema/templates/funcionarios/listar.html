@@ -56,10 +56,12 @@
                         <td>{{funcionario.acesso}}</td>
                         {% if current_user.acesso == "admin" %}
                             <td>
-                                <button class="btn btn-primary">Editar</button>
+                                <a  href="{{ url_for('editarFuncionario', id=funcionario.id ) }}">
+                                    <button class="btn btn-warning">Editar</button>
+                                </a>
                             </td>
                             <td>
-                                <button class="btn btn-primary">Excluir</button>
+                                <button class="btn btn-danger">Excluir</button>
                             </td>
                         {% endif %}
                     </tr>

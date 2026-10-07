@@ -513,6 +513,7 @@ def reativarFilial(id):
     return redirect(url_for('listarFiliais'))
 
 # -----------------------------------
+
 # -- CARGOS --
 
 @app.route('/cargos', methods=['GET', 'POST'])

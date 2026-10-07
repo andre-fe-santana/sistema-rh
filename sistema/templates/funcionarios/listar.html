@@ -31,7 +31,7 @@
                     <th scope="col">Matrícula</th>
                     <th scope="col">Nome Completo</th>
                     <th scope="col">Email</th>
-                    <th scope="col">CPF</th>
+                    <th scope="col">Equipe</th>
                     <th scope="col">Data de Admissão</th>
                     <th scope="col">Acesso</th>
                     {% if current_user.acesso == "admin" %}
@@ -49,15 +49,23 @@
                             </a>
                         </td>
                         <td>{{funcionario.email}}</td>
-                        <td>{{funcionario.cpf}}</td>
+                        <td>{{funcionario.equipe.titulo}}</td>
                         <td>{{funcionario.data_admissao.strftime('%d/%m/%Y')}}</td>
-                        <td>{{funcionario.acesso}}</td>
+
+                            {% if funcionario.acesso == "comum" %}
+                                <td><span class="badge text-bg-success">Comum</span></td>
+                            {% else %}
+                                <td><span class="badge text-bg-warning">Admin</span></td>                                
+                            {% endif %}
+
+
                         {% if current_user.acesso == "admin" %}
                             <td>
                                 <a  href="{{ url_for('editarFuncionario', id=funcionario.id ) }}">
                                     <button class="btn btn-warning">Editar</button>
                                 </a>
                             </td>
+
                             <td>
                                 <form action="{{ url_for('desligarFuncionario', id=funcionario.id) }}" method="POST"
                                     onsubmit="return confirm('Desligar funcionário?');">

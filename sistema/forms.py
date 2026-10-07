@@ -454,7 +454,7 @@ class FilialForm(FlaskForm):
 
     numero = IntegerField('Número*', render_kw={'placeholder': 'Ex: 55'}, validators=[DataRequired()])
 
-    complemento = IntegerField('Complemento', render_kw={'placeholder': 'Ex: 101'}, validators=[Optional()])
+    complemento = StringField('Complemento', render_kw={'placeholder': 'Ex: 101'}, validators=[Optional()])
 
     bairro = StringField('Bairro*', render_kw={'placeholder': 'Ex: Centro'}, validators=[DataRequired(), Length(max=64)])
     
@@ -478,6 +478,7 @@ class FilialForm(FlaskForm):
             data_criacao=date.today(),
             ativo=True
         )
+        
         db.session.add(filial)
         db.session.commit()
 

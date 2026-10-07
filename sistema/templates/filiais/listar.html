@@ -53,7 +53,7 @@
                         {% if filial.ativo %}
                             <td><span class="badge text-bg-success">Ativa</span></td>
                         {% else %}
-                            <td>Desativada</td>
+                            <td><span class="badge text-bg-danger">Desativada</span></td>
                         {% endif %}
 
                         <td>
@@ -62,11 +62,25 @@
                             </a>
                         </td>
                         <td>
-                            <form action="{{ url_for('excluirFilial', id=filial.id ) }}" method="POST"
-                                onsubmit="return confirm('Você deseja excluir {{filial.nome}}?');">
-                                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-                                <button class="btn btn-danger">Excluir</button>
-                            </form>
+                            {% if filial.ativo == True %}
+
+                                <form action="{{ url_for('excluirFilial', id=filial.id ) }}" method="POST"
+                                    onsubmit="return confirm('Você deseja excluir este prédio?');">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                    <button class="btn btn-danger">Desativar</button>
+                                </form>
+
+                            {% else %}
+                                
+                                <form action="{{ url_for('reativarFilial', id=filial.id ) }}" method="POST"
+                                    onsubmit="return confirm('Você deseja reativar este prédio?');">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                    <button class="btn btn-success">Reativar</button>
+                                </form>
+
+                            {% endif %}
+
+                        
                         </td>
                     </tr>
                 {% endfor %}

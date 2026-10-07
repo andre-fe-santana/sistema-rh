@@ -35,8 +35,7 @@
             <thead class="table-primary">
                 <th scope="col">Titulo</th>
                 <th scope="col">Endereço</th>
-                <th scope="col">Cidade</th>
-                <th scope="col">Estado</th>
+                <th scope="col">Qtd. Funcionários</th>
                 <th scope="col">Data de Cadastro</th>
                 <th scope="col">Ativa</th>
                 <th scope="col" colspan="2">Ações</th>
@@ -45,22 +44,21 @@
                 {% for filial in filiais %}
                     <tr>
                         <td>{{filial.titulo}}</td>
-                        <td>{{filial.logradouro}}, {{filial.numero}} - {{filial.bairro}}</td>
-                        <td>{{filial.cidade}}</td>
-                        <td>{{filial.estado}}</td>
+                        <td>{{filial.logradouro}}, {{filial.numero}} - {{filial.bairro}} {{filial.cidade}} {{filial.estado}}</td>
+                        <td>{{filial.funcionarios | count}}</td>
                         <td>{{filial.data_criacao}}</td>
                         
-                        {% if filial.ativo == True %}
+                        {% if filial.ativo %}
                             <td>Ativa</td>
                         {% else %}
                             <td>Desativada</td>
                         {% endif %}
 
                         <td>
-                            <button class="btn btn-primary">Editar</button>
+                            <button class="btn btn-warning">Editar</button>
                         </td>
                         <td>
-                            <button class="btn btn-primary">Excluir</button>
+                            <button class="btn btn-danger">Excluir</button>
                         </td>
                     </tr>
                 {% endfor %}

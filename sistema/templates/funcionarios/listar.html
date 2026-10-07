@@ -28,7 +28,6 @@
         <div class="table-responsive">
             <table class="table table-hover table-sm align-middle">
                 <thead class="table-primary">
-                    <th scope="col">#</th>
                     <th scope="col">Matrícula</th>
                     <th scope="col">Nome Completo</th>
                     <th scope="col">Email</th>
@@ -43,7 +42,6 @@
                 <tbody>
                     {% for funcionario in funcionarios %}
                     <tr>
-                        <td scope="row">{{funcionario.id}}</td>
                         <td>{{funcionario.matricula}}</td>
                         <td>
                             <a href="{{ url_for('funcionario', id=funcionario.id ) }}">
@@ -61,7 +59,11 @@
                                 </a>
                             </td>
                             <td>
-                                <button class="btn btn-danger">Excluir</button>
+                                <form action="{{ url_for('desligarFuncionario', id=funcionario.id) }}" method="POST"
+                                    onsubmit="return confirm('Desligar funcionário?');">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+                                    <button type="submit" class="btn btn-sm btn-danger">Deletar</button>
+                                </form>
                             </td>
                         {% endif %}
                     </tr>

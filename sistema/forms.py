@@ -110,7 +110,7 @@ class FuncionarioForm(FlaskForm):
 
     # -- SALÁRIO --
 
-    valor_bruto = DecimalField('Valor Bruto',
+    valor_bruto = DecimalField('Valor Bruto*',
         render_kw={"placeholder": "R$"},
         validators=[DataRequired()]
         )

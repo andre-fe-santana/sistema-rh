@@ -391,29 +391,11 @@ def listarEquipes():
 
     return render_template('equipes/listar.html', **context)
 
+# ------------------------
+
 # -- FILIAIS --
 
-@app.route("/filiais/criar", methods=['GET', 'POST'])
-@login_required
-def criarFilial():
-
-    form = FilialForm()
-
-    context = {
-
-        'titulo': 'Nova Filial',
-        'form': form
-    }
-
-    if form.validate_on_submit():
-        form.save()
-
-        return redirect(url_for('listarFiliais'))
-    
-    return render_template('filiais/criar.html', **context)
-
-
-@app.route('/filial', methods=['GET'])
+@app.route('/filiais', methods=['GET'])
 @login_required
 def listarFiliais():
 
@@ -437,7 +419,72 @@ def listarFiliais():
 
     return render_template('filiais/listar.html', **context)
 
+#   -- CRIAR --
 
+@app.route("/filiais/criar", methods=['GET', 'POST'])
+@login_required
+def criarFilial():
+
+    form = FilialForm()
+
+    context = {
+
+        'titulo': 'Nova Filial',
+        'form': form
+    }
+
+    if form.validate_on_submit():
+        form.save()
+
+        return redirect(url_for('listarFiliais'))
+    
+    return render_template('filiais/criar.html', **context)
+
+#   -- EDITAR --
+
+@app.route("/filial/editar/<int:id>", methods=["GET", "POST"])
+@login_required
+def editarFilial(id):
+    
+    if current_user.acesso != "admin":
+        abort(403, 'Você não tem permissão!')
+
+    filial = Filial.query.get_or_404(id)
+
+    form = FilialForm(obj=filial)
+
+    if form.validate_on_submit():
+        form.save()
+        
+        db.session.commit()
+        return redirect(url_for('listarFiliais'))
+
+    context = {
+
+        'titulo': 'Editar Filial',
+        'form': form
+
+    }
+
+
+    return render_template('filiais/editar.html', **context)
+
+#   -- DELETAR --
+@app.route("/filial/deletar/<int:id>", methods=["POST"])
+@login_required
+def excluirFilial(id):
+
+    if current_user.acesso != "admin":
+        abort(403, 'Você não tem permissão!')
+
+    filial = Filial.query.get_or_404(id)
+
+    db.session.delete(filial)
+    db.session.commit()
+
+    return redirect(url_for('listarFiliais'))
+
+# -----------------------------------
 # -- CARGOS --
 
 @app.route('/cargos', methods=['GET', 'POST'])

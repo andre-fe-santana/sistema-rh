@@ -169,7 +169,7 @@ def listarFuncionarios():
         if pesquisa: # se a pesquisa não estiver vazia
          query = query.filter(Funcionario.nome_completo.ilike(f"%{pesquisa}%"))
 
-    query = Funcionario.query.order_by('id')
+    query = Funcionario.query.order_by('id').filter_by(ativo=True)
 
     funcionarios = query.all()
 
@@ -190,9 +190,22 @@ def funcionario(id):
 
     funcionario = Funcionario.query.get_or_404(id)
 
+    membros = db.session.query(Funcionario, Cargo)\
+        .join(HistoricoCargo, HistoricoCargo.funcionario_id == Funcionario.id)\
+        .join(Cargo, Cargo.id == HistoricoCargo.cargo_id)\
+        .filter(
+            Funcionario.ativo == True, # Verifica se os colegas estão na equipe
+            Funcionario.equipe_id == funcionario.equipe_id, # Tem que ser da mesma equipe
+            Funcionario.id != funcionario.id, # Verifica se não é o próprio perfil
+            HistoricoCargo.ativo == True # Verifica se é o cargo atual da pessoa
+        ).all()
+    
+    print(membros)
+
     context = {
         'titulo': (funcionario.nome_completo).split(' ', 1)[0],
         'funcionario': funcionario,
+        'membros': membros,
     }
 
     return render_template('funcionarios/funcionario.html', **context)
@@ -233,7 +246,19 @@ def editarFuncionario(id):
 
     funcionario = Funcionario.query.get_or_404(id) # faz a pesquisa se o usuário existe no sistema
 
-    form = FuncionarioForm(obj=funcionario) # cria o formulario
+    # Busca o cargo ATUAL ativo no funcionário
+    cargo_atual = HistoricoCargo.query.filter_by(
+        funcionario_id=funcionario.id,
+        ativo = True
+    ).first()
+
+    # cria o formulario com os dados do Funcionario passados pelo /editar/<id>
+    form = EditarFuncionarioForm(obj=funcionario) 
+
+    # Se o método for de retorno e a consulta 
+    if request.method == 'GET' and cargo_atual:
+        form.cargo_id.data = cargo_atual.cargo_id
+    
 
     context = {
         'titulo': "Editar Funcionario",
@@ -244,33 +269,70 @@ def editarFuncionario(id):
         funcionario.nome_completo = form.nome_completo.data
         funcionario.genero = form.genero.data
         funcionario.raca = form.raca.data
-        funcionario.cpf = form.cpf.data
-        funcionario.endereco = f"{form.logradouro.data} {form.numero.data} - {form.bairro.data} {form.cidade.data} {form.estado.data}"
         funcionario.telfixo = form.telfixo.data
         funcionario.celular = form.celular.data
         funcionario.email = form.email.data
-        funcionario.senha = hash(form.senha.data)
         funcionario.acesso = form.acesso.data
-        funcionario.gestor_id = form.gestor_id.data
+
+        # Atualizando FKs
+        funcionario.gestor_id = form.gestor_id.data if form.gestor_id.data != 0 else None
         funcionario.contrato_id = form.contrato_id.data
         funcionario.departamento_id = form.departamento_id.data
-        funcionario.filial_id = form.filial_id.data
         funcionario.equipe_id = form.equipe_id.data
+
+        # Atualiza o Histórico de Cargo, se for diferente
+        novo_cargo_id = form.cargo_id.data # Dado do formulário
+
+        if cargo_atual: # Se o Funcionário possui registro em HistóricoCargo
+
+            if cargo_atual.cargo_id != novo_cargo_id:
+                cargo_atual.ativo == False # Desativa o registro anterior, para sancionar o novo cargo
+                cargo_atual.data_fim == date.today() # Decreta o fim do cargo
+
+                novo_historico = HistoricoCargo(
+                    funcionario_id = funcionario.id,
+                    cargo_id=novo_cargo_id,
+                    data_inicio = date.today(),
+                    data_criacao = date.today(),
+                    ativo = True,
+                )
+
+                db.session.add(novo_historico)
+
+        else:
+
+            novo_historico = HistoricoCargo(
+                funcionario_id = funcionario.id,
+                cargo_id=novo_cargo_id,
+                data_inicio = date.today(),
+                data_criacao = date.today(),
+                ativo = True,
+            )
+
+            db.session.add(novo_historico)
 
         db.session.commit()
         return redirect(url_for('listarFuncionarios'))
 
     return render_template('funcionarios/editar.html', **context, form=form)
 
-# DELETAR
-@app.route("/funcionarios/<int:id>/deletar", methods=['GET', 'POST'])
+# DESLIGAR (1° ETAPA DA EXCLUSÃO)
+@app.route("/funcionarios/<int:id>/desligar", methods=['GET', 'POST'])
 @login_required
-def excluirFuncionario():
+def desligarFuncionario(id):
     
     if current_user.acesso != "admin":
         abort(403, 'Você não tem permissão')
 
     funcionario = Funcionario.query.get_or_404(id)
+
+    funcionario.ativo = False
+    db.session.commit()
+
+    return redirect(url_for('listarFuncionarios'))
+
+
+# ----------------------------------------------
 
             # -- EQUIPES --
 

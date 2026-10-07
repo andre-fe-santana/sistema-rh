@@ -13,9 +13,15 @@ class Funcionario(UserMixin, db.Model):
     raca = db.Column(db.String(10), nullable=False)
     cpf = db.Column(db.String(14), unique=True, nullable=False)
     
-    endereco = db.Column(db.String(240), nullable=False)
+    cep = db.Column(db.String(11), nullable=False)
+    logradouro = db.Column(db.String(100), nullable=False)
+    numero = db.Column(db.Integer())
+    bairro = db.Column(db.String(100), nullable=False)
+    cidade = db.Column(db.String(100), nullable=False)
+    estado = db.Column(db.String(2), nullable=False)
 
-    telfixo = db.Column(db.String(13), nullable=False)
+
+    telfixo = db.Column(db.String(13))
     celular = db.Column(db.String(17), nullable=False)
 
     matricula = db.Column(db.Integer(), nullable=False)
@@ -47,8 +53,7 @@ class Salario(db.Model):
     desconto_irpf = db.Column(db.Float, nullable=False)
     desconto_inss = db.Column(db.Float, nullable=False)
     desconto_vt = db.Column(db.Float, nullable=False)
-    desconto_va = db.Column(db.Float, nullable=False)
-    desconto_vr = db.Column(db.Float, nullable=False)
+    desconto_va_vr = db.Column(db.Float, nullable=False)
     valor_liquido = db.Column(db.Float, nullable=False)
 
     data_inicio = data_criacao = db.Column(db.Date, nullable=False)
@@ -112,7 +117,7 @@ class HistoricoCargo(db.Model):
 
     data_criacao = db.Column(db.Date, nullable=False, default=date.today)
     data_inicio = db.Column(db.Date, nullable=False, default=date.today)
-    data_fim = db.Column(db.Date, nullable=False)
+    data_fim = db.Column(db.Date)
     
     ativo = db.Column(db.Boolean, default=True)
 

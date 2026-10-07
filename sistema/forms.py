@@ -28,6 +28,16 @@ class FuncionarioForm(FlaskForm):
     cpf = StringField('CPF*', 
         render_kw={'placeholder': '00000000000'},
         validators=[DataRequired(), Length(min=9, max=14)])
+    
+    genero = SelectField('Gênero*', 
+        choices=[('', '-- Gênero --'), ('M', 'Masculino'), ('F', 'Feminino'), ('NB', 'Não-Binário')],
+        validators=[DataRequired()])
+    
+    raca = SelectField('Raça*', 
+        choices=[('', '-- Raça --'), ('Branco', 'Branco'), ('Pardo', 'Pardo'), ('Preto', 'Preto'), ('Amarelo', 'Amarelo'), ('Indígena', 'Indígena')],
+        validators=[DataRequired()])
+    
+    # -- ENDERECO -- 
 
     cep = StringField('CEP*', 
         render_kw={'placeholder': '99999999'},
@@ -53,13 +63,17 @@ class FuncionarioForm(FlaskForm):
         render_kw={'placeholder': 'Estado'},
         validators=[DataRequired(), Length(max=100)])
 
+    # -- CONTATO --
+
     telfixo = TelField('Telefone Fixo*', 
         render_kw={'placeholder': '(99)9999-9999'},
-        validators=[DataRequired(), Length(min=10, max=13)])
+        validators=[Length(min=10, max=13)])
 
     celular = TelField('Celular*', 
         render_kw={'placeholder': '(99)99999-9999'},
         validators=[DataRequired(), Length(min=11, max=17)])
+
+    # -- CONTA --
 
     email = StringField('E-mail*', 
         render_kw={"placeholder": "email@exemplo.com"},
@@ -73,25 +87,51 @@ class FuncionarioForm(FlaskForm):
         choices=[('comum', 'Comum'), ('admin', 'Admin')], 
         validators=[DataRequired()])
     
-    genero = SelectField('Gênero*', 
-        choices=[('', '-- Gênero --'), ('M', 'Masculino'), ('F', 'Feminino'), ('NB', 'Não-Binário')],
-        validators=[DataRequired()])
-    
-    raca = SelectField('Raça*', 
-        choices=[('', '-- Raça --'), ('Branco', 'Branco'), ('Pardo', 'Pardo'), ('Preto', 'Preto'), ('Amarelo', 'Amarelo'), ('Indígena', 'Indígena')],
-        validators=[DataRequired()])
 
     data_admissao = DateField('Data de Admissão*', 
         default=date.today,
         validators=[DataRequired()])
 
+    # -- EQUIPE, OCUPAÇÃO E FILIAL -- 
+
     gestor_id = SelectField('Gestor Direto', coerce=int, validators=[Optional()])
+
     contrato_id = SelectField('Contrato*', coerce=int, validators=[DataRequired()])    
+
     departamento_id = SelectField('Departamento*', coerce=int, validators=[DataRequired()])
+
     filial_id = SelectField('Filial*', coerce=int, validators=[DataRequired()])
+
     equipe_id = SelectField('Equipe*', coerce=int, validators=[DataRequired()])
+
+    cargo_id = SelectField('Cargo*', coerce=int, validators=[DataRequired()])
     
     submit = SubmitField('Criar Funcionário')
+
+    # -- SALÁRIO --
+
+    valor_bruto = DecimalField('Valor Bruto',
+        render_kw={"placeholder": "R$"},
+        validators=[DataRequired()]
+        )
+    desconto_irpf = DecimalField('Desconto IRPF (%)',
+        render_kw={"placeholder": "2%"},
+        validators=[DataRequired()]
+        )
+    desconto_inss = DecimalField('Desconto INSS (%)',
+        render_kw={"placeholder": "7,5%"},
+        validators=[DataRequired()]
+        )
+    desconto_vt = DecimalField('Desconto Vale Transporte(%)',
+        render_kw={"placeholder": "6%"},
+        validators=[DataRequired()]
+        )
+    desconto_va_vr = DecimalField('Desconto Vales Refeição e Alimentação (%)',
+        render_kw={"placeholder": "Até 20% do valor do benefício"})
+    
+    valor_liquido = DecimalField('Valor Líquido',
+        render_kw={"placeholder": "Informe os valores anteriores para calcular"})
+
 
     def __init__(self, *args, **kwargs):
         super(FuncionarioForm, self).__init__(*args, **kwargs)
@@ -106,15 +146,21 @@ class FuncionarioForm(FlaskForm):
         
         self.equipe_id.choices = [(e.id, f"{e.titulo} ({e.departamento.nome})") for e in Equipe.query.filter_by(ativo=True).all()]
 
+        self.cargo_id.choices = [(c.id, f"{c.titulo}") for c in Cargo.query.filter_by(ativo=True).all()]
+
     def save(self):
-        endereco_completo = f"{self.logradouro.data}, {self.numero.data or 'S/N'} - {self.bairro.data} - {self.cidade.data}/{self.estado.data}"
         
         funcionario = Funcionario(
             nome_completo=self.nome_completo.data,
             genero=self.genero.data,
             raca=self.raca.data,
             cpf=self.cpf.data,
-            endereco=endereco_completo,
+            cep=self.cep.data,
+            logradouro = self.logradouro.data,
+            numero = self.numero.data,
+            bairro = self.bairro.data,
+            cidade = self.cidade.data,
+            estado = self.estado.data,
             telfixo=self.telfixo.data,
             celular=self.celular.data,
             matricula=random.randint(10000, 99999),
@@ -131,8 +177,75 @@ class FuncionarioForm(FlaskForm):
         )
 
         db.session.add(funcionario)
+
+        db.session.flush() # mantém a sessão aberta para receber o registro de cargo
+
+        historico_cargo = HistoricoCargo(
+            cargo_id = self.cargo_id.data,
+            funcionario_id = funcionario.id,
+            data_criacao = date.today(),
+            data_inicio = self.data_admissao.data,
+            ativo = True
+        )
+
+        db.session.add(historico_cargo)
+        
+        salario = Salario (
+            funcionario_id = funcionario.id,
+            valor_bruto = self.valor_bruto.data,
+            desconto_irpf = self.desconto_irpf.data,
+            desconto_inss = self.desconto_inss.data,
+            desconto_vt = self.desconto_vt.data,
+            desconto_va_vr = self.desconto_va_vr.data,
+            valor_liquido = self.valor_liquido.data,
+            data_inicio = self.data_admissao.data,
+            data_criacao = date.today(),
+            ativo = True,
+        )
+
+        db.session.add(salario)
+
         db.session.commit()
 
+# -- (EDITAR) FORMULÁRIO
+
+class EditarFuncionarioForm(FlaskForm):
+    nome_completo = StringField('Nome Completo*', validators=[DataRequired(), Length(min=3)])
+    cpf = StringField('CPF', render_kw={'readonly': True})  # CPF travado para edição
+
+    cep = StringField('CEP*', 
+        render_kw={'placeholder': '99999999'},
+        validators=[DataRequired(), Length(min=8, max=11)])
+    logradouro = StringField('Logradouro*', validators=[Optional()])
+    numero = IntegerField('Número', validators=[Optional()])
+    bairro = StringField('Bairro*', validators=[Optional()])
+    cidade = StringField('Cidade*', validators=[Optional()])
+    estado = StringField('Estado*', validators=[Optional()])
+
+    telfixo = TelField('Telefone Fixo*', validators=[DataRequired()])
+    celular = TelField('Celular*', validators=[DataRequired()])
+    email = StringField('E-mail*', validators=[DataRequired(), Email()])
+    acesso = SelectField('Acesso*', choices=[('comum', 'Comum'), ('admin', 'Admin')], validators=[DataRequired()])
+    genero = SelectField('Gênero*', choices=[('', '-- Gênero --'), ('masculino', 'Masculino'), ('feminino', 'Feminino'), ('nao-binario', 'Não-Binário')])
+    raca = SelectField('Raça*', choices=[('', '-- Raça --'), ('branco', 'Branco'), ('pardo', 'Pardo'), ('preto', 'Preto'), ('amarela', 'Amarela'), ('indigena', 'Indígena')])
+
+    gestor_id = SelectField('Gestor Direto', coerce=int, validators=[Optional()])
+    contrato_id = SelectField('Contrato*', coerce=int, validators=[DataRequired()])    
+    departamento_id = SelectField('Departamento*', coerce=int, validators=[DataRequired()])
+    filial_id = SelectField('Filial*', coerce=int, validators=[DataRequired()])
+    equipe_id = SelectField('Equipe*', coerce=int, validators=[DataRequired()])
+    cargo_id = SelectField('Cargo*', coerce=int, validators=[DataRequired()])
+    
+    submit = SubmitField('Salvar Alterações')
+
+    def __init__(self, *args, **kwargs):
+        super(EditarFuncionarioForm, self).__init__(*args, **kwargs)
+        self.cargo_id.choices = [(c.id, c.titulo) for c in Cargo.query.filter_by(ativo=True).all()]
+        self.gestor_id.choices = [(0, 'Nenhum (Topo do Organograma)')] + [(g.id, g.nome_completo) for g in Funcionario.query.filter_by(ativo=True).all()]
+        self.contrato_id.choices = [(c.id, f"[{c.tipo}] {c.hora_inicio.strftime('%H:%M')} - {c.hora_fim.strftime('%H:%M')}") for c in Contrato.query.filter_by(ativo=True).all()]
+        self.departamento_id.choices = [(d.id, d.nome) for d in Departamento.query.filter_by(ativo=True).all()]
+        self.filial_id.choices = [(f.id, f.titulo) for f in Filial.query.filter_by(ativo=True).all()]
+        self.equipe_id.choices = [(e.id, e.titulo) for e in Equipe.query.filter_by(ativo=True).all()]
 
 # --- SALÁRIO ---
 

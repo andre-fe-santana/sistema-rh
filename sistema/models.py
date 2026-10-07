@@ -13,12 +13,12 @@ class Funcionario(UserMixin, db.Model):
     raca = db.Column(db.String(10), nullable=False)
     cpf = db.Column(db.String(14), unique=True, nullable=False)
     
-    cep = db.Column(db.String(11), nullable=False)
-    logradouro = db.Column(db.String(100), nullable=False)
+    cep = db.Column(db.String(11))
+    logradouro = db.Column(db.String(100))
     numero = db.Column(db.Integer())
-    bairro = db.Column(db.String(100), nullable=False)
-    cidade = db.Column(db.String(100), nullable=False)
-    estado = db.Column(db.String(2), nullable=False)
+    bairro = db.Column(db.String(100))
+    cidade = db.Column(db.String(100))
+    estado = db.Column(db.String(2))
 
 
     telfixo = db.Column(db.String(13))

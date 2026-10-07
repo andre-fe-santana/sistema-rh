@@ -199,11 +199,11 @@ def funcionario(id):
             Funcionario.id != funcionario.id, # Verifica se não é o próprio perfil
             HistoricoCargo.ativo == True # Verifica se é o cargo atual da pessoa
         ).all()
-    
-    print(membros)
+        
+    print(membros[0])
 
     context = {
-        'titulo': (funcionario.nome_completo).split(' ', 1)[0],
+        'titulo': (funcionario.nome_completo).split(' ', 1)[0], # Separa o nome completo por espaços e pega o primeiro elemento
         'funcionario': funcionario,
         'membros': membros,
     }
@@ -230,7 +230,7 @@ def criarFuncionario():
     if form.validate_on_submit(): # se os dados estão de acordo
         form.save()
 
-        return redirect(url_for('listarFuncionarios'))
+        return redirect(url_for(f'funcionario', 'id=funcionario.id'))
 
 
     return render_template('funcionarios/criar.html', **context)
@@ -269,6 +269,12 @@ def editarFuncionario(id):
         funcionario.nome_completo = form.nome_completo.data
         funcionario.genero = form.genero.data
         funcionario.raca = form.raca.data
+        funcionario.cep = form.cep.data
+        funcionario.logradouro = form.logradouro.data
+        funcionario.numero = form.numero.data if form.numero.data != 0 else "S/N" # Se não for informado
+        funcionario.bairro = form.bairro.data
+        funcionario.cidade = form.cidade.data
+        funcionario.estado = form.estado.data
         funcionario.telfixo = form.telfixo.data
         funcionario.celular = form.celular.data
         funcionario.email = form.email.data

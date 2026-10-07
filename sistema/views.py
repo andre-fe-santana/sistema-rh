@@ -162,14 +162,12 @@ def listarFuncionarios():
     if current_user.acesso != 'admin':
         abort(403, 'Acesso não autorizado!')
 
-    if request.method == 'GET':
-        
-        pesquisa = request.args.get('pesquisa')
-
-        if pesquisa: # se a pesquisa não estiver vazia
-         query = query.filter(Funcionario.nome_completo.ilike(f"%{pesquisa}%"))
-
     query = Funcionario.query.order_by('id').filter_by(ativo=True)
+ 
+    pesquisa = request.args.get('pesquisa')
+
+    if pesquisa:
+        query = query.filter(Funcionario.nome_completo.ilike(f"%{pesquisa}%"))
 
     funcionarios = query.all()
 
@@ -200,7 +198,6 @@ def funcionario(id):
             HistoricoCargo.ativo == True # Verifica se é o cargo atual da pessoa
         ).all()
         
-    print(membros[0])
 
     context = {
         'titulo': (funcionario.nome_completo).split(' ', 1)[0], # Separa o nome completo por espaços e pega o primeiro elemento
@@ -252,13 +249,14 @@ def editarFuncionario(id):
         ativo = True
     ).first()
 
+    print(f"Cargo Atual: {cargo_atual}")
+
     # cria o formulario com os dados do Funcionario passados pelo /editar/<id>
     form = EditarFuncionarioForm(obj=funcionario) 
 
     # Se o método for de retorno e a consulta 
     if request.method == 'GET' and cargo_atual:
         form.cargo_id.data = cargo_atual.cargo_id
-    
 
     context = {
         'titulo': "Editar Funcionario",
@@ -291,9 +289,11 @@ def editarFuncionario(id):
 
         if cargo_atual: # Se o Funcionário possui registro em HistóricoCargo
 
+            print("FUNCIONÁRIO TEM CARGO")
             if cargo_atual.cargo_id != novo_cargo_id:
-                cargo_atual.ativo == False # Desativa o registro anterior, para sancionar o novo cargo
-                cargo_atual.data_fim == date.today() # Decreta o fim do cargo
+                
+                cargo_atual.ativo = False # Desativa o registro anterior, para sancionar o novo cargo
+                cargo_atual.data_fim = date.today() # Decreta o fim do cargo
 
                 novo_historico = HistoricoCargo(
                     funcionario_id = funcionario.id,
@@ -305,7 +305,9 @@ def editarFuncionario(id):
 
                 db.session.add(novo_historico)
 
-        else:
+        else: # Se é o primeiro cargo do Funcionário
+
+            print("FUNCIONÁRIO NÃO TEM CARGO")
 
             novo_historico = HistoricoCargo(
                 funcionario_id = funcionario.id,
@@ -342,30 +344,6 @@ def desligarFuncionario(id):
 
             # -- EQUIPES --
 
-@app.route("/equipes/criar", methods=['GET', 'POST'])
-@login_required
-def criarEquipe():
-
-    if current_user.acesso != 'admin':
-        abort(403, 'Acesso não autorizado!')
-
-    form = EquipeForm()
-
-    context = {
-
-        'titulo': 'Criar Equipe',
-        'form': form
-
-    }
-
-    if form.validate_on_submit():
-        form.save()
-
-        return redirect(url_for('listarEquipes'))
-    
-    return render_template('equipes/criar.html', **context)
-
-
 # Read
 @app.route('/equipes', methods=['GET'])
 @login_required
@@ -390,6 +368,30 @@ def listarEquipes():
     }
 
     return render_template('equipes/listar.html', **context)
+
+
+@app.route("/equipes/criar", methods=['GET', 'POST'])
+@login_required
+def criarEquipe():
+
+    if current_user.acesso != 'admin':
+        abort(403, 'Acesso não autorizado!')
+
+    form = EquipeForm()
+
+    context = {
+
+        'titulo': 'Criar Equipe',
+        'form': form
+
+    }
+
+    if form.validate_on_submit():
+        form.save()
+
+        return redirect(url_for('listarEquipes'))
+    
+    return render_template('equipes/criar.html', **context)
 
 # ------------------------
 
@@ -522,17 +524,30 @@ def cargos():
 
     # -- CONSULTA --
 
-    query = Cargo.query.order_by('titulo')
+    if current_user.acesso != "admin":
+        abort(403, "")
+
+    consulta = db.session.query(HistoricoCargo, Cargo)\
+        .join(Cargo, Cargo.id == HistoricoCargo.cargo_id)\
+        .filter(
+            Cargo.ativo == True, # Verifica se o cargo é ativo
+            HistoricoCargo.ativo == True # Verifica os funcionários ativos nesse cargo
+        ).group_by(
+            Cargo.titulo
+        ).all()
+    
+    print(consulta)
+
+    for resultado in consulta:
+        print(f'''
+              {resultado.Cargo.titulo} ({resultado.HistoricoCargo.cargo_id})
+              ''')
 
     if request.method == 'GET':
         pesquisa = request.args.get('pesquisa')
 
         if pesquisa != None:
-            query = query.filter(Cargo.titulo.ilike(f"%{pesquisa}%"))
-
-    dados = query.all()
-
-    total_cargos = Cargo.query.count()
+            query = query.filter(Cargo.titulo.filter_by(ativo=True).ilike(f"%{pesquisa}%"))
 
     # -- CADASTRO --
 
@@ -542,9 +557,8 @@ def cargos():
         form.save()
 
     context = {
-        'titulo': 'Cargos Cadastrados',
-        'cargos': dados,
-        'total_cargos': total_cargos,
+        'titulo': 'Cargos',
+        'cargos': consulta,
         'form': form
     }
 
@@ -586,3 +600,13 @@ def contratos():
     }
 
     return render_template('contratos/contratos.html', **context)
+
+@app.route('/deletar', methods=["GET", "POST"])
+@login_required
+def deletarEmergencial():
+
+    try:
+        db.session.query(HistoricoCargo).delete()
+        db.session.commit()
+    except:
+        db.session.rollback()

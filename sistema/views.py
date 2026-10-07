@@ -434,6 +434,7 @@ def criarFilial():
     }
 
     if form.validate_on_submit():
+        
         form.save()
 
         return redirect(url_for('listarFiliais'))
@@ -454,8 +455,20 @@ def editarFilial(id):
     form = FilialForm(obj=filial)
 
     if form.validate_on_submit():
-        form.save()
-        
+
+        cep = int(str(form.cep.data).replace('-', '').strip())
+        print(cep)
+
+        filial.titulo = form.titulo.data
+        filial.tipo = form.tipo.data
+        filial.cep = cep
+        filial.logradouro = form.logradouro.data
+        filial.numero = form.numero.data if form.numero.data != 0 else None
+        filial.complemento = form.complemento.data
+        filial.bairro = form.bairro.data
+        filial.cidade = form.cidade.data
+        filial.estado = form.estado.data
+
         db.session.commit()
         return redirect(url_for('listarFiliais'))
 
@@ -470,6 +483,7 @@ def editarFilial(id):
     return render_template('filiais/editar.html', **context)
 
 #   -- DELETAR --
+
 @app.route("/filial/deletar/<int:id>", methods=["POST"])
 @login_required
 def excluirFilial(id):
@@ -479,7 +493,21 @@ def excluirFilial(id):
 
     filial = Filial.query.get_or_404(id)
 
-    db.session.delete(filial)
+    filial.ativo = False
+    db.session.commit()
+
+    return redirect(url_for('listarFiliais'))
+
+@app.route("/filial/reativar/<int:id>", methods=["POST"])
+@login_required
+def reativarFilial(id):
+
+    if current_user.acesso != "admin":
+        abort(403, 'Você não tem permissão!')
+
+    filial = Filial.query.get_or_404(id)
+
+    filial.ativo = True
     db.session.commit()
 
     return redirect(url_for('listarFiliais'))

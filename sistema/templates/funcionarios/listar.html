@@ -10,7 +10,7 @@
             <form method="get" class="col-10">
                 <label class="d-flex" for="input-search">
                     <!-- nome ou matricula-->
-                    <input type="text" class="form-control me-2" id="input-search" name="pesquisa" placeholder="Procure por nome, matrícula ou CPF">
+                    <input type="text" class="form-control me-2" id="input-search" name="pesquisa" placeholder="Procure pelo nome do funcionário">
                     <button class="btn btn-primary" type="submit">Pesquisar</button>
                 </label>
             </form>
@@ -20,7 +20,6 @@
             </a>
         </div>
 
-        <p>Você pesquisou pelo funcionário(a): {{ pesquisa }}</p>
         <p>Total (ativos): {{ total_funcionarios }} funcionários</p>
         
         <hr>    

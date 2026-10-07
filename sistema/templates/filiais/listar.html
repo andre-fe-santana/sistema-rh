@@ -34,6 +34,7 @@
         <table class="table table-hover table-sm align-middle">
             <thead class="table-primary">
                 <th scope="col">Titulo</th>
+                <th scope="col">Tipo</th>
                 <th scope="col">Endereço</th>
                 <th scope="col">Qtd. Funcionários</th>
                 <th scope="col">Data de Cadastro</th>
@@ -44,12 +45,13 @@
                 {% for filial in filiais %}
                     <tr>
                         <td>{{filial.titulo}}</td>
+                        <td>{{filial.tipo}}</td>
                         <td>{{filial.logradouro}}, {{filial.numero}} - {{filial.bairro}} {{filial.cidade}} {{filial.estado}}</td>
                         <td>{{filial.funcionarios | count}}</td>
-                        <td>{{filial.data_criacao}}</td>
+                        <td>{{filial.data_criacao.strftime('%d/%m/%Y')}}</td>
                         
                         {% if filial.ativo %}
-                            <td>Ativa</td>
+                            <td><span class="badge text-bg-success">Ativa</span></td>
                         {% else %}
                             <td>Desativada</td>
                         {% endif %}

@@ -443,13 +443,23 @@ class EquipeForm(FlaskForm):
 class FilialForm(FlaskForm):
 
     titulo = StringField('Título da Filial*', render_kw={'placeholder': 'Ex: Matriz RJ'}, validators=[DataRequired(), Length(max=64)])
-    tipo = StringField('Tipo da Filial*', render_kw={'placeholder': 'Ex: Sede, Galpão, Loja'}, validators=[DataRequired(), Length(max=64)])
+
+    tipo = SelectField('Tipo de Prédio*',
+        choices=[('', '-- Tipo --'), ('Fábrica', 'Fábrica'), ('Unidade Comercial', 'Unidade Comercial'), ('CD', 'Centro de Distribuição'), ('Escritório de Apoio', 'Escritório de Apoio')],
+        validators=[DataRequired()])
+
     cep = StringField('CEP*', render_kw={'placeholder': '99999-999'}, validators=[DataRequired(), Length(min=8, max=11)])
+
     logradouro = StringField('Logradouro*', render_kw={'placeholder': 'Rua, Avenida...'}, validators=[DataRequired(), Length(max=120)])
+
     numero = IntegerField('Número*', render_kw={'placeholder': 'Ex: 55'}, validators=[DataRequired()])
+
     complemento = IntegerField('Complemento', render_kw={'placeholder': 'Ex: 101'}, validators=[Optional()])
+
     bairro = StringField('Bairro*', render_kw={'placeholder': 'Ex: Centro'}, validators=[DataRequired(), Length(max=64)])
+    
     cidade = StringField('Cidade*', render_kw={'placeholder': 'Ex: Rio de Janeiro'}, validators=[DataRequired(), Length(max=36)])
+
     estado = StringField('Estado*', render_kw={'placeholder': 'Ex: RJ'}, validators=[DataRequired(), Length(max=36)])
 
     submit = SubmitField('Cadastrar Filial')

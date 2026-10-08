@@ -82,11 +82,22 @@ def home():
     ultimo_ponto = Ponto.query.filter_by(
         funcionario_id = current_user.id
     ).order_by(
-        Ponto.data_criacao.desc()
-    )
+        Ponto.data_registro.desc()
+    ).first()
+
+    print(ultimo_ponto)
 
     if form.validate_on_submit(): # se os dados estão de acordo
-        form.save()
+        
+        ponto = Ponto(
+            data_registro=datetime.now(),
+            funcionario_id=current_user.id
+        )
+
+        db.session.add(ponto)
+        db.session.commit()     
+
+        return redirect(url_for('home'))   
 
     context = {
         'titulo': 'Tela Inicial',

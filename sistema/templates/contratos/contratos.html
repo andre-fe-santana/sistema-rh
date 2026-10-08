@@ -13,8 +13,8 @@
                 {{ form.csrf_token }}
         
                 <div class="input-group mb-3">
-                    {{ form.tipocontrato_id.label(class="input-group-text") }}
-                    {{ form.tipocontrato_id(class="form-control") }}
+                    {{ form.tipo.label(class="input-group-text") }}
+                    {{ form.tipo(class="form-control") }}
                 </div>
         
                 <div class="input-group mb-3">
@@ -22,10 +22,6 @@
                     {{ form.empresaterceira_id(class="form-control") }}
                 </div>
         
-                <div class="input-group mb-3">
-                    {{ form.jornada_id.label(class="input-group-text") }}
-                    {{ form.jornada_id(class="form-control") }}
-                </div>
                 <div class="input-group mb-3">
                     {{ form.submit(class="form-submit btn btn-primary") }}
                 </div>
@@ -51,13 +47,15 @@
             <tbody>
                 {% for contrato in contratos %}
                 <tr>
-                    <td>{{contrato.tipocontrato_id}}</td>
-                    <td>{{contrato.jornada_id}}</td>
+                    <td>{{contrato.tipo}}</td>
+                    <td>
+                        {{contrato.hora_inicio.strftime("%H:%M")}} - {{contrato.hora_fim.strftime("%H:%M")}}
+                    </td>
 
-                    {% if contrato.empresaterceira_id != 0 %}
-                        <td>CONTRATO TERCEIRO</td>
-                    {% else %}
+                    {% if contrato.empresaterceira_id is none %}
                         <td>CONTRATO INTERNO</td>
+                    {% else %}
+                        <td>{{ contrato.empresaterceira_id.nome }}</td>
                     {% endif %}
 
                     <td>{{contrato.data_criacao.strftime('%d/%m/%Y')}}</td>

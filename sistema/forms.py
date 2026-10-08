@@ -566,5 +566,6 @@ class PontoForm(FlaskForm):
             data_registro=datetime.now(),
             funcionario_id=self.funcionario_id.data
         )
+        
         db.session.add(ponto)
         db.session.commit()

@@ -13,8 +13,9 @@
             <div class="col">
                 <form method="post">
                     {{ form.csrf_token }}
-                    {{ form.submit(class="btn btn-primary btn-lg") }}
+                    {{ form.submit(class="btn btn-success btn-lg") }}
                 </form>
+                <span>Último registro: {{ultimo_ponto.strftime("%d/%m/%Y")}}</span>
             </div>
             <div class="col">
                 <button class="btn btn-primary btn-lg">Função #1</button>

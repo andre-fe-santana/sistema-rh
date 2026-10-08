@@ -361,38 +361,25 @@ def desligarFuncionario(id):
 
 # ----------------------------------------------
 
-            # -- EQUIPES --
+            # -- DEPARTAMENTOS E EQUIPES  --
 
-# Read
-@app.route('/equipes', methods=['GET'])
+# LISTAR
+@app.route('/departamentos', methods=['GET'])
 @login_required
-def listarEquipes():
+def listarDepartamentos():
 
-    if request.method == 'GET':
-        pesquisa = request.args.get('pesquisa')
-
-    departamentos = db.session.query(Departamento, Equipe)\
-        .join(Equipe, Equipe.departamento_id == Departamento.id)\
-        .filter(
-            Departamento.ativo == True, # Verifica se os colegas estão na equipe
-            Equipe.ativo == True # Verifica se é o cargo atual da pessoa
-        ).group_by(
-            Departamento.nome
-        ).all()
-
-    for departamento in departamentos:
-        print(departamento)
-
-    if pesquisa:
-        query = query.filter(Equipe.titulo.ilike(f"%{pesquisa}%"))
+    departamentos = db.session.query(Departamento).filter(
+        Departamento.ativo == True,
+    ).all()
 
     context = {
-        'titulo': 'Equipes',
+        'titulo': 'Departamentos',
         'departamentos': departamentos
     }
 
-    return render_template('equipes/listar.html', **context)
+    return render_template('departamentos/listar.html', **context)
 
+# -- CRIAR EQUIPE -- 
 
 @app.route("/equipes/criar", methods=['GET', 'POST'])
 @login_required
@@ -413,9 +400,88 @@ def criarEquipe():
     if form.validate_on_submit():
         form.save()
 
-        return redirect(url_for('listarEquipes'))
+        return redirect(url_for('listarDepartamentos'))
     
     return render_template('equipes/criar.html', **context)
+
+# -- EDITAR EQUIPE --
+
+@app.route("/equipes/editar/<int:id>", methods=['GET','POST'])
+@login_required
+def editarEquipe(id):
+
+    if current_user.acesso != 'admin':
+        abort(403, "Acesso não autorizado")
+    
+    equipe = Equipe.query.get_or_404(id)
+
+    form = EquipeForm(obj=equipe)
+
+    context = {
+
+        'titulo': 'Editar Equipe',
+        'form': form
+
+    }
+
+    if form.validate_on_submit():
+        equipe.titulo = form.titulo.data
+        equipe.departamento_id = form.departamento_id.data
+        equipe.lider_id = form.lider_id.data
+
+        db.session.commit()
+
+        return redirect(url_for('listarDepartamentos'))
+    
+    return render_template('equipes/editar.html', **context)
+
+#   -- DESATIVAR EQUIPE --
+
+@app.route("/equipes/desativar/<int:id>", methods=['POST'])
+@login_required
+def desativarEquipe(id):
+
+    if current_user.acesso != 'admin':
+        abort(403, "Acesso não autorizado")
+
+    equipe = Equipe.query.get_or_404(id)
+
+    equipe.ativo = False
+    db.session.commit()
+
+    return redirect(url_for('listarDepartamentos'))
+
+#   -- REATIVAR EQUIPE --
+
+@app.route("/equipes/reativar/<int:id>", methods=['POST'])
+@login_required
+def reativarEquipe(id):
+
+    if current_user.acesso != 'admin':
+        abort(403, "Acesso não autorizado")
+
+    equipe = Equipe.query.get_or_404(id)
+
+    equipe.ativo = True
+    db.session.commit()
+
+    return redirect(url_for('listarDepartamentos'))
+
+#   -- EXCLUIR EQUIPE --
+
+@app.route("/equipes/deletar/<int:id>", methods=["POST"])
+@login_required
+def deletarEquipe(id):
+
+    if current_user.acesso != "admin":
+        abort(403, "Acesso não autorizado")
+
+    equipe = Equipe.query.get_or_404(id)
+
+    db.session.delete(equipe)
+    db.session.commit()
+
+    return redirect(url_for('listarDepartamentos'))
 
 # ------------------------
 
@@ -483,7 +549,6 @@ def editarFilial(id):
     if form.validate_on_submit():
 
         cep = int(str(form.cep.data).replace('-', '').strip())
-        print(cep)
 
         filial.titulo = form.titulo.data
         filial.tipo = form.tipo.data

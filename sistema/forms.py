@@ -418,15 +418,21 @@ class DepartamentoForm(FlaskForm):
 class EquipeForm(FlaskForm):
 
     titulo = StringField('Nome da Equipe*', validators=[DataRequired(), Length(max=64)])
+
     departamento_id = SelectField('Departamento*', coerce=int, validators=[DataRequired()])
+
     lider_id = SelectField('Líder da Equipe*', coerce=int, validators=[DataRequired()])
 
     submit = SubmitField('Cadastrar Equipe')
 
     def __init__(self, *args, **kwargs):
         super(EquipeForm, self).__init__(*args, **kwargs)
-        self.departamento_id.choices = [(d.id, d.nome) for d in Departamento.query.filter_by(ativo=True).all()]
-        self.lider_id.choices = [(f.id, f.nome_completo) for f in Funcionario.query.filter_by(ativo=True).all()]
+        
+        self.departamento_id.choices = [(0, "-- Escolha o Departamento --")] + [(d.id, d.nome) for d in Departamento.query.filter_by(ativo=True).all()]
+
+        self.lider_id.choices = [(f.id, f.nome_completo) for f in Funcionario.query.filter(
+            Funcionario.ativo == True
+        ).all()]
 
     def save(self):
         equipe = Equipe(

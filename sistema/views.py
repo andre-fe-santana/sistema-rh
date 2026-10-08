@@ -404,6 +404,33 @@ def criarDepartamento():
 
     return render_template('departamentos/criar.html', **context)
 
+# -- EDITAR DEPARTAMENTO --
+
+@app.route('/departamentos/editar/<int:id>', methods=['GET', 'POST'])
+@login_required
+def editarDepartamento(id):
+
+    if current_user.acesso != "admin":
+        abort(403, "Acesso não autorizado")
+
+    departamento = Departamento.query.get_or_404(id)
+
+    form = DepartamentoForm(obj=departamento)
+
+    context = {
+        'titulo': 'Editar Departamento',
+        'form': form
+    }
+
+    if form.validate_on_submit():
+        departamento.nome = form.nome.data        
+        
+        db.session.commit()
+
+        return redirect(url_for('listarDepartamentos'))
+
+    return render_template('departamentos/editar.html', **context)
+
 # -- CRIAR EQUIPE -- 
 
 @app.route("/equipes/criar", methods=['GET', 'POST'])

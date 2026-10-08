@@ -431,6 +431,23 @@ def editarDepartamento(id):
 
     return render_template('departamentos/editar.html', **context)
 
+# -- DESATIVAR EQUIPE --
+
+@app.route('/departamentos/desativar/<int:id>', methods=['POST'])
+@login_required
+def desativarDepartamento(id):
+
+    if current_user.acesso != "admin":
+        abort(403, "Acesso não autorizado")
+
+    departamento = Departamento.query.get_or_404(id)
+
+    departamento.ativo = False
+
+    db.session.commit()
+
+    return redirect(url_for('listarDepartamentos'))
+
 # -- CRIAR EQUIPE -- 
 
 @app.route("/equipes/criar", methods=['GET', 'POST'])

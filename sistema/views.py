@@ -4,6 +4,8 @@ from sistema.forms import *
 from sistema.models import *
 from datetime import datetime, time
 
+from sqlalchemy import func
+
 from flask_login import LoginManager, login_user, login_required, logout_user, current_user
 
 lm = LoginManager(app)
@@ -77,16 +79,21 @@ def home():
 
     form = PontoForm() 
 
+    ultimo_ponto = Ponto.query.filter_by(
+        funcionario_id = current_user.id
+    ).order_by(
+        Ponto.data_criacao.desc()
+    )
+
     if form.validate_on_submit(): # se os dados estão de acordo
         form.save()
 
     context = {
-        'titulo': 'Início',
-        'name': 'Angelo',
-        'username': 'angel',
+        'titulo': 'Tela Inicial',
         'hora': hora,
         'saudacao': saudacao,
-        'form': form
+        'form': form,
+        'ultimo_ponto': ultimo_ponto
     }
     
     return render_template('home.html', **context)
@@ -283,6 +290,7 @@ def editarFuncionario(id):
         funcionario.contrato_id = form.contrato_id.data
         funcionario.departamento_id = form.departamento_id.data
         funcionario.equipe_id = form.equipe_id.data
+        funcionario.filial_id = form.filial_id.data
 
         # Atualiza o Histórico de Cargo, se for diferente
         novo_cargo_id = form.cargo_id.data # Dado do formulário
@@ -352,19 +360,24 @@ def listarEquipes():
     if request.method == 'GET':
         pesquisa = request.args.get('pesquisa')
 
-    query = Equipe.query.order_by('titulo')
+    departamentos = db.session.query(Departamento, Equipe)\
+        .join(Equipe, Equipe.departamento_id == Departamento.id)\
+        .filter(
+            Departamento.ativo == True, # Verifica se os colegas estão na equipe
+            Equipe.ativo == True # Verifica se é o cargo atual da pessoa
+        ).group_by(
+            Departamento.nome
+        ).all()
+
+    for departamento in departamentos:
+        print(departamento)
 
     if pesquisa:
         query = query.filter(Equipe.titulo.ilike(f"%{pesquisa}%"))
 
-    dados = query.all()
-
-    total_equipes = Funcionario.query.count()
-
     context = {
         'titulo': 'Equipes',
-        'equipes': dados,
-        'total_equipes': total_equipes
+        'departamentos': departamentos
     }
 
     return render_template('equipes/listar.html', **context)
@@ -527,21 +540,16 @@ def cargos():
     if current_user.acesso != "admin":
         abort(403, "")
 
-    consulta = db.session.query(HistoricoCargo, Cargo)\
-        .join(Cargo, Cargo.id == HistoricoCargo.cargo_id)\
-        .filter(
-            Cargo.ativo == True, # Verifica se o cargo é ativo
-            HistoricoCargo.ativo == True # Verifica os funcionários ativos nesse cargo
-        ).group_by(
-            Cargo.titulo
-        ).all()
-    
-    print(consulta)
-
-    for resultado in consulta:
-        print(f'''
-              {resultado.Cargo.titulo} ({resultado.HistoricoCargo.cargo_id})
-              ''')
+    cargos = db.session.query(
+        Cargo, 
+        func.count(HistoricoCargo.id).label("membros")
+    ).join(
+        HistoricoCargo, Cargo.id == HistoricoCargo.cargo_id
+    ).filter(
+        HistoricoCargo.ativo == True # Verifica os funcionários ativos nesse cargo
+    ).group_by(
+        Cargo.id
+    ).all()
 
     if request.method == 'GET':
         pesquisa = request.args.get('pesquisa')
@@ -558,7 +566,7 @@ def cargos():
 
     context = {
         'titulo': 'Cargos',
-        'cargos': consulta,
+        'cargos': cargos,
         'form': form
     }
 
@@ -584,22 +592,17 @@ def contratos():
 
     # CONSULTA
 
-    query = Contrato.query.order_by('id_contrato')
-
-    dados = query.all()
-
-    total_contratos = Contrato.query.count()
+    contratos = Contrato.query.order_by('id').all()
 
     context = {
-
         'titulo': 'Contratos',
-        'total_contratos': total_contratos,
-        'contratos': dados,
+        'contratos': contratos,
         'form': form
-
     }
 
     return render_template('contratos/contratos.html', **context)
+
+# ------------------------------------------
 
 @app.route('/deletar', methods=["GET", "POST"])
 @login_required

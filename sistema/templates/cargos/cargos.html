@@ -37,7 +37,7 @@
     
     </div>
 
-    <p class="text-right">Cargos Cadastrados: <strong>{{cargos | count}} cargo(s)</strong></p>
+    <p class="text-right">Cargos Cadastrados (ativos): <strong>{{cargos | count}} cargo(s)</strong></p>
     <div class="table-responsive">
         <table class="table table-hover table-sm align-middle">
             <thead class="table-primary">
@@ -47,11 +47,11 @@
                 <th scope="col" colspan="2">Ações</th>
             </thead>
             <tbody>
-                {% for cargo in cargos %}
+                {% for cargo, membros in cargos %}
                     <tr>
-                        <td>{{cargo.Cargo.titulo}}</td>
-                        <td>{{cargo.HistoricoCargo.cargo_id}}</td>
-                        <td>{{cargo.Cargo.data_criacao.strftime("%d/%m/%Y")}}</td>
+                        <td>{{ cargo.titulo }}</td>
+                        <td>{{ membros }}</td>
+                        <td>{{ cargo.data_criacao.strftime("%d/%m/%Y") }}</td>
                         <td>
                             <button class="btn btn-warning">Editar</button>
                         </td>

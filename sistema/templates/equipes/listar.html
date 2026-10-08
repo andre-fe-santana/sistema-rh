@@ -28,19 +28,19 @@
 
     <hr>
 
-    <div class="table-responsive">
-        <table class="table table-hover table-sm align-middle">
-            <thead class="table-primary">
-                <th scope="col">#</th>
-                <th scope="col">Titulo</th>
-                <th scope="col">Criado em</th>
-                <th scope="col">Total de Membros</th>
-                <th scope="col" colspan="2">Ações</th>
-            </thead>
-            <tbody>
-                {% for equipe in equipes %}
+    {% for departamento in departamentos %}
+        <h2>{{departamento.Departamento.nome}}</h2>
+        <div class="table-responsive">
+            <table class="table table-hover table-sm align-middle">
+                <thead class="table-primary">
+                    <th scope="col">Titulo</th>
+                    <th scope="col">Criado em</th>
+                    <th scope="col">Total de Membros</th>
+                    <th scope="col" colspan="2">Ações</th>
+                </thead>
+                <tbody>
+                    {% for equipe in equipes %}
                     <tr>
-                        <td>{{equipe.id_equipe}}</td>
                         <td>{{equipe.titulo}}</td>
                         <td>{{equipe.data_criacao.strftime('%d/%m/%Y')}}</td>
                         <td>Em Andamento</td>
@@ -51,10 +51,11 @@
                             <button class="btn btn-primary">Excluir</button>
                         </td>
                     </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% endfor %}
 </main>
 
 {% endblock %}

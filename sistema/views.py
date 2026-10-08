@@ -215,8 +215,7 @@ def funcionario(id):
             Funcionario.id != funcionario.id, # Verifica se não é o próprio perfil
             HistoricoCargo.ativo == True # Verifica se é o cargo atual da pessoa
         ).all()
-        
-
+    
     context = {
         'titulo': (funcionario.nome_completo).split(' ', 1)[0], # Separa o nome completo por espaços e pega o primeiro elemento
         'funcionario': funcionario,
@@ -307,8 +306,6 @@ def editarFuncionario(id):
         novo_cargo_id = form.cargo_id.data # Dado do formulário
 
         if cargo_atual: # Se o Funcionário possui registro em HistóricoCargo
-
-            print("FUNCIONÁRIO TEM CARGO")
             if cargo_atual.cargo_id != novo_cargo_id:
                 
                 cargo_atual.ativo = False # Desativa o registro anterior, para sancionar o novo cargo
@@ -325,9 +322,6 @@ def editarFuncionario(id):
                 db.session.add(novo_historico)
 
         else: # Se é o primeiro cargo do Funcionário
-
-            print("FUNCIONÁRIO NÃO TEM CARGO")
-
             novo_historico = HistoricoCargo(
                 funcionario_id = funcionario.id,
                 cargo_id=novo_cargo_id,

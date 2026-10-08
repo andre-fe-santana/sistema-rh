@@ -554,18 +554,5 @@ class EmpresaTerceiraForm(FlaskForm):
 
 class PontoForm(FlaskForm):
 
-    funcionario_id = SelectField('Funcionário*', coerce=int, validators=[DataRequired()])
     submit = SubmitField('Registrar Ponto')
 
-    def __init__(self, *args, **kwargs):
-        super(PontoForm, self).__init__(*args, **kwargs)
-        self.funcionario_id.choices = [(f.id, f.nome_completo) for f in Funcionario.query.filter_by(ativo=True).all()]
-
-    def save(self):
-        ponto = Ponto(
-            data_registro=datetime.now(),
-            funcionario_id=self.funcionario_id.data
-        )
-        
-        db.session.add(ponto)
-        db.session.commit()

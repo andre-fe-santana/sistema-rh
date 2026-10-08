@@ -379,6 +379,31 @@ def listarDepartamentos():
 
     return render_template('departamentos/listar.html', **context)
 
+# -- CRIAR DEPARTAMENTO --
+
+@app.route('/departamentos/criar', methods=['GET', 'POST'])
+@login_required
+def criarDepartamento():
+
+    if current_user.acesso != "admin":
+        abort(403, "Acesso não autorizado")
+    
+    form = DepartamentoForm()
+
+    if form.validate_on_submit():
+        form.save()
+
+        return redirect(url_for('listarDepartamentos'))
+
+    context = {
+        
+        'titulo': 'Criar Departamento',
+        'form': form
+
+    }
+
+    return render_template('departamentos/criar.html', **context)
+
 # -- CRIAR EQUIPE -- 
 
 @app.route("/equipes/criar", methods=['GET', 'POST'])
@@ -404,7 +429,7 @@ def criarEquipe():
     
     return render_template('equipes/criar.html', **context)
 
-# -- EDITAR EQUIPE --
+#   -- EDITAR EQUIPE --
 
 @app.route("/equipes/editar/<int:id>", methods=['GET','POST'])
 @login_required

@@ -1,0 +1,118 @@
+{% extends '.partials/base.html' %}
+
+{% block content %}
+
+<section class="container my-4">
+
+    <div class="row justify-content-center">
+        <div class="text-center">
+            <h1>Criar Funcionário</h1>
+        </div>
+        <form method="post" class="col-8">
+            {{ form.csrf_token }}
+
+            {% if form.errors %}
+            <ul class="errors">
+                {% for field_name, error_messages in form.errors.items() %}
+                {% for error in error_messages %}
+                <li style="color: red;"><strong>{{ field_name.title() }}:</strong> {{ error }}</li>
+                {% endfor %}
+                {% endfor %}
+            </ul>
+            {% endif %}
+
+            <div class="row mb-3 g-3">
+                <fieldset>
+                    <legend>Informações Gerais</legend>
+                    <div class="col">
+                        {{ form.nome_completo.label(class="form-label") }}
+                        {{ form.nome_completo(class="form-control") }}
+
+                        {{ form.raca.label(class="form-label") }}
+                        {{ form.raca(class="form-control") }}
+                    </div>
+                    <div class="col">
+                        {{ form.genero.label(class="form-label") }}
+                        {{ form.genero(class="form-control") }}
+                    </div>
+                    <div class="col">
+                        {{ form.cpf.label(class="form-label") }}
+                        {{ form.cpf(class="form-control") }}
+                    </div>
+                </fieldset>
+            </div>
+
+            <div class="row mb-3 g-3 flex-column">
+                <fieldset>
+                    <legend>Endereço</legend>
+                    <div class="col input-group">
+                        {{ form.cep.label(class="input-group-text") }}
+                        {{ form.cep(class="form-control", id="input-cep") }}
+                        <button class="btn btn-primary" type="button" id="btn-pesquisar">Pesquisar</button>
+                    </div>
+                    <div class="col">
+                        {{ form.logradouro.label(class="form-label") }}
+                        {{ form.logradouro(class="form-control", id="input-logradouro") }}
+
+                        {{ form.numero.label(class="form-label") }}
+                        {{ form.numero(class="form-control", id="input-numero") }}
+
+                        {{ form.bairro.label(class="form-label") }}
+                        {{ form.bairro(class="form-control", id="input-bairro") }}
+
+                        {{ form.cidade.label(class="form-label") }}
+                        {{ form.cidade(class="form-control", id="input-cidade") }}
+
+                        {{ form.estado.label(class="form-label") }}
+                        {{ form.estado(class="form-control", id="input-estado") }}
+                    </div>
+                </fieldset>
+            </div>
+
+            <div class="row mb-3 g-3 flex-column">
+                <fieldset>
+                    <legend>Conta</legend>
+                    <div class="col">
+                        {{ form.email.label(class="form-label") }}
+                        {{ form.email(class="form-control") }}
+                    </div>
+                    <div class="col">
+                        {{ form.telfixo.label(class="form-label") }} {{ form.telfixo(class="form-control") }}
+                        {{ form.celular.label(class="form-label") }} {{ form.celular(class="form-control") }}
+                    </div>
+                    <div class="col">
+                        {{ form.acesso.label(class="form-label") }} 
+                        {{ form.acesso(class="form-control") }}
+                    </div>
+                </fieldset>
+            </div>
+
+            <div class="row mb-3 g-3 flex-column">
+                <fieldset>
+                    <legend>Ocupação</legend>
+                    <div class="col">
+                        {{form.contrato_id.label(class="form-label")}} {{ form.contrato_id(class="form-control") }}
+                    </div>
+                    <div class="col">
+                        {{form.filial_id.label(class="form-label")}} {{ form.filial_id(class="form-control") }}
+                    </div>
+                    <div class="col">
+                        {{form.departamento_id.label(class="form-label")}} {{ form.departamento_id(class="form-control")
+                        }}
+                        {{form.equipe_id.label(class="form-label")}} {{ form.equipe_id(class="form-control") }}
+                    </div>
+                    <div class="col">
+                        {{form.cargo_id.label(class="form-label")}} {{ form.cargo_id(class="form-control") }}
+                    </div>
+                </fieldset>
+            </div>
+
+            {{ form.submit(class="btn btn-primary") }}
+        </form>
+    </div>
+</section>
+
+<script src="{{ url_for('static', filename='js/buscaCep.js') }}"></script>
+<script src="{{ url_for('static', filename='js/gerarSenha.js') }}"></script>
+
+{% endblock%}

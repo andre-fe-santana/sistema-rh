@@ -1,0 +1,66 @@
+{% extends '.partials/base.html' %}
+
+{% block content %}
+    
+    <main class="container-fluid w-50">
+
+        <h2>Seu Perfil</h2>
+
+        <hr>
+
+        <h4>Dados Cadastrais</h4>
+
+        {{ csrf_token }}
+
+        <div class="row">
+            <div class="col">
+                    <label for="" class="form-label">Seu Nome:</label>
+                <div class="input-group">
+                    <input type="text" readonly class="form-control" value="{{ usuario.nome_completo }}">
+                </div>
+            </div>
+            <div class="col">
+                    <label for="" class="form-label">Conosco desde:</label>
+                <div class="input-group">
+                    <input type="text" readonly class="form-control" value="{{ usuario.data_admissao.strftime('%d/%m/%Y') }}">
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col">
+                <label for="" class="form-label">Email Cadastrado:</label>
+                <div class="input-group">
+                    <input type="text" readonly class="form-control" value="{{ usuario.email }}">
+                </div>
+            </div>
+            <div class="col">
+                <label for="" class="form-label">Matrícula:</label>
+                <div class="input-group">
+                    <input type="text" readonly class="form-control" value="{{ usuario.matricula }}">
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col">
+                <label for="" class="form-label">Telefone Fixo:</label>
+                <div class="input-group">
+                    <input type="text" readonly class="form-control" value="{{ usuario.telfixo }}">
+                </div>
+            </div>
+            <div class="col">
+                <label for="" class="form-label">Celular:</label>
+                <div class="input-group">
+                    <input type="text" readonly class="form-control" value="{{ usuario.celular }}">
+                </div>
+            </div>
+        </div>
+
+        <hr>
+
+        
+
+    </main>
+
+{% endblock %}

@@ -15,10 +15,16 @@
                     {{ form.csrf_token }}
                     {{ form.submit(class="btn btn-success btn-lg") }}
                 </form>
+                
                 <span>
-                    Último registro: 
-                    <strong>{{ ultimo_ponto.data_registro.strftime("%H:%M (%d/%m)") }} </strong>
+                    {% if ultimo_ponto %}
+                        Último registro:
+                        <strong>{{ ultimo_ponto.data_registro.strftime("%H:%M (%d/%m)") }} </strong>
+                    {% else %}
+                        Não há registro.
+                    {% endif %}
                 </span>
+
             </div>
         </div>
 

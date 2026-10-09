@@ -310,6 +310,7 @@ class BeneficioForm(FlaskForm):
         validators=[DataRequired()])
 
     operadora_id = SelectField('Operadora*', coerce=int, validators=[DataRequired()])
+
     submit = SubmitField('Cadastrar Benefício')
 
     def __init__(self, *args, **kwargs):
@@ -330,7 +331,7 @@ class BeneficioForm(FlaskForm):
 class HistoricoBeneficioForm(FlaskForm):
 
     valor = DecimalField('Valor do Benefício*', render_kw={'placeholder': '600,00'}, validators=[DataRequired()])
-    data_inicio = DateField('Data de Início*', validators=[DataRequired()])
+    data_inicio = DateField('Data de Início*', validators=[DataRequired()], default=date.today())
     
     beneficio_id = SelectField('Benefício*', coerce=int, validators=[DataRequired()])
     funcionario_id = SelectField('Funcionário*', coerce=int, validators=[DataRequired()])

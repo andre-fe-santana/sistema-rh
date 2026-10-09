@@ -206,6 +206,10 @@ def funcionario(id):
 
     funcionario = Funcionario.query.get_or_404(id)
 
+    beneficios = HistoricoBeneficio.query.filter(
+        
+    ).all()
+
     membros = db.session.query(Funcionario, Cargo)\
         .join(HistoricoCargo, HistoricoCargo.funcionario_id == Funcionario.id)\
         .join(Cargo, Cargo.id == HistoricoCargo.cargo_id)\
@@ -219,13 +223,14 @@ def funcionario(id):
     context = {
         'titulo': (funcionario.nome_completo).split(' ', 1)[0], # Separa o nome completo por espaços e pega o primeiro elemento
         'funcionario': funcionario,
+        'beneficios': beneficios,
         'membros': membros,
     }
 
     return render_template('funcionarios/funcionario.html', **context)
 
 
-# CRIAR    
+# -- CRIAR FUNCIONÁRIO --    
 @app.route("/funcionarios/criar", methods=['GET', 'POST']) # Criar funcionarios
 @login_required
 def criarFuncionario():
@@ -244,13 +249,13 @@ def criarFuncionario():
     if form.validate_on_submit(): # se os dados estão de acordo
         form.save()
 
-        return redirect(url_for(f'funcionario', 'id=funcionario.id'))
+        return redirect(url_for('funcionario', 'id=funcionario.id'))
 
 
     return render_template('funcionarios/criar.html', **context)
 
 
-# EDITAR
+# -- EDITAR FUNCIONÁRIO -- 
 @app.route("/funcionario/<int:id>/editar", methods=['GET', 'POST']) # methods é para dizer quais estão permitidos
 @login_required
 def editarFuncionario(id):
@@ -265,8 +270,6 @@ def editarFuncionario(id):
         funcionario_id=funcionario.id,
         ativo = True
     ).first()
-
-    print(f"Cargo Atual: {cargo_atual}")
 
     # cria o formulario com os dados do Funcionario passados pelo /editar/<id>
     form = EditarFuncionarioForm(obj=funcionario) 
@@ -351,6 +354,31 @@ def desligarFuncionario(id):
     db.session.commit()
 
     return redirect(url_for('listarFuncionarios'))
+
+
+# ----------------------------------------------
+
+#   -- BENEFICIOS --
+
+# -- CRIAR BENEFICIO --
+
+@app.route('/funcionario/<int:id>/beneficio/criar', methods=['GET', 'POST'])
+@login_required
+def criarBeneficio(id):
+    
+    form = HistoricoBeneficioForm()
+
+    context = {
+        'titulo': 'Criar Benefício',
+        'form': form
+    }
+
+    if form.validate_on_submit():
+        form.save()
+
+        return redirect(url_for('funcionario', id=id))
+
+    return render_template('beneficios/criar.html', **context)
 
 
 # ----------------------------------------------

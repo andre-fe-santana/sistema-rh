@@ -1,0 +1,38 @@
+{% extends '.partials/base.html' %}
+
+{% block content %}
+    
+    <section class="mt-4">
+        <h2>Minha Equipe</h2>
+
+        <div class="table-responsive">
+            <table class="table table-hover table-sm align-middle">
+                <thead class="table-primary">
+                    <th scope="col">Nome Completo</th>
+                    <th scope="col">Email</th>
+                    <th scope="col">Celular</th>
+                    <th scope="col">Filial</th>
+                    <th scope="col">Cargo</th>
+                </thead>
+                <tbody>
+                    {% for funcionario in equipe %}
+                        <tr>
+                            <td>
+                                <a href="{{ url_for('funcionario', id=funcionario.id ) }}">
+                                    {{funcionario.nome_completo.split(' ', 1)[:2] | join(" ") }}
+                                </a>
+                            </td>
+                            <td>{{funcionario.email}}</td>
+                            <td>{{funcionario.celular}}</td>
+                            <td>
+                                {{funcionario.filial.titulo}} ({{funcionario.filial.estado}})
+                            </td>
+                            <td>{{funcionario.departamento.nome}}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+{% endblock %}

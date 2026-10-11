@@ -75,8 +75,6 @@ def home():
     else:
         saudacao = "Boa noite"
 
-    # saudacao = "Bom dia" if  0 < hora < 12  else  "Boa tarde" 
-
     form = PontoForm() 
 
     ultimo_ponto = Ponto.query.filter_by(
@@ -85,7 +83,9 @@ def home():
         Ponto.data_registro.desc()
     ).first()
 
-    print(ultimo_ponto)
+    print(current_user.nome_completo.split(' '))
+
+    nome_usuario = f"{current_user.nome_completo.split(' ')[0]} {current_user.nome_completo.split(' ')[1]}"
 
     if form.validate_on_submit(): # se os dados estão de acordo
         
@@ -104,7 +104,8 @@ def home():
         'hora': hora,
         'saudacao': saudacao,
         'form': form,
-        'ultimo_ponto': ultimo_ponto
+        'ultimo_ponto': ultimo_ponto,
+        'nome_usuario': nome_usuario
     }
     
     return render_template('home.html', **context)
@@ -207,7 +208,8 @@ def funcionario(id):
     funcionario = Funcionario.query.get_or_404(id)
 
     beneficios = HistoricoBeneficio.query.filter(
-        
+        HistoricoBeneficio.ativo == True, # Verifica se o benefício está ativo
+        HistoricoBeneficio.funcionario_id == id, # Puxa os beneficios da funcionario escolhido 
     ).all()
 
     membros = db.session.query(Funcionario, Cargo)\
@@ -360,11 +362,160 @@ def desligarFuncionario(id):
 
 #   -- BENEFICIOS --
 
-# -- CRIAR BENEFICIO --
+# -- LISTAR E EDITAR --
+
+@app.route('/beneficios', methods=['GET', 'POST'])
+@login_required
+def listarBeneficios():
+
+    if current_user.acesso != "admin":
+        abort(403, "Acesso não autorizado")
+
+    # CONSULTA
+
+    beneficios = Beneficio.query.all()
+    operadoras = Operadora.query.all()
+
+    # CRIAÇÃO
+
+    beneficioForm = BeneficioForm()
+    operadoraForm = OperadoraForm()
+
+    if beneficioForm.validate_on_submit():
+        beneficioForm.save()
+
+        return redirect(url_for('listarBeneficios'))
+    
+    if operadoraForm.validate_on_submit():
+        operadoraForm.save()
+
+        return redirect(url_for('listarBeneficios'))
+
+    context = {
+
+        'titulo': 'Benefícios',
+        'beneficios': beneficios,  
+        'operadoras': operadoras,
+        'beneficioForm': beneficioForm,
+        'operadoraForm': operadoraForm,
+
+    }
+
+    return render_template('beneficios/listar.html', **context)
+
+#   -- CRIAR BENEFICIO --
+
+@app.route('/beneficios/criar', methods=['GET', 'POST'])
+@login_required
+def criarBeneficio():
+
+    form = BeneficioForm()
+
+    context = {
+        'titulo': 'Criar Benefício',
+        'form': form,
+    }
+
+    if form.validate_on_submit():
+        form.save()
+
+        return redirect(url_for('listarBeneficios'))
+    
+    return render_template('beneficios/criar.html', **context)
+
+#   -- EDITAR BENEFICIO --
+
+@app.route('/beneficios/<int:id>/editar', methods=['GET', 'POST'])
+@login_required
+def editarBeneficio(id):
+
+    if current_user.acesso != "admin":
+        abort(403, "Acesso não autorizado")
+
+    beneficio = Beneficio.query.get_or_404(id)
+
+    form = BeneficioForm(obj=beneficio)
+
+    if form.validate_on_submit():
+        beneficio.tipo = form.tipo.data
+        beneficio.operadora_id = form.operadora_id.data
+
+        db.session.commit()
+
+        return redirect(url_for('listarBeneficios'))
+
+    context = {
+
+        'titulo': 'Editar Benefício',
+        'form': form
+
+    }
+
+    return render_template('beneficios/editar.html', **context)
+
+#   -- DESATIVAR BENEFICIO --
+
+@app.route('/beneficio/<int:id>/desativar', methods=['POST'])
+@login_required
+def desativarBeneficio(id):
+
+    if current_user.acesso != "admin":
+        abort(403, "Acesso não autorizado")
+
+    beneficio = Beneficio.query.get_or_404(id)
+
+    beneficio.ativo = False
+    db.session.commit()
+
+    return redirect(url_for('listarBeneficios'))
+
+#   -- REATIVAR BENEFICIO --
+
+@app.route('/beneficio/<int:id>/reativar', methods=['POST'])
+@login_required
+def reativarBeneficio(id):
+
+    if current_user.acesso != "admin":
+        abort(403, "Acesso não autorizado")
+
+    beneficio = Beneficio.query.get_or_404(id)
+
+    beneficio.ativo = True
+    db.session.commit()
+
+    return redirect(url_for('listarBeneficios'))
+
+#   -- DELETAR BENEFICIO --
+
+@app.route('/beneficio/<int:id>/deletar', methods=['POST'])
+@login_required
+def deletarBeneficio(id):
+
+    if current_user.acesso != "admin":
+        abort(403, "Acesso não autorizado")
+
+    beneficio = Beneficio.query.get_or_404(id)
+
+    db.session.delete(beneficio)
+    db.session.commit()
+
+    return redirect(url_for('listarBeneficios'))
+
+# -- OPERADORA --
+
+#TODO EDITAR OPERADORA
+
+#TODO DESATIVAR OPERADORA
+
+#TODO EXCLUIR OPERADORA
+
+# -- HISTORICO BENEFICIO --
+
+#   -- CADASTRAR BENEFICIO --
 
 @app.route('/funcionario/<int:id>/beneficio/criar', methods=['GET', 'POST'])
 @login_required
-def criarBeneficio(id):
+def cadastrarBeneficio(id):
     
     form = HistoricoBeneficioForm()
 
@@ -374,12 +525,23 @@ def criarBeneficio(id):
     }
 
     if form.validate_on_submit():
-        form.save()
+        historico = HistoricoBeneficio(
+            valor=form.valor.data,
+            data_inicio=form.data_inicio.data,
+            ativo=True,
+            beneficio_id=form.beneficio_id.data,
+            funcionario_id = id,
+        )
+        db.session.add(historico)
+        db.session.commit()
 
         return redirect(url_for('funcionario', id=id))
 
     return render_template('beneficios/criar.html', **context)
 
+#TODO EDITAR BENEFÍCIO (HISTÓRICO)
+
+#TODO DESATIVAR BENEFÍCIO (HISTÓRICO)
 
 # ----------------------------------------------
 

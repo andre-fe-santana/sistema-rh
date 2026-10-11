@@ -306,7 +306,7 @@ class OperadoraForm(FlaskForm):
 class BeneficioForm(FlaskForm):
 
     tipo = SelectField('Tipo do Benefício*',
-        choices=[('', '-- Tipo --'), ('vt', 'Vale Transporte'), ('va', 'Vale Alimentação'), ('vr', 'Vale Refeição')],
+        choices=[('', '-- Tipo --'), ('Vale Transporte', 'Vale Transporte'), ('Vale Alimentação', 'Vale Alimentação'), ('Vale Refeição', 'Vale Refeição')],
         validators=[DataRequired()])
 
     operadora_id = SelectField('Operadora*', coerce=int, validators=[DataRequired()])
@@ -315,7 +315,7 @@ class BeneficioForm(FlaskForm):
 
     def __init__(self, *args, **kwargs):
         super(BeneficioForm, self).__init__(*args, **kwargs)
-        self.operadora_id.choices = [(o.id, o.nome) for o in Operadora.query.filter_by(ativo=True).all()]
+        self.operadora_id.choices = [(0, '-- Nome da Empresa --')] + [(o.id, o.nome) for o in Operadora.query.filter_by(ativo=True).all()]
 
     def save(self):
         beneficio = Beneficio(
@@ -330,29 +330,15 @@ class BeneficioForm(FlaskForm):
 
 class HistoricoBeneficioForm(FlaskForm):
 
-    valor = DecimalField('Valor do Benefício*', render_kw={'placeholder': '600,00'}, validators=[DataRequired()])
+    valor = DecimalField('Valor do Benefício*', render_kw={'placeholder': 'Insira o valor do Benefício'}, validators=[DataRequired()])
     data_inicio = DateField('Data de Início*', validators=[DataRequired()], default=date.today())
-    
     beneficio_id = SelectField('Benefício*', coerce=int, validators=[DataRequired()])
-    funcionario_id = SelectField('Funcionário*', coerce=int, validators=[DataRequired()])
 
     submit = SubmitField('Atribuir Benefício')
 
     def __init__(self, *args, **kwargs):
         super(HistoricoBeneficioForm, self).__init__(*args, **kwargs)
-        self.beneficio_id.choices = [(b.id, b.tipo) for b in Beneficio.query.filter_by(ativo=True).all()]
-        self.funcionario_id.choices = [(f.id, f.nome_completo) for f in Funcionario.query.filter_by(ativo=True).all()]
-    
-    def save(self):
-        historico = HistoricoBeneficio(
-            valor=self.valor.data,
-            data_inicio=self.data_inicio.data,
-            ativo=True,
-            beneficio_id=self.beneficio_id.data,
-            funcionario_id=self.funcionario_id.data
-        )
-        db.session.add(historico)
-        db.session.commit()
+        self.beneficio_id.choices = [(b.id, f"{b.tipo} ({b.operadora.nome})") for b in Beneficio.query.filter_by(ativo=True).all()]
 
 
 # --- CARGO ---

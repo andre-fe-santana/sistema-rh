@@ -19,23 +19,33 @@
                 {% endfor %}
             </ul>
             {% endif %}
+            
             <div class="row mb-3 g-3">
                 <div class="col">
-                    {{ form.valor.label(class="form-label") }}
-                    {{ form.valor(class="form-control") }}
-                </div>
-                <div class="col">
-                    {{ form.data_inicio.label(class="form-label") }}
-                    {{ form.data_inicio(class="form-control") }}
+                    {{ form.tipo.label(class="form-label") }}
+                    {{ form.tipo(class="form-control") }}
                 </div>
             </div>
+
             <div class="row mb-3 g-3">
-                <div class="col">
-                    {{ form.beneficio_id.label(class="form-label") }}
-                    {{ form.beneficio_id(class="form-control") }}
-                </div>  
+                <div class="row">
+                        {{ form.operadora_id.label(class="form-label") }}
+                </div>
+                <div class="row">
+                    <div class="col-8">
+                        {{ form.operadora_id(class="form-control") }}
+                    </div>
+                    <div class="col-4">
+                        <a href="{{ url_for('criarBeneficio' ) }}">
+                            <button type="button" class="btn btn-primary w-100">+ NOVA OPERADORA</button>
+                        </a>
+                    </div>
+                </div>
             </div>
-            {{ form.submit(class="btn btn-primary") }}
+            
+            <div class="row mb-3 g-3">
+                {{form.submit(class="btn btn-primary")}}
+            </div>
         </form>
     </div>
 </section>

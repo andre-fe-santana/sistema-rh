@@ -10,7 +10,7 @@
             <form method="get" class="col-10">
                 <label class="d-flex" for="input-search">
                     <!-- nome ou matricula-->
-                    <input type="text" class="form-control me-2" id="input-search" name="pesquisa" placeholder="Procure por nome, matrícula ou CPF">
+                    <input type="text" class="form-control me-2" id="input-search" name="pesquisa" placeholder="Procure pelo nome do funcionário">
                     <button class="btn btn-primary" type="submit">Pesquisar</button>
                 </label>
             </form>
@@ -20,7 +20,6 @@
             </a>
         </div>
 
-        <p>Você pesquisou pelo funcionário(a): {{ pesquisa }}</p>
         <p>Total (ativos): {{ total_funcionarios }} funcionários</p>
         
         <hr>    
@@ -28,22 +27,20 @@
         <div class="table-responsive">
             <table class="table table-hover table-sm align-middle">
                 <thead class="table-primary">
-                    <th scope="col">#</th>
                     <th scope="col">Matrícula</th>
                     <th scope="col">Nome Completo</th>
                     <th scope="col">Email</th>
-                    <th scope="col">CPF</th>
+                    <th scope="col">Equipe</th>
                     <th scope="col">Data de Admissão</th>
                     <th scope="col">Acesso</th>
                     {% if current_user.acesso == "admin" %}
-                                            <th scope="col" colspan="2">Ações</th>
+                        <th scope="col" colspan="2">Ações</th>
                     {% endif %}                        
                 
                 </thead>
                 <tbody>
                     {% for funcionario in funcionarios %}
                     <tr>
-                        <td scope="row">{{funcionario.id}}</td>
                         <td>{{funcionario.matricula}}</td>
                         <td>
                             <a href="{{ url_for('funcionario', id=funcionario.id ) }}">
@@ -51,15 +48,29 @@
                             </a>
                         </td>
                         <td>{{funcionario.email}}</td>
-                        <td>{{funcionario.cpf}}</td>
+                        <td>{{funcionario.equipe.titulo}}</td>
                         <td>{{funcionario.data_admissao.strftime('%d/%m/%Y')}}</td>
-                        <td>{{funcionario.acesso}}</td>
+
+                            {% if funcionario.acesso == "comum" %}
+                                <td><span class="badge text-bg-success">Comum</span></td>
+                            {% else %}
+                                <td><span class="badge text-bg-warning">Admin</span></td>                                
+                            {% endif %}
+
+
                         {% if current_user.acesso == "admin" %}
                             <td>
-                                <button class="btn btn-primary">Editar</button>
+                                <a  href="{{ url_for('editarFuncionario', id=funcionario.id ) }}">
+                                    <button class="btn btn-warning">Editar</button>
+                                </a>
                             </td>
+
                             <td>
-                                <button class="btn btn-primary">Excluir</button>
+                                <form action="{{ url_for('desligarFuncionario', id=funcionario.id) }}" method="POST"
+                                    onsubmit="return confirm('Desligar funcionário?');">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+                                    <button type="submit" class="btn btn-sm btn-danger">Deletar</button>
+                                </form>
                             </td>
                         {% endif %}
                     </tr>

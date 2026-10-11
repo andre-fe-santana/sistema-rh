@@ -4,6 +4,8 @@ from sistema.forms import *
 from sistema.models import *
 from datetime import datetime, time
 
+from sqlalchemy import func
+
 from flask_login import LoginManager, login_user, login_required, logout_user, current_user
 
 lm = LoginManager(app)
@@ -73,20 +75,37 @@ def home():
     else:
         saudacao = "Boa noite"
 
-    # saudacao = "Bom dia" if  0 < hora < 12  else  "Boa tarde" 
-
     form = PontoForm() 
 
+    ultimo_ponto = Ponto.query.filter_by(
+        funcionario_id = current_user.id
+    ).order_by(
+        Ponto.data_registro.desc()
+    ).first()
+
+    print(current_user.nome_completo.split(' '))
+
+    nome_usuario = f"{current_user.nome_completo.split(' ')[0]} {current_user.nome_completo.split(' ')[1]}"
+
     if form.validate_on_submit(): # se os dados estão de acordo
-        form.save()
+        
+        ponto = Ponto(
+            data_registro=datetime.now(),
+            funcionario_id=current_user.id
+        )
+
+        db.session.add(ponto)
+        db.session.commit()     
+
+        return redirect(url_for('home'))   
 
     context = {
-        'titulo': 'Início',
-        'name': 'Angelo',
-        'username': 'angel',
+        'titulo': 'Tela Inicial',
         'hora': hora,
         'saudacao': saudacao,
-        'form': form
+        'form': form,
+        'ultimo_ponto': ultimo_ponto,
+        'nome_usuario': nome_usuario
     }
     
     return render_template('home.html', **context)
@@ -120,7 +139,7 @@ def minhaEquipe():
 
     equipe = db.session.query(Funcionario).filter_by(equipe_id = current_user.equipe_id)
 
-    return render_template('usuarios/minha-equipe.html', equipe=equipe)
+    return render_template('usuarios/minha-equipe.html', equipe=equipe, **context)
 
 @app.errorhandler(404)
 def error404(e):
@@ -162,14 +181,12 @@ def listarFuncionarios():
     if current_user.acesso != 'admin':
         abort(403, 'Acesso não autorizado!')
 
-    if request.method == 'GET':
-        
-        pesquisa = request.args.get('pesquisa')
+    query = Funcionario.query.order_by('id').filter_by(ativo=True)
+ 
+    pesquisa = request.args.get('pesquisa')
 
-        if pesquisa: # se a pesquisa não estiver vazia
-         query = query.filter(Funcionario.nome_completo.ilike(f"%{pesquisa}%"))
-
-    query = Funcionario.query.order_by('id')
+    if pesquisa:
+        query = query.filter(Funcionario.nome_completo.ilike(f"%{pesquisa}%"))
 
     funcionarios = query.all()
 
@@ -190,15 +207,43 @@ def funcionario(id):
 
     funcionario = Funcionario.query.get_or_404(id)
 
+    beneficios = HistoricoBeneficio.query.filter(
+        HistoricoBeneficio.funcionario_id == id, # Puxa os beneficios da funcionario escolhido 
+    ).all()
+
+    carreira = db.session.query(Funcionario, Cargo, HistoricoCargo)\
+        .join(HistoricoCargo, HistoricoCargo.funcionario_id == Funcionario.id)\
+        .join(Cargo, Cargo.id == HistoricoCargo.cargo_id)\
+        .filter(
+            Funcionario.ativo == True, # Verifica se os colegas estão na equipe
+            Funcionario.id == funcionario.id, # Verifica se não é o próprio perfil
+        ).order_by(
+            HistoricoCargo.ativo == True
+        ).all()
+
+
+    membros = db.session.query(Funcionario, Cargo)\
+        .join(HistoricoCargo, HistoricoCargo.funcionario_id == Funcionario.id)\
+        .join(Cargo, Cargo.id == HistoricoCargo.cargo_id)\
+        .filter(
+            Funcionario.ativo == True, # Verifica se os colegas estão na equipe
+            Funcionario.equipe_id == funcionario.equipe_id, # Tem que ser da mesma equipe
+            Funcionario.id != funcionario.id, # Verifica se não é o próprio perfil
+            HistoricoCargo.ativo == True # Verifica se é o cargo atual da pessoa
+        ).all()
+    
     context = {
-        'titulo': (funcionario.nome_completo).split(' ', 1)[0],
+        'titulo': (funcionario.nome_completo).split(' ', 1)[0], # Separa o nome completo por espaços e pega o primeiro elemento
         'funcionario': funcionario,
+        'beneficios': beneficios,
+        'membros': membros, 
+        'carreira': carreira,
     }
 
     return render_template('funcionarios/funcionario.html', **context)
 
 
-# CRIAR    
+# -- CRIAR FUNCIONÁRIO --    
 @app.route("/funcionarios/criar", methods=['GET', 'POST']) # Criar funcionarios
 @login_required
 def criarFuncionario():
@@ -217,13 +262,13 @@ def criarFuncionario():
     if form.validate_on_submit(): # se os dados estão de acordo
         form.save()
 
-        return redirect(url_for('listarFuncionarios'))
+        return redirect(url_for('funcionario', 'id=funcionario.id'))
 
 
     return render_template('funcionarios/criar.html', **context)
 
 
-# EDITAR
+# -- EDITAR FUNCIONÁRIO -- 
 @app.route("/funcionario/<int:id>/editar", methods=['GET', 'POST']) # methods é para dizer quais estão permitidos
 @login_required
 def editarFuncionario(id):
@@ -233,31 +278,500 @@ def editarFuncionario(id):
 
     funcionario = Funcionario.query.get_or_404(id) # faz a pesquisa se o usuário existe no sistema
 
-    form = FuncionarioForm(obj=funcionario) # cria o formulario
+    # Busca o cargo ATUAL ativo no funcionário
+    cargo_atual = HistoricoCargo.query.filter_by(
+        funcionario_id=funcionario.id,
+        ativo = True
+    ).first()
+
+    # cria o formulario com os dados do Funcionario passados pelo /editar/<id>
+    form = EditarFuncionarioForm(obj=funcionario) 
+
+    # Se o método for de retorno e a consulta 
+    if request.method == 'GET' and cargo_atual:
+        form.cargo_id.data = cargo_atual.cargo_id
 
     context = {
-        'titulo': (funcionario.nome_completo).split(' ', 1)[0],
+        'titulo': "Editar Funcionario",
         'funcionario': funcionario,
     }
 
     if form.validate_on_submit():
         funcionario.nome_completo = form.nome_completo.data
+        funcionario.genero = form.genero.data
+        funcionario.raca = form.raca.data
+        funcionario.cep = form.cep.data
+        funcionario.logradouro = form.logradouro.data
+        funcionario.numero = form.numero.data if form.numero.data != 0 else "S/N" # Se não for informado
+        funcionario.bairro = form.bairro.data
+        funcionario.cidade = form.cidade.data
+        funcionario.estado = form.estado.data
+        funcionario.telfixo = form.telfixo.data
+        funcionario.celular = form.celular.data
+        funcionario.email = form.email.data
+        funcionario.acesso = form.acesso.data
+
+        # Atualizando FKs
+        funcionario.gestor_id = form.gestor_id.data if form.gestor_id.data != 0 else None
+        funcionario.contrato_id = form.contrato_id.data
+        funcionario.departamento_id = form.departamento_id.data
+        funcionario.equipe_id = form.equipe_id.data
+        funcionario.filial_id = form.filial_id.data
+
+        # Atualiza o Histórico de Cargo, se for diferente
+        novo_cargo_id = form.cargo_id.data # Dado do formulário
+
+        if cargo_atual: # Se o Funcionário possui registro em HistóricoCargo
+            if cargo_atual.cargo_id != novo_cargo_id:
+                
+                cargo_atual.ativo = False # Desativa o registro anterior, para sancionar o novo cargo
+                cargo_atual.data_fim = date.today() # Decreta o fim do cargo
+
+                novo_historico = HistoricoCargo(
+                    funcionario_id = funcionario.id,
+                    cargo_id=novo_cargo_id,
+                    data_inicio = date.today(),
+                    data_criacao = date.today(),
+                    ativo = True,
+                )
+
+                db.session.add(novo_historico)
+
+        else: # Se é o primeiro cargo do Funcionário
+            novo_historico = HistoricoCargo(
+                funcionario_id = funcionario.id,
+                cargo_id=novo_cargo_id,
+                data_inicio = date.today(),
+                data_criacao = date.today(),
+                ativo = True,
+            )
+
+            db.session.add(novo_historico)
 
         db.session.commit()
         return redirect(url_for('listarFuncionarios'))
 
     return render_template('funcionarios/editar.html', **context, form=form)
 
-# DELETAR
-@app.route("/funcionarios/<int:id>/deletar", methods=['GET', 'POST'])
+# DESLIGAR (1° ETAPA DA EXCLUSÃO)
+@app.route("/funcionarios/<int:id>/desligar", methods=['GET', 'POST'])
 @login_required
-def excluirFuncionario():
+def desligarFuncionario(id):
     
     if current_user.acesso != "admin":
         abort(403, 'Você não tem permissão')
 
+    funcionario = Funcionario.query.get_or_404(id)
 
-            # -- EQUIPES --
+    funcionario.ativo = False
+    db.session.commit()
+
+    return redirect(url_for('listarFuncionarios'))
+
+
+# ----------------------------------------------
+
+#   -- BENEFICIOS --
+
+# -- LISTAR E EDITAR --
+
+@app.route('/beneficios', methods=['GET', 'POST'])
+@login_required
+def listarBeneficios():
+
+    if current_user.acesso != "admin":
+        abort(403, "Acesso não autorizado")
+
+    # CONSULTA
+
+    beneficios = Beneficio.query.all()
+    operadoras = Operadora.query.all()
+
+    # CRIAÇÃO
+
+    beneficioForm = BeneficioForm()
+    operadoraForm = OperadoraForm()
+
+    if beneficioForm.validate_on_submit():
+        beneficioForm.save()
+
+        return redirect(url_for('listarBeneficios'))
+    
+    if operadoraForm.validate_on_submit():
+        operadoraForm.save()
+
+        return redirect(url_for('listarBeneficios'))
+
+    context = {
+
+        'titulo': 'Benefícios',
+        'beneficios': beneficios,  
+        'operadoras': operadoras,
+        'beneficioForm': beneficioForm,
+        'operadoraForm': operadoraForm,
+
+    }
+
+    return render_template('beneficios/listar.html', **context)
+
+#   -- CRIAR BENEFICIO --
+
+@app.route('/beneficios/criar', methods=['GET', 'POST'])
+@login_required
+def criarBeneficio():
+
+    form = BeneficioForm()
+
+    context = {
+        'titulo': 'Criar Benefício',
+        'form': form,
+    }
+
+    if form.validate_on_submit():
+        form.save()
+
+        return redirect(url_for('listarBeneficios'))
+    
+    return render_template('beneficios/criar.html', **context)
+
+#   -- EDITAR BENEFICIO --
+
+@app.route('/beneficios/<int:id>/editar', methods=['GET', 'POST'])
+@login_required
+def editarBeneficio(id):
+
+    if current_user.acesso != "admin":
+        abort(403, "Acesso não autorizado")
+
+    beneficio = Beneficio.query.get_or_404(id)
+
+    form = BeneficioForm(obj=beneficio)
+
+    if form.validate_on_submit():
+        beneficio.tipo = form.tipo.data
+        beneficio.operadora_id = form.operadora_id.data
+
+        db.session.commit()
+
+        return redirect(url_for('listarBeneficios'))
+
+    context = {
+
+        'titulo': 'Editar Benefício',
+        'form': form
+
+    }
+
+    return render_template('beneficios/editar.html', **context)
+
+#   -- DESATIVAR BENEFICIO --
+
+@app.route('/beneficio/<int:id>/desativar', methods=['POST'])
+@login_required
+def desativarBeneficio(id):
+
+    if current_user.acesso != "admin":
+        abort(403, "Acesso não autorizado")
+
+    beneficio = Beneficio.query.get_or_404(id)
+
+    beneficio.ativo = False
+    db.session.commit()
+
+    return redirect(url_for('listarBeneficios'))
+
+#   -- REATIVAR BENEFICIO --
+
+@app.route('/beneficio/<int:id>/reativar', methods=['POST'])
+@login_required
+def reativarBeneficio(id):
+
+    if current_user.acesso != "admin":
+        abort(403, "Acesso não autorizado")
+
+    beneficio = Beneficio.query.get_or_404(id)
+
+    beneficio.ativo = True
+    db.session.commit()
+
+    return redirect(url_for('listarBeneficios'))
+
+#   -- DELETAR BENEFICIO --
+
+@app.route('/beneficio/<int:id>/deletar', methods=['POST'])
+@login_required
+def deletarBeneficio(id):
+
+    if current_user.acesso != "admin":
+        abort(403, "Acesso não autorizado")
+
+    beneficio = Beneficio.query.get_or_404(id)
+
+    db.session.delete(beneficio)
+    db.session.commit()
+
+    return redirect(url_for('listarBeneficios'))
+
+# -- OPERADORA --
+
+#   -- EDITAR OPERADORA --
+
+@app.route('/beneficios/operadora/<int:id>/editar', methods=['GET', 'POST'])
+@login_required
+def editarOperadora(id):
+
+    if current_user.acesso != "admin":
+        abort(403, "Acesso não autorizado")
+
+    operadora = Operadora.query.get_or_404(id)
+
+    form = OperadoraForm(obj=operadora)
+
+    if form.validate_on_submit():
+        operadora.nome = form.nome.data
+
+        db.session.commit()
+
+        return redirect(url_for('listarBeneficios'))
+    
+    context = {
+        'titulo': 'Editar Beneficio',
+        'form': form
+    }
+    
+    return render_template('beneficios/operadora/editar.html', **context)
+
+#   -- DESATIVAR OPERADORA --
+
+@app.route('/beneficios/operadora/<int:id>/desativar', methods=['POST'])
+@login_required
+def desativarOperadora(id):
+
+    if current_user.acesso != "admin":
+        abort(403, "Acesso não autorizado")
+
+    operadora = Operadora.query.get_or_404(id)
+
+    operadora.ativo = False
+    db.session.commit()
+
+    return redirect(url_for('listarBeneficios'))
+
+#   -- REATIVAR OPERADORA --
+
+@app.route('/beneficios/operadora/<int:id>/reativar', methods=['POST'])
+@login_required
+def reativarOperadora(id):
+
+    if current_user.acesso != "admin":
+        abort(403, "Acesso não autorizado")
+
+    operadora = Operadora.query.get_or_404(id)
+
+    operadora.ativo = True
+    db.session.commit()
+
+    return redirect(url_for('listarBeneficios'))
+
+#   -- EXCLUIR OPERADORA --
+
+@app.route('/beneficios/operadora/<int:id>/deletar', methods=['POST'])
+@login_required
+def deletarOperadora(id):
+
+    if current_user.acesso != "admin":
+        abort(403, "Acesso não autorizado")
+
+    operadora = Operadora.query.get_or_404(id)
+
+    db.session.delete(operadora)
+    db.session.commit()
+
+    return redirect(url_for('listarBeneficios'))
+
+# -- HISTORICO BENEFICIO --
+
+#   -- CADASTRAR HISTÓRICO BENEFICIO --
+
+@app.route('/funcionario/<int:id>/beneficio/criar', methods=['GET', 'POST'])
+@login_required
+def cadastrarHistoricoBeneficio(id):
+    
+    form = HistoricoBeneficioForm()
+
+    context = {
+        'titulo': 'Criar Benefício',
+        'form': form
+    }
+
+    if form.validate_on_submit():
+        historico = HistoricoBeneficio(
+            valor=form.valor.data,
+            data_inicio=form.data_inicio.data,
+            ativo=True,
+            beneficio_id=form.beneficio_id.data,
+            funcionario_id = id,
+        )
+        db.session.add(historico)
+        db.session.commit()
+
+        return redirect(url_for('funcionario', id=id))
+
+    return render_template('beneficios/cadastrarHistorico.html', **context)
+
+#   -- EDITAR HISTÓRICO BENEFÍCIO --
+
+@app.route('/funcionario/<int:funcionario_id>/beneficio/<int:id>/editar', methods=['GET', 'POST'])
+@login_required
+def editarHistoricoBeneficio(id, funcionario_id):
+
+    if current_user.acesso != "admin":
+        abort(403, "Acesso não autorizado")
+
+    historico = HistoricoBeneficio.query.get_or_404(id)
+
+    form = HistoricoBeneficioForm(obj=historico)
+
+    if form.validate_on_submit():
+        historico.valor = form.valor.data
+        historico.beneficio_id = form.beneficio_id.data
+
+        db.session.commit()
+
+        return redirect(url_for('funcionario', id=funcionario_id))
+    
+    context = {
+
+        'titulo': 'Editar Benefício',
+        'form': form
+
+    }
+    
+    return render_template('beneficios/editarHistorico.html', **context)
+
+    
+# -- DESATIVAR HISTÓRICO BENEFÍCIO --
+
+@app.route('/funcionario/<int:funcionario_id>/beneficio/<int:id>/desativar', methods=['POST'])
+@login_required
+def desativarHistoricoBeneficio(id, funcionario_id):
+
+    if current_user.acesso != "admin":
+        abort(403, "Acesso não autorizado")
+
+    historico = HistoricoBeneficio.query.get_or_404(id)
+
+    historico.ativo = False
+    db.session.commit()
+
+    return redirect(url_for('funcionario', id=funcionario_id))
+
+#   -- REATIVAR HISTÓRICO BENEFÍCIO --
+
+@app.route('/funcionario/<int:funcionario_id>/beneficio/<int:id>/reativar', methods=['POST'])
+@login_required
+def reativarHistoricoBeneficio(id, funcionario_id):
+
+    if current_user.acesso != "admin":
+        abort(403, "Acesso não autorizado")
+
+    historico = HistoricoBeneficio.query.get_or_404(id)
+
+    historico.ativo = True
+    db.session.commit()
+
+    return redirect(url_for('funcionario', id=funcionario_id))
+
+# ----------------------------------------------
+
+            # -- DEPARTAMENTOS E EQUIPES  --
+
+# LISTAR
+@app.route('/departamentos', methods=['GET'])
+@login_required
+def listarDepartamentos():
+
+    departamentos = db.session.query(Departamento).filter(
+        Departamento.ativo == True,
+    ).all()
+
+    context = {
+        'titulo': 'Departamentos',
+        'departamentos': departamentos
+    }
+
+    return render_template('departamentos/listar.html', **context)
+
+# -- CRIAR DEPARTAMENTO --
+
+@app.route('/departamentos/criar', methods=['GET', 'POST'])
+@login_required
+def criarDepartamento():
+
+    if current_user.acesso != "admin":
+        abort(403, "Acesso não autorizado")
+    
+    form = DepartamentoForm()
+
+    if form.validate_on_submit():
+        form.save()
+
+        return redirect(url_for('listarDepartamentos'))
+
+    context = {
+        
+        'titulo': 'Criar Departamento',
+        'form': form
+
+    }
+
+    return render_template('departamentos/criar.html', **context)
+
+# -- EDITAR DEPARTAMENTO --
+
+@app.route('/departamentos/editar/<int:id>', methods=['GET', 'POST'])
+@login_required
+def editarDepartamento(id):
+
+    if current_user.acesso != "admin":
+        abort(403, "Acesso não autorizado")
+
+    departamento = Departamento.query.get_or_404(id)
+
+    form = DepartamentoForm(obj=departamento)
+
+    context = {
+        'titulo': 'Editar Departamento',
+        'form': form
+    }
+
+    if form.validate_on_submit():
+        departamento.nome = form.nome.data        
+        
+        db.session.commit()
+
+        return redirect(url_for('listarDepartamentos'))
+
+    return render_template('departamentos/editar.html', **context)
+
+# -- DESATIVAR EQUIPE --
+
+@app.route('/departamentos/desativar/<int:id>', methods=['POST'])
+@login_required
+def desativarDepartamento(id):
+
+    if current_user.acesso != "admin":
+        abort(403, "Acesso não autorizado")
+
+    departamento = Departamento.query.get_or_404(id)
+
+    departamento.ativo = False
+
+    db.session.commit()
+
+    return redirect(url_for('listarDepartamentos'))
+
+# -- CRIAR EQUIPE -- 
 
 @app.route("/equipes/criar", methods=['GET', 'POST'])
 @login_required
@@ -278,59 +792,94 @@ def criarEquipe():
     if form.validate_on_submit():
         form.save()
 
-        return redirect(url_for('listarEquipes'))
+        return redirect(url_for('listarDepartamentos'))
     
     return render_template('equipes/criar.html', **context)
 
+#   -- EDITAR EQUIPE --
 
-# Read
-@app.route('/equipes', methods=['GET'])
+@app.route("/equipes/editar/<int:id>", methods=['GET','POST'])
 @login_required
-def listarEquipes():
+def editarEquipe(id):
 
-    if request.method == 'GET':
-        pesquisa = request.args.get('pesquisa')
+    if current_user.acesso != 'admin':
+        abort(403, "Acesso não autorizado")
+    
+    equipe = Equipe.query.get_or_404(id)
 
-    query = Equipe.query.order_by('titulo')
-
-    if pesquisa:
-        query = query.filter(Equipe.titulo.ilike(f"%{pesquisa}%"))
-
-    dados = query.all()
-
-    total_equipes = Funcionario.query.count()
-
-    context = {
-        'titulo': 'Equipes',
-        'equipes': dados,
-        'total_equipes': total_equipes
-    }
-
-    return render_template('equipes/listar.html', **context)
-
-# -- FILIAIS --
-
-@app.route("/filiais/criar", methods=['GET', 'POST'])
-@login_required
-def criarFilial():
-
-    form = FilialForm()
+    form = EquipeForm(obj=equipe)
 
     context = {
 
-        'titulo': 'Nova Filial',
+        'titulo': 'Editar Equipe',
         'form': form
+
     }
 
     if form.validate_on_submit():
-        form.save()
+        equipe.titulo = form.titulo.data
+        equipe.departamento_id = form.departamento_id.data
+        equipe.lider_id = form.lider_id.data
 
-        return redirect(url_for('listarFiliais'))
+        db.session.commit()
+
+        return redirect(url_for('listarDepartamentos'))
     
-    return render_template('filiais/criar.html', **context)
+    return render_template('equipes/editar.html', **context)
 
+#   -- DESATIVAR EQUIPE --
 
-@app.route('/filial', methods=['GET'])
+@app.route("/equipes/desativar/<int:id>", methods=['POST'])
+@login_required
+def desativarEquipe(id):
+
+    if current_user.acesso != 'admin':
+        abort(403, "Acesso não autorizado")
+
+    equipe = Equipe.query.get_or_404(id)
+
+    equipe.ativo = False
+    db.session.commit()
+
+    return redirect(url_for('listarDepartamentos'))
+
+#   -- REATIVAR EQUIPE --
+
+@app.route("/equipes/reativar/<int:id>", methods=['POST'])
+@login_required
+def reativarEquipe(id):
+
+    if current_user.acesso != 'admin':
+        abort(403, "Acesso não autorizado")
+
+    equipe = Equipe.query.get_or_404(id)
+
+    equipe.ativo = True
+    db.session.commit()
+
+    return redirect(url_for('listarDepartamentos'))
+
+#   -- EXCLUIR EQUIPE --
+
+@app.route("/equipes/deletar/<int:id>", methods=["POST"])
+@login_required
+def deletarEquipe(id):
+
+    if current_user.acesso != "admin":
+        abort(403, "Acesso não autorizado")
+
+    equipe = Equipe.query.get_or_404(id)
+
+    db.session.delete(equipe)
+    db.session.commit()
+
+    return redirect(url_for('listarDepartamentos'))
+
+# ------------------------
+
+# -- FILIAIS --
+
+@app.route('/filiais', methods=['GET'])
 @login_required
 def listarFiliais():
 
@@ -354,6 +903,99 @@ def listarFiliais():
 
     return render_template('filiais/listar.html', **context)
 
+#   -- CRIAR --
+
+@app.route("/filiais/criar", methods=['GET', 'POST'])
+@login_required
+def criarFilial():
+
+    form = FilialForm()
+
+    context = {
+
+        'titulo': 'Nova Filial',
+        'form': form
+    }
+
+    if form.validate_on_submit():
+        
+        form.save()
+
+        return redirect(url_for('listarFiliais'))
+    
+    return render_template('filiais/criar.html', **context)
+
+#   -- EDITAR --
+
+@app.route("/filial/editar/<int:id>", methods=["GET", "POST"])
+@login_required
+def editarFilial(id):
+    
+    if current_user.acesso != "admin":
+        abort(403, 'Você não tem permissão!')
+
+    filial = Filial.query.get_or_404(id)
+
+    form = FilialForm(obj=filial)
+
+    if form.validate_on_submit():
+
+        cep = int(str(form.cep.data).replace('-', '').strip())
+
+        filial.titulo = form.titulo.data
+        filial.tipo = form.tipo.data
+        filial.cep = cep
+        filial.logradouro = form.logradouro.data
+        filial.numero = form.numero.data if form.numero.data != 0 else None
+        filial.complemento = form.complemento.data
+        filial.bairro = form.bairro.data
+        filial.cidade = form.cidade.data
+        filial.estado = form.estado.data
+
+        db.session.commit()
+        return redirect(url_for('listarFiliais'))
+
+    context = {
+
+        'titulo': 'Editar Filial',
+        'form': form
+
+    }
+
+
+    return render_template('filiais/editar.html', **context)
+
+#   -- DELETAR --
+
+@app.route("/filial/deletar/<int:id>", methods=["POST"])
+@login_required
+def excluirFilial(id):
+
+    if current_user.acesso != "admin":
+        abort(403, 'Você não tem permissão!')
+
+    filial = Filial.query.get_or_404(id)
+
+    filial.ativo = False
+    db.session.commit()
+
+    return redirect(url_for('listarFiliais'))
+
+@app.route("/filial/reativar/<int:id>", methods=["POST"])
+@login_required
+def reativarFilial(id):
+
+    if current_user.acesso != "admin":
+        abort(403, 'Você não tem permissão!')
+
+    filial = Filial.query.get_or_404(id)
+
+    filial.ativo = True
+    db.session.commit()
+
+    return redirect(url_for('listarFiliais'))
+
+# -----------------------------------
 
 # -- CARGOS --
 
@@ -363,17 +1005,25 @@ def cargos():
 
     # -- CONSULTA --
 
-    query = Cargo.query.order_by('titulo')
+    if current_user.acesso != "admin":
+        abort(403, "")
+
+    cargos = db.session.query(
+        Cargo, 
+        func.count(HistoricoCargo.id).label("membros")
+    ).join(
+        HistoricoCargo, Cargo.id == HistoricoCargo.cargo_id
+    ).filter(
+        HistoricoCargo.ativo == True # Verifica os funcionários ativos nesse cargo
+    ).group_by(
+        Cargo.id
+    ).all()
 
     if request.method == 'GET':
         pesquisa = request.args.get('pesquisa')
 
         if pesquisa != None:
-            query = query.filter(Cargo.titulo.ilike(f"%{pesquisa}%"))
-
-    dados = query.all()
-
-    total_cargos = Cargo.query.count()
+            query = query.filter(Cargo.titulo.filter_by(ativo=True).ilike(f"%{pesquisa}%"))
 
     # -- CADASTRO --
 
@@ -383,9 +1033,8 @@ def cargos():
         form.save()
 
     context = {
-        'titulo': 'Cargos Cadastrados',
-        'cargos': dados,
-        'total_cargos': total_cargos,
+        'titulo': 'Cargos',
+        'cargos': cargos,
         'form': form
     }
 
@@ -411,19 +1060,24 @@ def contratos():
 
     # CONSULTA
 
-    query = Contrato.query.order_by('id_contrato')
-
-    dados = query.all()
-
-    total_contratos = Contrato.query.count()
+    contratos = Contrato.query.order_by('id').all()
 
     context = {
-
         'titulo': 'Contratos',
-        'total_contratos': total_contratos,
-        'contratos': dados,
+        'contratos': contratos,
         'form': form
-
     }
 
     return render_template('contratos/contratos.html', **context)
+
+# ------------------------------------------
+
+@app.route('/deletar', methods=["GET", "POST"])
+@login_required
+def deletarEmergencial():
+
+    try:
+        db.session.query(HistoricoCargo).delete()
+        db.session.commit()
+    except:
+        db.session.rollback()

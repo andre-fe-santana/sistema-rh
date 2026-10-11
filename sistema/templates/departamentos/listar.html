@@ -1,0 +1,109 @@
+{% extends '.partials/base.html' %}
+
+{% block content %}
+
+<main class="container-fluid">
+    <div class="row mb">
+        <div class="col-10">
+            <h1>{{ titulo }}</h1>
+        </div>
+        <div class="col-2">
+            <a class="col-sm-2" href="{{url_for('criarDepartamento')}}">
+                <button class="btn btn-primary w-100">Novo Departamento</button>
+            </a>
+        </div>
+    </div>
+
+    <hr>
+
+    {% for departamento in departamentos %}
+        <div class="row">
+            <div class="col-8 mb-3">
+                <h2>{{departamento.nome}}</h2>
+            </div>
+            <div class="col-2">
+                <a href="{{ url_for('editarDepartamento', id=departamento.id ) }}">
+                    <button class="btn btn-warning w-100">Editar Equipe</button>
+                </a>
+            </div>
+            <div class="col-2">
+                <form action="{{ url_for('desativarDepartamento', id=departamento.id ) }}" method="POST"
+                    onsubmit="return confirm('Você deseja desativar esse departamento?');">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <button class="btn btn-outline-danger w-100">Desativar</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="row mb-3">
+            <div class="col-10">
+                <h5>Equipes</h5>
+            </div>
+            <div class="col-2 d-grid">
+                <a href="{{ url_for('criarEquipe' ) }}">
+                    <button class="btn btn-primary w-100">Nova Equipe</button>
+                </a>
+            </div>
+        </div>
+
+        {% if departamento.equipes %}          
+            <div class="table-responsive">
+                <table class="table table-hover table-sm align-middle">
+                    <thead class="table-primary">
+                        <th>Titulo</th>
+                        <th>Criado em</th>
+                        <th>Total de Membros</th>
+                        <th colspan="2">Ações</th>
+                    </thead>
+                    <tbody>
+                        {% for equipe in departamento.equipes %}
+                        <tr>
+                            <td>{{ equipe.titulo }}</td>
+                            <td>{{ equipe.data_criacao.strftime("%d/%m/%Y") }}</td>
+                            <td>{{ equipe.funcionarios | count}}</td>
+            
+                            {% if equipe.ativo == True %}
+                            <td>
+                                <a href="{{ url_for('editarEquipe', id=equipe.id ) }}">
+                                    <button class="btn btn-outline-warning w-100">Editar</button>
+                                </a>
+                            </td>
+                            <td>
+                                <form action="{{ url_for('desativarEquipe', id=equipe.id ) }}" method="POST"
+                                    onsubmit="return confirm('Você deseja desativar essa equipe?');">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                    <button class="btn btn-outline-danger w-100">Desativar</button>
+                                </form>
+                            </td>
+                            {% else %}
+                            <td>
+                                <form action="{{ url_for('reativarEquipe', id=equipe.id ) }}" method="POST"
+                                    onsubmit="return confirm('Você deseja reativar essa equipe?');">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                    <button class="btn btn-outline-success w-100">Reativar</button>
+                                </form>
+                            </td>
+                            <td>
+                                <form action="{{ url_for('deletarEquipe', id=equipe.id ) }}" method="POST"
+                                    onsubmit="return confirm('Você deseja excluir definitivamente essa equipe?');">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                    <button class="btn btn-outline-danger w-100">Excluir</button>
+                                </form>
+                            </td>
+                            {% endif %}
+            
+                            {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="row">
+                <div class="col-12 text-center m-2">Não há equipe cadastrada</div>
+            </div>
+        {% endif %}
+
+        <hr>
+    {% endfor %}
+</main>
+
+{% endblock %}

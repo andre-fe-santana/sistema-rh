@@ -26,33 +26,46 @@
                     {{ form.titulo(class="form-control") }}
                 </div>
             </div>
+            <div class="row mb-3 g-3 flex-column">
+                <div class="col">
+                    {{ form.tipo.label(class="form-label") }} 
+                    {{ form.tipo(class="form-control") }}
+                </div>
+            </div>
 
             <div class="row mb-3 g-3 flex-column">
-                <span>Endereço</span>
-                <div class="col input-group">
-                    {{ form.cep.label(class="input-group-text") }} {{ form.cep(class="form-control") }}
-                    <button class="btn btn-primary">Pesquisar</button>
-                </div>
-                <div class="col">
-                    {{ form.logradouro.label(class="form-label") }}
-                    {{ form.logradouro(class="form-control") }}
+                <fieldset>
+                    <legend>Endereço</legend>
+                    <div class="col input-group">
+                        {{ form.cep.label(class="input-group-text") }}
+                        {{ form.cep(class="form-control", id="input-cep") }}
+                        <button class="btn btn-primary" type="button" id="btn-pesquisar">Pesquisar</button>
+                    </div>
+                    <div class="col">
+                        {{ form.logradouro.label(class="form-label") }}
+                        {{ form.logradouro(class="form-control", id="input-logradouro") }}
             
-                    {{ form.numero.label(class="form-label") }}
-                    {{ form.numero(class="form-control") }}
+                        {{ form.numero.label(class="form-label") }}
+                        {{ form.numero(class="form-control", id="input-numero") }}
+                        
+                        {{ form.complemento.label(class="form-label") }}
+                        {{ form.complemento(class="form-control") }}
             
-                    {{ form.bairro.label(class="form-label") }}
-                    {{ form.bairro(class="form-control") }}
+                        {{ form.bairro.label(class="form-label") }}
+                        {{ form.bairro(class="form-control", id="input-bairro") }}
             
-                    {{ form.cidade.label(class="form-label") }}
-                    {{ form.cidade(class="form-control") }}
+                        {{ form.cidade.label(class="form-label") }}
+                        {{ form.cidade(class="form-control", id="input-cidade") }}
             
-                    {{ form.estado.label(class="form-label") }}
-                    {{ form.estado(class="form-control") }}
-                </div>
+                        {{ form.estado.label(class="form-label") }}
+                        {{ form.estado(class="form-control", id="input-estado") }}
+                    </div>
+                </fieldset>
             </div>
             {{ form.submit(class="btn btn-primary") }}
         </form>
     </div>
 </section>
 
+<script src="{{ url_for('static', filename='js/buscaCep.js') }}"></script>
 {% endblock %}

@@ -6,7 +6,7 @@
 
     <div class="row justify-content-center">
         <div class="text-center">
-            <h1>{{ titulo }}</h1>
+            <h1>Criar Funcionário</h1>
         </div>
         <form method="post" class="col-8">
             {{ form.csrf_token }}
@@ -77,12 +77,22 @@
                         {{ form.email(class="form-control") }}
                     </div>
                     <div class="col">
+                        {{ form.nova_senha.label(class="form-label") }}
+                        <div class="input-group">
+                            {{ form.nova_senha(class="form-control", id="input-senha") }}
+                            <button class="btn btn-primary" type="button" id="btn-senha">Gerar Senha</button>
+                        </div>
+                        <div class="input-group">
+                            {{ form.nova_senha.label(class="form-label") }}
+                            {{ form.confirmar_senha(class="form-control") }}
+                        </div>
+                    </div>
+                    <div class="col">
                         {{ form.telfixo.label(class="form-label") }} {{ form.telfixo(class="form-control") }}
                         {{ form.celular.label(class="form-label") }} {{ form.celular(class="form-control") }}
                     </div>
                     <div class="col">
-                        {{ form.acesso.label(class="form-label") }} 
-                        {{ form.acesso(class="form-control") }}
+                        {{ form.acesso.label(class="form-label") }} {{ form.acesso(class="form-control") }}
                     </div>
                 </fieldset>
             </div>
@@ -92,6 +102,8 @@
                     <legend>Ocupação</legend>
                     <div class="col">
                         {{form.contrato_id.label(class="form-label")}} {{ form.contrato_id(class="form-control") }}
+                    </div>
+                    <div class="col">
                     </div>
                     <div class="col">
                         {{form.filial_id.label(class="form-label")}} {{ form.filial_id(class="form-control") }}
@@ -107,7 +119,38 @@
                 </fieldset>
             </div>
 
-            {{ form.submit(class="btn btn-primary") }}
+            <div class="row mb-3 g-3 flex-column">
+                <fieldset>
+                    <legend>Salário</legend>
+
+                    <div class="col">
+                        {{ form.valor_bruto.label(class="form-label") }}
+                        {{ form.valor_bruto(class="form-control") }}
+                    </div>
+                    <div class="col">
+                        {{ form.desconto_irpf.label(class="form-label") }}
+                        {{ form.desconto_irpf(class="form-control") }}
+                    </div>
+                    <div class="col">
+                        {{ form.desconto_inss.label(class="form-label") }}
+                        {{ form.desconto_inss(class="form-control") }}
+                    </div>
+                    <div class="col">
+                        {{ form.desconto_vt.label(class="form-label") }}
+                        {{ form.desconto_vt(class="form-control") }}
+                    </div>
+                    <div class="col">
+                        {{ form.desconto_va_vr.label(class="form-label") }}
+                        {{ form.desconto_va_vr(class="form-control") }}
+                    </div>
+                    <div class="col">
+                        {{ form.valor_liquido.label(class="form-label") }}
+                        {{ form.valor_liquido(class="form-control") }}
+                    </div>
+                </fieldset>
+            </div>
+
+            {{ form.submit(class="btn btn-primary w-100") }}
         </form>
     </div>
 </section>

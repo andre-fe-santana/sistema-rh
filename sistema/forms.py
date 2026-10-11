@@ -1,6 +1,6 @@
 from flask_wtf import FlaskForm
 from wtforms import StringField, IntegerField, DecimalField, DateField, SelectField, PasswordField, SubmitField, TelField, TimeField
-from wtforms.validators import DataRequired, Email, Length, NumberRange, Optional
+from wtforms.validators import DataRequired, Email, Length, NumberRange, Optional, EqualTo
 from datetime import date, datetime
 import random
 import hashlib
@@ -30,7 +30,7 @@ class FuncionarioForm(FlaskForm):
         validators=[DataRequired(), Length(min=9, max=14)])
     
     genero = SelectField('Gênero*', 
-        choices=[('', '-- Gênero --'), ('M', 'Masculino'), ('F', 'Feminino'), ('NB', 'Não-Binário')],
+        choices=[('', '-- Gênero --'), ('Masculino', 'Masculino'), ('Feminino', 'Feminino'), ('Não-Binário', 'Não-Binário')],
         validators=[DataRequired()])
     
     raca = SelectField('Raça*', 
@@ -227,6 +227,9 @@ class EditarFuncionarioForm(FlaskForm):
     telfixo = TelField('Telefone Fixo*', validators=[DataRequired()])
     celular = TelField('Celular*', validators=[DataRequired()])
     email = StringField('E-mail*', validators=[DataRequired(), Email()])
+    nova_senha = StringField('Nova Senha')
+    confirmar_senha = StringField('Nova Senha', validators=[EqualTo('nova_senha', message='As senhas devem ser iguais')])
+
     acesso = SelectField('Acesso*', choices=[('comum', 'Comum'), ('admin', 'Admin')], validators=[DataRequired()])
     genero = SelectField('Gênero*', choices=[('', '-- Gênero --'), ('masculino', 'Masculino'), ('feminino', 'Feminino'), ('nao-binario', 'Não-Binário')])
     raca = SelectField('Raça*', choices=[('', '-- Raça --'), ('branco', 'Branco'), ('pardo', 'Pardo'), ('preto', 'Preto'), ('amarela', 'Amarela'), ('indigena', 'Indígena')])

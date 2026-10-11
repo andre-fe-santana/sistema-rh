@@ -13,9 +13,15 @@ class Funcionario(UserMixin, db.Model):
     raca = db.Column(db.String(10), nullable=False)
     cpf = db.Column(db.String(14), unique=True, nullable=False)
     
-    endereco = db.Column(db.String(240), nullable=False)
+    cep = db.Column(db.String(11))
+    logradouro = db.Column(db.String(100))
+    numero = db.Column(db.Integer())
+    bairro = db.Column(db.String(100))
+    cidade = db.Column(db.String(100))
+    estado = db.Column(db.String(2))
 
-    telfixo = db.Column(db.String(13), nullable=False)
+
+    telfixo = db.Column(db.String(13))
     celular = db.Column(db.String(17), nullable=False)
 
     matricula = db.Column(db.Integer(), nullable=False)
@@ -47,8 +53,7 @@ class Salario(db.Model):
     desconto_irpf = db.Column(db.Float, nullable=False)
     desconto_inss = db.Column(db.Float, nullable=False)
     desconto_vt = db.Column(db.Float, nullable=False)
-    desconto_va = db.Column(db.Float, nullable=False)
-    desconto_vr = db.Column(db.Float, nullable=False)
+    desconto_va_vr = db.Column(db.Float, nullable=False)
     valor_liquido = db.Column(db.Float, nullable=False)
 
     data_inicio = data_criacao = db.Column(db.Date, nullable=False)
@@ -112,12 +117,12 @@ class HistoricoCargo(db.Model):
 
     data_criacao = db.Column(db.Date, nullable=False, default=date.today)
     data_inicio = db.Column(db.Date, nullable=False, default=date.today)
-    data_fim = db.Column(db.Date, nullable=False)
+    data_fim = db.Column(db.Date)
     
     ativo = db.Column(db.Boolean, default=True)
 
     # RELACIONAMENTOS 
-    # Um Funcionário PODE ocupar MAIS DE UM CArgo durante a carreira
+    # Um Funcionário PODE ocupar MAIS DE UM Cargo durante a carreira
     cargo = db.relationship('Cargo', backref='historico_cargos')
     # Associado ao nome do Cargo
     funcionario = db.relationship('Funcionario', backref='historico_cargos')
@@ -171,16 +176,9 @@ class Equipe(db.Model):
     data_criacao = db.Column(db.Date, nullable=False, default=date.today)
     ativo = db.Column(db.Boolean(), nullable=False)
 
-    # 1. Relacionamento com o Líder (usa equipe.lider_id)
     lider = db.relationship('Funcionario', foreign_keys=[lider_id], backref='equipes_lideradas')
 
-    # 2. Relacionamento com os Membros/Funcionários (usa funcionario.equipe_id)
-    funcionarios = db.relationship(
-        'Funcionario', 
-        foreign_keys='Funcionario.equipe_id', 
-        backref='equipe', 
-        lazy=True
-    )
+    funcionarios = db.relationship('Funcionario', foreign_keys=[Funcionario.equipe_id], backref='equipe', lazy=True)
 
 
 class Filial(db.Model):

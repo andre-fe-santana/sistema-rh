@@ -2,38 +2,36 @@
 
 {% block content %}
     <section class="container-fluid mt-4">
-        <h3 class="mb-3">{{saudacao}}, {{ current_user.nome_completo.split(' ', 1)[0]}}!</h3>
+        <h2 class="mb-3">{{saudacao}}, {{ nome_usuario }}!</h2>
     </section>
 
     <section id="acoes" class="container-fluid">
         <div class="row">
-            <h3>Ações Rápidas</h3>
+            <h4>Ações Rápidas</h4>
         </div>
         <div class="row d-flex justify-content-center">
             <div class="col">
                 <form method="post">
                     {{ form.csrf_token }}
-                    {{ form.submit(class="btn btn-primary btn-lg") }}
+                    {{ form.submit(class="btn btn-success btn-lg") }}
                 </form>
-            </div>
-            <div class="col">
-                <button class="btn btn-primary btn-lg">Função #1</button>
-            </div>
-            <div class="col">
-                <button class="btn btn-primary btn-lg">Função #2</button>
-            </div>
-            <div class="col">
-                <button class="btn btn-primary btn-lg">Função #3</button>
-            </div>
-            <div class="col">
-                <button class="btn btn-primary btn-lg">Função #4</button>
+                
+                <span>
+                    {% if ultimo_ponto %}
+                        Último registro:
+                        <strong>{{ ultimo_ponto.data_registro.strftime("%H:%M (%d/%m)") }} </strong>
+                    {% else %}
+                        Não há registro.
+                    {% endif %}
+                </span>
+
             </div>
         </div>
 
     </section>
     <section id="comunicado" class="container-fluid">
         <div class="row">
-            <h3>Mural de Comunicados</h3>
+            <h4>Mural de Comunicados</h4>
         </div>
         <div class="row d-flex justify-content-center">
             <div class="col">

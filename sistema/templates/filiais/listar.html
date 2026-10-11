@@ -34,9 +34,9 @@
         <table class="table table-hover table-sm align-middle">
             <thead class="table-primary">
                 <th scope="col">Titulo</th>
+                <th scope="col">Tipo</th>
                 <th scope="col">Endereço</th>
-                <th scope="col">Cidade</th>
-                <th scope="col">Estado</th>
+                <th scope="col">Qtd. Funcionários</th>
                 <th scope="col">Data de Cadastro</th>
                 <th scope="col">Ativa</th>
                 <th scope="col" colspan="2">Ações</th>
@@ -45,22 +45,42 @@
                 {% for filial in filiais %}
                     <tr>
                         <td>{{filial.titulo}}</td>
-                        <td>{{filial.logradouro}}, {{filial.numero}} - {{filial.bairro}}</td>
-                        <td>{{filial.cidade}}</td>
-                        <td>{{filial.estado}}</td>
-                        <td>{{filial.data_criacao}}</td>
+                        <td>{{filial.tipo}}</td>
+                        <td>{{filial.logradouro}}, {{filial.numero}} - {{filial.bairro}} {{filial.cidade}} {{filial.estado}}</td>
+                        <td>{{filial.funcionarios | count}}</td>
+                        <td>{{filial.data_criacao.strftime('%d/%m/%Y')}}</td>
                         
-                        {% if filial.ativo == True %}
-                            <td>Ativa</td>
+                        {% if filial.ativo %}
+                            <td><span class="badge text-bg-success">Ativa</span></td>
                         {% else %}
-                            <td>Desativada</td>
+                            <td><span class="badge text-bg-danger">Desativada</span></td>
                         {% endif %}
 
                         <td>
-                            <button class="btn btn-primary">Editar</button>
+                            <a href="{{ url_for('editarFilial', id=filial.id ) }}">
+                                <button class="btn btn-warning" type="button">Editar</button>
+                            </a>
                         </td>
                         <td>
-                            <button class="btn btn-primary">Excluir</button>
+                            {% if filial.ativo == True %}
+
+                                <form action="{{ url_for('excluirFilial', id=filial.id ) }}" method="POST"
+                                    onsubmit="return confirm('Você deseja excluir este prédio?');">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                    <button class="btn btn-danger">Desativar</button>
+                                </form>
+
+                            {% else %}
+                                
+                                <form action="{{ url_for('reativarFilial', id=filial.id ) }}" method="POST"
+                                    onsubmit="return confirm('Você deseja reativar este prédio?');">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                    <button class="btn btn-success">Reativar</button>
+                                </form>
+
+                            {% endif %}
+
+                        
                         </td>
                     </tr>
                 {% endfor %}

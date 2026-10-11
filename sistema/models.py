@@ -176,16 +176,9 @@ class Equipe(db.Model):
     data_criacao = db.Column(db.Date, nullable=False, default=date.today)
     ativo = db.Column(db.Boolean(), nullable=False)
 
-    # 1. Relacionamento com o Líder (usa equipe.lider_id)
     lider = db.relationship('Funcionario', foreign_keys=[lider_id], backref='equipes_lideradas')
 
-    # 2. Relacionamento com os Membros/Funcionários (usa funcionario.equipe_id)
-    funcionarios = db.relationship(
-        'Funcionario', 
-        foreign_keys='Funcionario.equipe_id', 
-        backref='equipe', 
-        lazy=True
-    )
+    funcionarios = db.relationship('Funcionario', foreign_keys=[Funcionario.equipe_id], backref='equipe', lazy=True)
 
 
 class Filial(db.Model):

@@ -17,7 +17,7 @@
                     </div>
                     <div class="col-2">
                         <form action="{{ url_for('desligarFuncionario', id=funcionario.id ) }}" method="POST"
-                            onsubmit="return confirm('Você deseja desativar essa equipe?');">
+                            onsubmit="return confirm('Você deseja desativar esse funcionario?');">
                             <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                             <button class="btn btn-outline-danger w-100">Desativar</button>
                         </form>
@@ -118,10 +118,49 @@
                     <h3>Benefícios</h3>
                 </div>
                 <div class="col-2">
-                    <a href="{{ url_for('criarBeneficio', id=funcionario.id ) }}">
+                    <a href="{{ url_for('cadastrarBeneficio', id=funcionario.id ) }}">
                         <button class="btn btn-primary">Cadastrar Benefício</button>
                     </a>
                 </div>
+            </div>
+            <div class="row">
+                {% if beneficios %}
+                        <div class="col">
+                            <table class="table">
+                                <thead>
+                                    <th class="col">Tipo</th>
+                                    <th class="col">Operadora</th>
+                                    <th class="col">Valor</th>
+                                    <th class="col">Desde</th>
+                                    <th class="col" colspan="2">Ações</th>
+                                </thead>
+                                <tbody>
+                                    {% for beneficio in beneficios %}  
+                                        <td>{{beneficio.beneficio.tipo}}</td>
+                                        <td>{{beneficio.beneficio.operadora.nome}}</td>
+                                        <td>R$ {{beneficio.valor}}</td>
+                                        <td>{{beneficio.data_inicio.strftime("%d/%m/%Y")}}</td>
+                                        <td>
+                                            <a href="{{ url_for('editarFuncionario', id=funcionario.id ) }}">
+                                                <button class="btn btn-outline-warning w-100">Editar {{beneficio.beneficio.tipo}}</button>
+                                            </a>
+                                        </td>
+                                        <td>
+                                            <form action="{{ url_for('desligarFuncionario', id=funcionario.id) }}" method="POST"
+                                                onsubmit="return confirm('Desligar funcionário?');">
+                                                <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+                                                <button type="submit" class="btn btn-outline-danger w-100 ">Desativar Benefício</button>
+                                            </form>
+                                        </td>                          
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                {% else %}
+                    <div class="col-12 text-center m-2">
+                        <span>Sem benefícios cadastrados</span>
+                    </div>
+                {% endif %}
             </div>
         </div>
 

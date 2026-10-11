@@ -72,19 +72,25 @@
             <div class="row mb-3 g-3 flex-column">
                 <fieldset>
                     <legend>Conta</legend>
-                    <div class="col">
-                        {{ form.email.label(class="form-label") }}
-                        {{ form.email(class="form-control") }}
-                    </div>
-                    <div class="col">
-                        {{ form.nova_senha.label(class="form-label") }}
-                        <div class="input-group">
-                            {{ form.nova_senha(class="form-control", id="input-senha") }}
-                            <button class="btn btn-primary" type="button" id="btn-senha">Gerar Senha</button>
+                    <div class="row mb-3">
+                        <div class="col">
+                            {{ form.email.label(class="form-label") }}
+                            {{ form.email(class="form-control") }}
                         </div>
-                        <div class="input-group">
-                            {{ form.nova_senha.label(class="form-label") }}
-                            {{ form.confirmar_senha(class="form-control") }}
+                    </div>
+                    <div class="row">
+                        <div class="row">
+                            <div class="input-group mb-3">
+                                {{ form.nova_senha.label(class="input-group-text") }}
+                                {{ form.nova_senha(class="form-control", id="input-senha") }}
+                                <button class="btn btn-primary" type="button" id="btn-senha">Gerar Senha</button>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="input-group">
+                                {{ form.confirmar_senha.label(class="input-group-text") }}
+                                {{ form.confirmar_senha(class="form-control") }}
+                            </div>
                         </div>
                     </div>
                     <div class="col">
@@ -146,6 +152,10 @@
                     <div class="col">
                         {{ form.valor_liquido.label(class="form-label") }}
                         {{ form.valor_liquido(class="form-control") }}
+                    </div>
+                    <div class="col">
+                        {{ form.data_inicio.label(class="form-label") }}
+                        {{ form.data_inicio(class="form-control") }}
                     </div>
                 </fieldset>
             </div>

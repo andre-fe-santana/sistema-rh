@@ -106,8 +106,6 @@ class FuncionarioForm(FlaskForm):
 
     cargo_id = SelectField('Cargo*', coerce=int, validators=[DataRequired()])
     
-    submit = SubmitField('Criar Funcionário')
-
     # -- SALÁRIO --
 
     valor_bruto = DecimalField('Valor Bruto*',
@@ -131,6 +129,10 @@ class FuncionarioForm(FlaskForm):
     
     valor_liquido = DecimalField('Valor Líquido',
         render_kw={"placeholder": "Informe os valores anteriores para calcular"})
+    
+
+    submit = SubmitField('Criar Funcionário')
+
 
 
     def __init__(self, *args, **kwargs):
@@ -224,15 +226,15 @@ class EditarFuncionarioForm(FlaskForm):
     cidade = StringField('Cidade*', validators=[Optional()])
     estado = StringField('Estado*', validators=[Optional()])
 
-    telfixo = TelField('Telefone Fixo*', validators=[DataRequired()])
+    telfixo = TelField('Telefone Fixo')
     celular = TelField('Celular*', validators=[DataRequired()])
     email = StringField('E-mail*', validators=[DataRequired(), Email()])
     nova_senha = StringField('Nova Senha')
-    confirmar_senha = StringField('Nova Senha', validators=[EqualTo('nova_senha', message='As senhas devem ser iguais')])
+    confirmar_senha = StringField('Confirme a Senha', validators=[EqualTo('nova_senha', message='As senhas devem ser iguais')])
 
     acesso = SelectField('Acesso*', choices=[('comum', 'Comum'), ('admin', 'Admin')], validators=[DataRequired()])
-    genero = SelectField('Gênero*', choices=[('', '-- Gênero --'), ('masculino', 'Masculino'), ('feminino', 'Feminino'), ('nao-binario', 'Não-Binário')])
-    raca = SelectField('Raça*', choices=[('', '-- Raça --'), ('branco', 'Branco'), ('pardo', 'Pardo'), ('preto', 'Preto'), ('amarela', 'Amarela'), ('indigena', 'Indígena')])
+    genero = SelectField('Gênero*', choices=[('', '-- Gênero --'), ('Masculino', 'Masculino'), ('Feminino', 'Feminino'), ('Não-Binário', 'Não-Binário')])
+    raca = SelectField('Raça*', choices=[('', '-- Raça --'), ('Branco', 'Branco'), ('Pardo', 'Pardo'), ('Preto', 'Preto'), ('Amarela', 'Amarela'), ('Indígena', 'Indígena')])
 
     gestor_id = SelectField('Gestor Direto', coerce=int, validators=[Optional()])
     contrato_id = SelectField('Contrato*', coerce=int, validators=[DataRequired()])    
@@ -240,6 +242,16 @@ class EditarFuncionarioForm(FlaskForm):
     filial_id = SelectField('Filial*', coerce=int, validators=[DataRequired()])
     equipe_id = SelectField('Equipe*', coerce=int, validators=[DataRequired()])
     cargo_id = SelectField('Cargo*', coerce=int, validators=[DataRequired()])
+
+    # -- SALÁRIO --
+
+    valor_bruto = DecimalField('Valor Bruto*', render_kw={"placeholder": "R$"}, validators=[DataRequired()])
+    desconto_irpf = DecimalField('Desconto IRPF (%)', render_kw={"placeholder": "2%"}, validators=[DataRequired()])
+    desconto_inss = DecimalField('Desconto INSS (%)', render_kw={"placeholder": "7,5%"}, validators=[DataRequired()])
+    desconto_vt = DecimalField('Desconto Vale Transporte (%)', render_kw={"placeholder": "6%"}, validators=[DataRequired()])
+    desconto_va_vr = DecimalField('Desconto Vales Refeição e Alimentação (%)',render_kw={"placeholder": "Até 20% do valor do benefício"})
+    valor_liquido = DecimalField('Valor Líquido*', render_kw={"placeholder": "Informe os valores anteriores para calcular"}, validators=[DataRequired()])
+    data_inicio = DateField('Data de Início*', default=date.today, validators=[DataRequired()])
     
     submit = SubmitField('Salvar Alterações')
 

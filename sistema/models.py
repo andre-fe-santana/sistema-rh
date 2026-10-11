@@ -59,9 +59,6 @@ class Salario(db.Model):
     data_fim = data_criacao = db.Column(db.Date)
     data_criacao = db.Column(db.Date, nullable=False, default=date.today)
 
-    ativo = db.Column(db.Boolean(), nullable=False)
-
-
 # --- BENEFICIOS E OPERADORA ---
 
 class HistoricoBeneficio(db.Model):

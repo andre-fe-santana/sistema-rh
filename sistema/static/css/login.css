@@ -1,0 +1,78 @@
+:root {
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  --cream: #f3e6cf;
+  --field: #ece3d3;
+  --ink: #3a3328;
+  --muted: #8a8070;
+  --glow: #5fe0a0;
+}
+
+html {
+  scroll-padding-top: env(safe-area-inset-top, 0px);
+  height: 100%;
+}
+
+*, *::before, *::after {
+  box-sizing: inherit;
+}
+
+body {
+  margin: 0;
+  height: 100%;
+  font-family: Georgia, "Times New Roman", serif;
+  background: radial-gradient(ellipse at 50% 15%, #0f4a3a 0%, #0a2f27 40%, #06130f 75%, #050a08 100%);
+  color: var(--cream);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.stars {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: transparent;
+  pointer-events: none;
+}
+
+.stars.a {
+  box-shadow:
+    6vw 12vh 4px 1px rgba(120,255,190,.7),  18vw 70vh 4px 1px rgba(120,255,190,.6),
+    27vw 30vh 4px 1px rgba(120,255,190,.8),  35vw 88vh 4px 1px rgba(120,255,190,.5),
+    44vw 8vh 4px 1px rgba(120,255,190,.7),   52vw 55vh 4px 1px rgba(120,255,190,.6),
+    61vw 22vh 4px 1px rgba(120,255,190,.8),  68vw 78vh 4px 1px rgba(120,255,190,.5),
+    76vw 40vh 4px 1px rgba(120,255,190,.7),  84vw 14vh 4px 1px rgba(120,255,190,.6),
+    92vw 66vh 4px 1px rgba(120,255,190,.8),  97vw 92vh 4px 1px rgba(120,255,190,.5),
+    12vw 48vh 4px 1px rgba(120,255,190,.6),  40vw 64vh 4px 1px rgba(120,255,190,.7),
+    73vw 4vh 4px 1px rgba(120,255,190,.6),   88vw 34vh 4px 1px rgba(120,255,190,.7);
+  animation: float 9s ease-in-out infinite alternate, twinkle 4s ease-in-out infinite;
+}
+
+.stars.b {
+  width: 2px;
+  height: 2px;
+  box-shadow:
+    3vw 40vh 3px 0 rgba(120,255,190,.6),   10vw 90vh 3px 0 rgba(120,255,190,.5),
+    22vw 18vh 3px 0 rgba(120,255,190,.7),  31vw 52vh 3px 0 rgba(120,255,190,.5),
+    48vw 34vh 3px 0 rgba(120,255,190,.6),  57vw 94vh 3px 0 rgba(120,255,190,.5),
+    64vw 60vh 3px 0 rgba(120,255,190,.7),  79vw 82vh 3px 0 rgba(120,255,190,.5),
+    86vw 50vh 3px 0 rgba(120,255,190,.6),  95vw 20vh 3px 0 rgba(120,255,190,.7),
+    15vw 6vh 3px 0 rgba(120,255,190,.5),   70vw 26vh 3px 0 rgba(120,255,190,.6);
+  animation: float 14s ease-in-out infinite alternate-reverse, twinkle 6s ease-in-out infinite 1s;
+}
+
+@keyframes float {
+  from { transform: translate(0, 0); }
+  to   { transform: translate(14px, -28px); }
+}
+
+@keyframes twinkle {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: .35; }
+}

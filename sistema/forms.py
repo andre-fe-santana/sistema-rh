@@ -83,6 +83,8 @@ class FuncionarioForm(FlaskForm):
         render_kw={"placeholder": "Clique no botão ao lado para gerar a senha"},
         validators=[DataRequired()])
     
+    confirmar_senha = StringField('Confirme a Senha', validators=[EqualTo('senha', message='As senhas devem ser iguais')])
+    
     acesso = SelectField('Acesso*',
         choices=[('comum', 'Comum'), ('admin', 'Admin')], 
         validators=[DataRequired()])
@@ -215,7 +217,7 @@ class FuncionarioForm(FlaskForm):
 
 class EditarFuncionarioForm(FlaskForm):
     nome_completo = StringField('Nome Completo*', validators=[DataRequired(), Length(min=3)])
-    cpf = StringField('CPF', render_kw={'readonly': True})  # CPF travado para edição
+    cpf = StringField('CPF*', render_kw={'readonly': True})  # CPF travado para edição
 
     cep = StringField('CEP*', 
         render_kw={'placeholder': '99999999'},
@@ -229,7 +231,7 @@ class EditarFuncionarioForm(FlaskForm):
     telfixo = TelField('Telefone Fixo')
     celular = TelField('Celular*', validators=[DataRequired()])
     email = StringField('E-mail*', validators=[DataRequired(), Email()])
-    nova_senha = StringField('Nova Senha')
+    nova_senha = StringField('Nova Senha', validators=[Length(max=100)])
     confirmar_senha = StringField('Confirme a Senha', validators=[EqualTo('nova_senha', message='As senhas devem ser iguais')])
 
     acesso = SelectField('Acesso*', choices=[('comum', 'Comum'), ('admin', 'Admin')], validators=[DataRequired()])
@@ -246,10 +248,10 @@ class EditarFuncionarioForm(FlaskForm):
     # -- SALÁRIO --
 
     valor_bruto = DecimalField('Valor Bruto*', render_kw={"placeholder": "R$"}, validators=[DataRequired()])
-    desconto_irpf = DecimalField('Desconto IRPF (%)', render_kw={"placeholder": "2%"}, validators=[DataRequired()])
-    desconto_inss = DecimalField('Desconto INSS (%)', render_kw={"placeholder": "7,5%"}, validators=[DataRequired()])
-    desconto_vt = DecimalField('Desconto Vale Transporte (%)', render_kw={"placeholder": "6%"}, validators=[DataRequired()])
-    desconto_va_vr = DecimalField('Desconto Vales Refeição e Alimentação (%)',render_kw={"placeholder": "Até 20% do valor do benefício"})
+    desconto_irpf = DecimalField('IRPF (%)', render_kw={"placeholder": "2%"}, validators=[DataRequired()])
+    desconto_inss = DecimalField('INSS (%)', render_kw={"placeholder": "7,5%"}, validators=[DataRequired()])
+    desconto_vt = DecimalField('Vale Transporte (%)', render_kw={"placeholder": "6%"}, validators=[DataRequired()])
+    desconto_va_vr = DecimalField('VA/VR (%)', render_kw={"placeholder": "Ex: 5%"}, validators=[Optional()])
     valor_liquido = DecimalField('Valor Líquido*', render_kw={"placeholder": "Informe os valores anteriores para calcular"}, validators=[DataRequired()])
     data_inicio = DateField('Data de Início*', default=date.today, validators=[DataRequired()])
     

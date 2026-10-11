@@ -26,7 +26,7 @@ class FuncionarioForm(FlaskForm):
         validators=[DataRequired(), Length(min=3)])
     
     cpf = StringField('CPF*', 
-        render_kw={'placeholder': '00000000000'},
+        render_kw={'placeholder': '000.000.000-00'},
         validators=[DataRequired(), Length(min=9, max=14)])
     
     genero = SelectField('Gênero*', 
@@ -149,20 +149,20 @@ class FuncionarioForm(FlaskForm):
         self.cargo_id.choices = [(c.id, f"{c.titulo}") for c in Cargo.query.filter_by(ativo=True).all()]
 
     def save(self):
-        
+
         funcionario = Funcionario(
             nome_completo=self.nome_completo.data,
             genero=self.genero.data,
             raca=self.raca.data,
-            cpf=self.cpf.data,
+            cpf = (self.cpf.data).replace('-', '').replace('.', '').strip(),
             cep=self.cep.data,
             logradouro = self.logradouro.data,
             numero = self.numero.data,
             bairro = self.bairro.data,
             cidade = self.cidade.data,
             estado = self.estado.data,
-            telfixo=self.telfixo.data,
-            celular=self.celular.data,
+            telfixo=(self.telfixo.data).replace('()', '').replace('-', '').strip(),
+            celular=(self.celular.data).replace('()', '').replace('-', '').strip(),
             matricula=random.randint(10000, 99999),
             email=self.email.data,
             senha=hash(self.senha.data),
@@ -179,19 +179,8 @@ class FuncionarioForm(FlaskForm):
         db.session.add(funcionario)
 
         db.session.flush() # mantém a sessão aberta para receber o registro de cargo
-
-        historico_cargo = HistoricoCargo(
-            cargo_id = self.cargo_id.data,
-            funcionario_id = funcionario.id,
-            data_criacao = date.today(),
-            data_inicio = self.data_admissao.data,
-            ativo = True
-        )
-
-        db.session.add(historico_cargo)
         
         salario = Salario (
-            funcionario_id = funcionario.id,
             valor_bruto = self.valor_bruto.data,
             desconto_irpf = self.desconto_irpf.data,
             desconto_inss = self.desconto_inss.data,
@@ -204,6 +193,19 @@ class FuncionarioForm(FlaskForm):
         )
 
         db.session.add(salario)
+
+        db.session.flush()
+        
+        historico_cargo = HistoricoCargo(
+            cargo_id = self.cargo_id.data,
+            funcionario_id = funcionario.id,
+            salario_id = salario.id,
+            data_criacao = date.today(),
+            data_inicio = self.data_admissao.data,
+            ativo = True
+        )
+
+        db.session.add(historico_cargo)
 
         db.session.commit()
 

@@ -262,7 +262,7 @@ def criarFuncionario():
     if form.validate_on_submit(): # se os dados estão de acordo
         form.save()
 
-        return redirect(url_for('funcionario', 'id=funcionario.id'))
+        return redirect(url_for('listarFuncionarios'))
 
 
     return render_template('funcionarios/criar.html', **context)

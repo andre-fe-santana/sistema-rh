@@ -208,9 +208,20 @@ def funcionario(id):
     funcionario = Funcionario.query.get_or_404(id)
 
     beneficios = HistoricoBeneficio.query.filter(
-        HistoricoBeneficio.ativo == True, # Verifica se o benefício está ativo
         HistoricoBeneficio.funcionario_id == id, # Puxa os beneficios da funcionario escolhido 
     ).all()
+
+    carreira = db.session.query(Funcionario, Cargo)\
+        .join(HistoricoCargo, HistoricoCargo.funcionario_id == Funcionario.id)\
+        .join(Cargo, Cargo.id == HistoricoCargo.cargo_id)\
+        .filter(
+            Funcionario.ativo == True, # Verifica se os colegas estão na equipe
+            Funcionario.id == funcionario.id, # Verifica se não é o próprio perfil
+        ).order_by(
+            HistoricoCargo.ativo == True
+        ).all()
+    
+    print(carreira)
 
     membros = db.session.query(Funcionario, Cargo)\
         .join(HistoricoCargo, HistoricoCargo.funcionario_id == Funcionario.id)\
@@ -226,7 +237,8 @@ def funcionario(id):
         'titulo': (funcionario.nome_completo).split(' ', 1)[0], # Separa o nome completo por espaços e pega o primeiro elemento
         'funcionario': funcionario,
         'beneficios': beneficios,
-        'membros': membros,
+        'membros': membros, 
+        'carreira': carreira,
     }
 
     return render_template('funcionarios/funcionario.html', **context)
@@ -580,11 +592,11 @@ def deletarOperadora(id):
 
 # -- HISTORICO BENEFICIO --
 
-#   -- CADASTRAR BENEFICIO --
+#   -- CADASTRAR HISTÓRICO BENEFICIO --
 
 @app.route('/funcionario/<int:id>/beneficio/criar', methods=['GET', 'POST'])
 @login_required
-def cadastrarBeneficio(id):
+def cadastrarHistoricoBeneficio(id):
     
     form = HistoricoBeneficioForm()
 
@@ -606,11 +618,70 @@ def cadastrarBeneficio(id):
 
         return redirect(url_for('funcionario', id=id))
 
-    return render_template('beneficios/criar.html', **context)
+    return render_template('beneficios/cadastrarHistorico.html', **context)
 
-#TODO EDITAR BENEFÍCIO (HISTÓRICO)
+#   -- EDITAR HISTÓRICO BENEFÍCIO --
 
-#TODO DESATIVAR BENEFÍCIO (HISTÓRICO)
+@app.route('/funcionario/<int:funcionario_id>/beneficio/<int:id>/editar', methods=['GET', 'POST'])
+@login_required
+def editarHistoricoBeneficio(id, funcionario_id):
+
+    if current_user.acesso != "admin":
+        abort(403, "Acesso não autorizado")
+
+    historico = HistoricoBeneficio.query.get_or_404(id)
+
+    form = HistoricoBeneficioForm(obj=historico)
+
+    if form.validate_on_submit():
+        historico.valor = form.valor.data
+        historico.beneficio_id = form.beneficio_id.data
+
+        db.session.commit()
+
+        return redirect(url_for('funcionario', id=funcionario_id))
+    
+    context = {
+
+        'titulo': 'Editar Benefício',
+        'form': form
+
+    }
+    
+    return render_template('beneficios/editarHistorico.html', **context)
+
+    
+# -- DESATIVAR HISTÓRICO BENEFÍCIO --
+
+@app.route('/funcionario/<int:funcionario_id>/beneficio/<int:id>/desativar', methods=['POST'])
+@login_required
+def desativarHistoricoBeneficio(id, funcionario_id):
+
+    if current_user.acesso != "admin":
+        abort(403, "Acesso não autorizado")
+
+    historico = HistoricoBeneficio.query.get_or_404(id)
+
+    historico.ativo = False
+    db.session.commit()
+
+    return redirect(url_for('funcionario', id=funcionario_id))
+
+#   -- REATIVAR HISTÓRICO BENEFÍCIO --
+
+@app.route('/funcionario/<int:funcionario_id>/beneficio/<int:id>/reativar', methods=['POST'])
+@login_required
+def reativarHistoricoBeneficio(id, funcionario_id):
+
+    if current_user.acesso != "admin":
+        abort(403, "Acesso não autorizado")
+
+    historico = HistoricoBeneficio.query.get_or_404(id)
+
+    historico.ativo = True
+    db.session.commit()
+
+    return redirect(url_for('funcionario', id=funcionario_id))
 
 # ----------------------------------------------
 

@@ -37,46 +37,39 @@
                             <a class="nav-link" href="#">Sugestões</a>
                         </li>
                     {% else %}
+              
+<!-- NAVBAR NOVA -->
+<nav class="navbar">
+  <div class="brand">
+    <div class="brand-mark">👤</div>
+    <div class="brand-name">Sistema <span>RH</span></div>
+  </div>
 
-                        <li class="nav-item">
-                            <a class="nav-link" href="{{ url_for('minhaEquipe' ) }}">Minha Equipe</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="#">Organograma</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="#">Sugestões</a>
-                        </li>
+  <div class="nav-pill">
+    <a class="nav-link active" href="#">Funcionários</a>
+    <a class="nav-link" href="#">Organograma</a>
+    <a class="nav-link" href="#">Filiais</a>
+  </div>
 
-                    {% endif %}
-                </ul>
 
-                    <ul class="navbar-nav me-4 mb-2 mb-lg-0">
-                        <li class="nav-item dropdown dropstart">
-                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                Olá, {{current_user.nome_completo.split(' ', 1)[0]}}!
-                            </a>
-                            <ul class="dropdown-menu dropdown-menu-lg-start">
-                                <li><a class="dropdown-item" href="{{ url_for('meuPerfil') }}">Meu Perfil</a></li>
-                                <li><a class="dropdown-item" href="#">Configurações</a></li>
-                                <li>
-                                    <hr class="dropdown-divider">
-                                </li>
-                                <li><a class="dropdown-item" href="{{ url_for('logout') }}">Sair</a></li>
-                            </ul>
-                        </li>
-                    </ul>
-                {% else %}
 
-                    <ul class="navbar nav">
-                        <li class="nav-item">
-                            <a href="{{ url_for('login' ) }}" class="nav-link">Entrar</a>
-                        </li>
-                    </ul>
-                    
-                {% endif %}
-                
-            </ul>
-        </div>
+<div class="user-menu" id="userMenu">
+  <button class="user-trigger" id="userTrigger">
+    <img class="avatar" src="{{ url_for('static', filename='img/imagens-perfil/default-profile-picture.png') }}" alt="Foto do usuário">
+    <span class="name">Olá, {{current_user.nome_completo.split(' ', 1)[0]}}!</span>
+    <span class="chev">▾</span>
+  </button>
+  <div class="user-dropdown">
+    <div class="who">
+      <div class="n">Marina Costa</div>
+      <div class="r">Analista de RH</div>
     </div>
+    <button class="dd-item"><span class="ic">👤</span> Meu Perfil</button>
+    
+    
+      <button class="dd-item danger"><span class="ic">⏻</span> Logout</button>
+  </div>
+</div>
+  </div>
 </nav>
+

@@ -503,11 +503,80 @@ def deletarBeneficio(id):
 
 # -- OPERADORA --
 
-#TODO EDITAR OPERADORA
+#   -- EDITAR OPERADORA --
 
-#TODO DESATIVAR OPERADORA
+@app.route('/beneficios/operadora/<int:id>/editar', methods=['GET', 'POST'])
+@login_required
+def editarOperadora(id):
 
-#TODO EXCLUIR OPERADORA
+    if current_user.acesso != "admin":
+        abort(403, "Acesso não autorizado")
+
+    operadora = Operadora.query.get_or_404(id)
+
+    form = OperadoraForm(obj=operadora)
+
+    if form.validate_on_submit():
+        operadora.nome = form.nome.data
+
+        db.session.commit()
+
+        return redirect(url_for('listarBeneficios'))
+    
+    context = {
+        'titulo': 'Editar Beneficio',
+        'form': form
+    }
+    
+    return render_template('beneficios/operadora/editar.html', **context)
+
+#   -- DESATIVAR OPERADORA --
+
+@app.route('/beneficios/operadora/<int:id>/desativar', methods=['POST'])
+@login_required
+def desativarOperadora(id):
+
+    if current_user.acesso != "admin":
+        abort(403, "Acesso não autorizado")
+
+    operadora = Operadora.query.get_or_404(id)
+
+    operadora.ativo = False
+    db.session.commit()
+
+    return redirect(url_for('listarBeneficios'))
+
+#   -- REATIVAR OPERADORA --
+
+@app.route('/beneficios/operadora/<int:id>/reativar', methods=['POST'])
+@login_required
+def reativarOperadora(id):
+
+    if current_user.acesso != "admin":
+        abort(403, "Acesso não autorizado")
+
+    operadora = Operadora.query.get_or_404(id)
+
+    operadora.ativo = True
+    db.session.commit()
+
+    return redirect(url_for('listarBeneficios'))
+
+#   -- EXCLUIR OPERADORA --
+
+@app.route('/beneficios/operadora/<int:id>/deletar', methods=['POST'])
+@login_required
+def deletarOperadora(id):
+
+    if current_user.acesso != "admin":
+        abort(403, "Acesso não autorizado")
+
+    operadora = Operadora.query.get_or_404(id)
+
+    db.session.delete(operadora)
+    db.session.commit()
+
+    return redirect(url_for('listarBeneficios'))
 
 # -- HISTORICO BENEFICIO --
 

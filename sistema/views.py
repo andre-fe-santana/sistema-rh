@@ -211,14 +211,15 @@ def funcionario(id):
         HistoricoBeneficio.funcionario_id == id, # Puxa os beneficios da funcionario escolhido 
     ).all()
 
-    carreira = db.session.query(Funcionario, Cargo, HistoricoCargo)\
+    carreira = db.session.query(Funcionario, Cargo, HistoricoCargo, Salario)\
         .join(HistoricoCargo, HistoricoCargo.funcionario_id == Funcionario.id)\
         .join(Cargo, Cargo.id == HistoricoCargo.cargo_id)\
+        .join(Salario, Salario.id == HistoricoCargo.salario_id)\
         .filter(
             Funcionario.ativo == True, # Verifica se os colegas estão na equipe
             Funcionario.id == funcionario.id, # Verifica se não é o próprio perfil
         ).order_by(
-            HistoricoCargo.ativo == True
+            HistoricoCargo.ativo.desc()
         ).all()
 
 
@@ -339,7 +340,7 @@ def editarFuncionario(id):
         cargo_mudou = cargo_atual and (cargo_atual.cargo_id != novo_cargo_id)
         
         salario_mudou = False
-        if salario_atual:
+        if salario_atual: # condicoes de salario alterado, verificando campos
             salario_mudou = (
                 salario_atual.valor_bruto != form.valor_bruto.data or
                 salario_atual.desconto_irpf != form.desconto_irpf.data or

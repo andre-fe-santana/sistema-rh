@@ -284,6 +284,11 @@ def editarFuncionario(id):
         ativo = True
     ).first()
 
+    # Puxa o salário do cargo do Funcionário
+    salario = Salario.query.filter_by(
+        id = cargo_atual.salario_id
+    ).first()
+
     # cria o formulario com os dados do Funcionario passados pelo /editar/<id>
     form = EditarFuncionarioForm(obj=funcionario) 
 
@@ -309,6 +314,10 @@ def editarFuncionario(id):
         funcionario.telfixo = form.telfixo.data
         funcionario.celular = form.celular.data
         funcionario.email = form.email.data
+        
+        if form.nova_senha.data != '':
+            funcionario.senha = hash(form.nova_senha.data)
+
         funcionario.acesso = form.acesso.data
 
         # Atualizando FKs
@@ -322,14 +331,28 @@ def editarFuncionario(id):
         novo_cargo_id = form.cargo_id.data # Dado do formulário
 
         if cargo_atual: # Se o Funcionário possui registro em HistóricoCargo
-            if cargo_atual.cargo_id != novo_cargo_id:
+
+            # Verifica se os campos do formulário de salário foram alterados
+            if form.valor_bruto.data != salario.valor_bruto:
+                aumento_salario = Salario (
+                    valor_bruto = form.valor_bruto.data,
+                    desconto_irpf = form.desconto_irpf.data,
+                    desconto_inss = form.desconto_inss.data,
+                    desconto_vt = form.desconto_vt.data, 
+                    valor_liquido = form.valor_liquido.data,
+                    data_inicio = form.data_inicio.data,
+                    data_criacao = date.today,
+                )
+
+            if cargo_atual.cargo_id != novo_cargo_id: # Se o ID do Cargo Atual for diferente do informado no form
                 
                 cargo_atual.ativo = False # Desativa o registro anterior, para sancionar o novo cargo
                 cargo_atual.data_fim = date.today() # Decreta o fim do cargo
 
                 novo_historico = HistoricoCargo(
                     funcionario_id = funcionario.id,
-                    cargo_id=novo_cargo_id,
+                    salario_id = aumento_salario.id,
+                    cargo_id = novo_cargo_id,
                     data_inicio = date.today(),
                     data_criacao = date.today(),
                     ativo = True,

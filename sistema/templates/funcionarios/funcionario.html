@@ -45,20 +45,24 @@
 
         <div class="container-fluid">
             <h3>Trabalha Com</h3>
-            <div class="row">
+            <div class="row d-flex justify-content-center">
                 {% for membro in membros %}
-                    <div class="col d-flex justify-content-center">
-                        <a href="{{ url_for('funcionario', id=membro.Funcionario.id) }}" class="text-decoration-none">
-                            <div class="card text-center">
+                    <div class="col-2">
+                            <div class="card">
                                 
-                                <img src="{{ url_for('static' , filename='img/imagens-perfil/default-profile-picture.png') }}" class="card-img-top" alt="Foto do Perfil">
+                                <img src="{{ url_for('static' , filename='img/imagens-perfil/default-profile-picture.png') }}" class="card-img" alt="Foto do Perfil">
 
                                 <div class="card-body">
-                                    <h5>{{membro.Funcionario.nome_completo}}</h5>
-                                    <span>{{membro.Cargo.titulo}}</span>
+                                    <h5 class="card-title">{{membro.Funcionario.nome_completo}}</h5>
+                                    <p class="card-text">{{membro.Cargo.titulo}}</p class="card-text">
+                                </div>
+
+                                <div class="card-footer">
+                                    <a href="{{ url_for('funcionario', id=membro.Funcionario.id) }}">
+                                        <button class="btn btn-primary w-100">Ver Perfil</button>
+                                    </a>
                                 </div>
                             </div>
-                        </a>
                     </div>
                 {% endfor %}
             </div>
@@ -80,7 +84,10 @@
                 <div class="col-4 d-flex flex-column">
                     <strong>Endereço</strong>
                     <span>
-                        {{funcionario.logradouro}}, {{funcionario.numero}} - {{ funcionario.bairro }}, {{ funcionario.cidade }}
+                        {{funcionario.logradouro}} 
+                        {{ funcionario.numero if funcionario.numero is not none else ''}} - 
+                        {{ funcionario.bairro }}, 
+                        {{ funcionario.cidade }}
                         - {{ funcionario.estado }}
                     </span>
                 </div>
@@ -112,55 +119,113 @@
 
         <hr>
 
-        <div class="container-fluid">
-            <div class="row">
-                <div class="col-10">
-                    <h3>Benefícios</h3>
+        <div class="row">
+            <div class="col-6">
+                <div class="row">
+                    <div class="col-10">
+                        <h3>Carreira (Cargo e Salários)</h3>
+                    </div>
+                    <div class="col-2">
+                        <a href="{{ url_for('cadastrarHistoricoBeneficio', id=funcionario.id ) }}">
+                            <button class="btn btn-primary">Novo Cargo</button>
+                        </a>
+                    </div>
                 </div>
-                <div class="col-2">
-                    <a href="{{ url_for('cadastrarBeneficio', id=funcionario.id ) }}">
-                        <button class="btn btn-primary">Cadastrar Benefício</button>
-                    </a>
+                <div class="row">
+                    {% if carreira %}
+                        {% for cargo in carreira %}
+                            <div class="row">
+                                <div class="col-8">
+                                    <div class="row">
+                                        <span><strong>{{cargo.Cargo.titulo}} (Departamento)</strong></span>
+                                    </div>
+                                    <div class="row">
+                                        {% if cargo.HistoricoCargo.ativo == True %}
+                                            <span>{{ cargo.HistoricoCargo.data_inicio.strftime("%d/%m/%Y") }} - Cargo Atual</span>
+                                        {% else %}
+                                            
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                <div class="col-4 d-flex justify-content-center align-items-center">
+                                    <span>R$ 1000</span>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="col-12 text-center m-2">
+                            <span>Sem Cargos/Salário cadastrados</span>
+                        </div>
+                    {% endif %}
                 </div>
             </div>
-            <div class="row">
-                {% if beneficios %}
-                        <div class="col">
-                            <table class="table">
-                                <thead>
-                                    <th class="col">Tipo</th>
-                                    <th class="col">Operadora</th>
-                                    <th class="col">Valor</th>
-                                    <th class="col">Desde</th>
-                                    <th class="col" colspan="2">Ações</th>
-                                </thead>
-                                <tbody>
-                                    {% for beneficio in beneficios %}  
-                                        <td>{{beneficio.beneficio.tipo}}</td>
-                                        <td>{{beneficio.beneficio.operadora.nome}}</td>
-                                        <td>R$ {{beneficio.valor}}</td>
-                                        <td>{{beneficio.data_inicio.strftime("%d/%m/%Y")}}</td>
-                                        <td>
-                                            <a href="{{ url_for('editarFuncionario', id=funcionario.id ) }}">
-                                                <button class="btn btn-outline-warning w-100">Editar {{beneficio.beneficio.tipo}}</button>
-                                            </a>
-                                        </td>
-                                        <td>
-                                            <form action="{{ url_for('desligarFuncionario', id=funcionario.id) }}" method="POST"
-                                                onsubmit="return confirm('Desligar funcionário?');">
-                                                <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
-                                                <button type="submit" class="btn btn-outline-danger w-100 ">Desativar Benefício</button>
-                                            </form>
-                                        </td>                          
-                                    {% endfor %}
-                                </tbody>
-                            </table>
-                        </div>
-                {% else %}
-                    <div class="col-12 text-center m-2">
-                        <span>Sem benefícios cadastrados</span>
+
+            <div class="col-6">
+                <div class="row">
+                    <div class="col-8">
+                        <h3>Benefícios</h3>
                     </div>
-                {% endif %}
+                    <div class="col-4">
+                        <a href="{{ url_for('cadastrarHistoricoBeneficio', id=funcionario.id ) }}">
+                            <button class="btn btn-primary">Cadastrar Benefício</button>
+                        </a>
+                    </div>
+                </div>
+                <div class="row">
+                    {% if beneficios %}
+                    <div class="col">
+                        <table class="table">
+                            <thead>
+                                <th class="col">Tipo</th>
+                                <th class="col">Operadora</th>
+                                <th class="col">Valor</th>
+                                <th class="col">Desde</th>
+                                <th class="col" colspan="2">Ações</th>
+                            </thead>
+                            <tbody>
+                                {% for beneficio in beneficios %}
+                                <tr>
+                                    <td>{{beneficio.beneficio.tipo}}</td>
+                                    <td>{{beneficio.beneficio.operadora.nome}}</td>
+                                    <td>R${{beneficio.valor}}</td>
+                                    <td>{{beneficio.data_inicio.strftime("%d/%m/%Y")}}</td>
+                                    {% if beneficio.ativo == True %}
+                                    <td>
+                                        <a
+                                            href="{{ url_for('editarHistoricoBeneficio', funcionario_id = funcionario.id, id=beneficio.id ) }}">
+                                            <button class="btn btn-outline-warning w-100">Editar {{beneficio.beneficio.tipo}}</button>
+                                        </a>
+                                    </td>
+                                    <td>
+                                        <form
+                                            action="{{ url_for('desativarHistoricoBeneficio', id=beneficio.id, funcionario_id = funcionario.id) }}"
+                                            method="POST" onsubmit="return confirm('Deseja desativar esse benefício do funcionário?');">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+                                            <button type="submit" class="btn btn-outline-danger w-100 ">Desativar Benefício</button>
+                                        </form>
+                                    </td>
+                                    {% else %}
+                                    <td colspan="2">
+                                        <form
+                                            action="{{ url_for('desativarHistoricoBeneficio', id=beneficio.id, funcionario_id = funcionario.id) }}"
+                                            method="POST" onsubmit="return confirm('Deseja reativar esse benefício do funcionário?');">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+                                            <button type="submit" class="btn btn-outline-success w-100 ">Reativar Benefício</button>
+                                        </form>
+                                    </td>
+                                    {% endif %}
+                
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                        <div class="col-12 text-center m-2">
+                            <span>Sem benefícios cadastrados</span>
+                        </div>
+                    {% endif %}
+                </div>
             </div>
         </div>
 

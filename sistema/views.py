@@ -211,7 +211,7 @@ def funcionario(id):
         HistoricoBeneficio.funcionario_id == id, # Puxa os beneficios da funcionario escolhido 
     ).all()
 
-    carreira = db.session.query(Funcionario, Cargo)\
+    carreira = db.session.query(Funcionario, Cargo, HistoricoCargo)\
         .join(HistoricoCargo, HistoricoCargo.funcionario_id == Funcionario.id)\
         .join(Cargo, Cargo.id == HistoricoCargo.cargo_id)\
         .filter(
@@ -220,8 +220,7 @@ def funcionario(id):
         ).order_by(
             HistoricoCargo.ativo == True
         ).all()
-    
-    print(carreira)
+
 
     membros = db.session.query(Funcionario, Cargo)\
         .join(HistoricoCargo, HistoricoCargo.funcionario_id == Funcionario.id)\

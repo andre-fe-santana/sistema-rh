@@ -139,16 +139,12 @@
                                     <div class="row">
                                         <span><strong>{{cargo.Cargo.titulo}} (Departamento)</strong></span>
                                     </div>
-                                    <div class="row">
-                                        {% if cargo.HistoricoCargo.ativo == True %}
-                                            <span>{{ cargo.HistoricoCargo.data_inicio.strftime("%d/%m/%Y") }} - Cargo Atual</span>
-                                        {% else %}
-                                            
-                                        {% endif %}
+                                    <div class="row">                                            
+                                            <span>Data de Início - Data de Fim</span>
                                     </div>
                                 </div>
                                 <div class="col-4 d-flex justify-content-center align-items-center">
-                                    <span>R$ 1000</span>
+                                    <span>Salário</span>
                                 </div>
                             </div>
                         {% endfor %}

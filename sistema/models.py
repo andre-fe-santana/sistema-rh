@@ -122,7 +122,7 @@ class HistoricoCargo(db.Model):
     ativo = db.Column(db.Boolean, default=True)
 
     # RELACIONAMENTOS 
-    # Um Funcionário PODE ocupar MAIS DE UM CArgo durante a carreira
+    # Um Funcionário PODE ocupar MAIS DE UM Cargo durante a carreira
     cargo = db.relationship('Cargo', backref='historico_cargos')
     # Associado ao nome do Cargo
     funcionario = db.relationship('Funcionario', backref='historico_cargos')

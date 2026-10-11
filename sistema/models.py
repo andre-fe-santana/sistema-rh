@@ -47,7 +47,6 @@ class Salario(db.Model):
     __tablename__ = 'salario'
 
     id = db.Column(db.Integer, primary_key=True)
-    funcionario_id = db.Column(db.Integer, db.ForeignKey('funcionario.id'), nullable=False)
 
     valor_bruto = db.Column(db.Float, nullable=False)
     desconto_irpf = db.Column(db.Float, nullable=False)
@@ -61,10 +60,6 @@ class Salario(db.Model):
     data_criacao = db.Column(db.Date, nullable=False, default=date.today)
 
     ativo = db.Column(db.Boolean(), nullable=False)
-    
-    # FUNCIONARIO
-    # Um Funcionário pode ter DIFERENTES SALKÁRIOS ao longo da carreira
-    funcionario = db.relationship('Funcionario', backref='salarios')
 
 
 # --- BENEFICIOS E OPERADORA ---
@@ -114,6 +109,8 @@ class HistoricoCargo(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     cargo_id = db.Column(db.Integer, db.ForeignKey('cargo.id'), nullable=False)
     funcionario_id = db.Column(db.Integer, db.ForeignKey('funcionario.id'), nullable=False)
+    salario_id = db.Column(db.Integer, db.ForeignKey('salario.id'))
+
 
     data_criacao = db.Column(db.Date, nullable=False, default=date.today)
     data_inicio = db.Column(db.Date, nullable=False, default=date.today)

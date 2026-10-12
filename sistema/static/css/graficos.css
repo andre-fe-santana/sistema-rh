@@ -1,0 +1,61 @@
+.cards {
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 2fr) minmax(0, 2fr);
+  grid-template-rows: 220px 200px 200px;
+  grid-template-areas:
+    "turnover  linhas     linhas"
+    "func      contratos  departamentos"
+    "folha     contratos  departamentos";
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.turnover {
+  grid-area: turnover;
+}
+.func {
+  grid-area: func;
+}
+.folha {
+  grid-area: folha;
+}
+.linhas {
+  grid-area: linhas;
+}
+.contratos {
+  grid-area: contratos;
+}
+.departamentos {
+  grid-area: departamentos;
+}
+
+.card {
+  background-color: #fff;
+  border-radius: 0.5rem;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  padding: 1rem;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  min-height: 0; /* deixa o card respeitar a altura da célula */
+}
+
+/* o canvas precisa de um contêiner próprio para o Chart.js obedecer o tamanho */
+.chart-area {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.card-kpi {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+}
+
+.valor {
+  font-size: 2rem;
+  font-weight: bold;
+}

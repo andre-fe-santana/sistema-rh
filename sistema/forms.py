@@ -40,7 +40,7 @@ class FuncionarioForm(FlaskForm):
     # -- ENDERECO -- 
 
     cep = StringField('CEP*', 
-        render_kw={'placeholder': '99999999'},
+        render_kw={'placeholder': '99999-999'},
         validators=[DataRequired(), Length(min=8, max=11)])
 
     logradouro = StringField('Logradouro*',

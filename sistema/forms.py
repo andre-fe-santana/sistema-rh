@@ -110,27 +110,12 @@ class FuncionarioForm(FlaskForm):
     
     # -- SALÁRIO --
 
-    valor_bruto = DecimalField('Valor Bruto*',
-        render_kw={"placeholder": "R$"},
-        validators=[DataRequired()]
-        )
-    desconto_irpf = DecimalField('Desconto IRPF (%)',
-        render_kw={"placeholder": "2%"},
-        validators=[DataRequired()]
-        )
-    desconto_inss = DecimalField('Desconto INSS (%)',
-        render_kw={"placeholder": "7,5%"},
-        validators=[DataRequired()]
-        )
-    desconto_vt = DecimalField('Desconto Vale Transporte(%)',
-        render_kw={"placeholder": "6%"},
-        validators=[DataRequired()]
-        )
-    desconto_va_vr = DecimalField('Desconto Vales Refeição e Alimentação (%)',
-        render_kw={"placeholder": "Até 20% do valor do benefício"})
-    
-    valor_liquido = DecimalField('Valor Líquido',
-        render_kw={"placeholder": "Informe os valores anteriores para calcular"})
+    valor_bruto = DecimalField('Valor Bruto*', render_kw={"placeholder": "1621,00"}, validators=[DataRequired()])
+    desconto_irpf = DecimalField('IRPF*', render_kw={"placeholder": "Ex: 2%"}, validators=[DataRequired()])
+    desconto_inss = DecimalField('INSS*', render_kw={"placeholder": "Ex: 7,5%"}, validators=[DataRequired()])
+    desconto_vt = DecimalField('Vale Transporte*', render_kw={"placeholder": "Ex: 6%"}, validators=[DataRequired()])
+    desconto_va_vr = DecimalField('VA/VR', render_kw={"placeholder": "Ex: 5%"}, validators=[Optional()])
+    valor_liquido = DecimalField('Valor Líquido*', render_kw={"placeholder": "Informe os valores acima para calcular", "readonly" : "True"}, validators=[DataRequired()])
     
 
     submit = SubmitField('Criar Funcionário')

@@ -11,7 +11,7 @@
 
         <hr>
 
-        <form method="post" class="col-8">
+        <form method="post" class="col-8" id="funcionarioForm">
             {{ form.csrf_token }}
 
             {% if form.errors %}
@@ -74,7 +74,7 @@
                             {{ form.cep(class="form-control", id="input-cep") }}
                         </div>
                         <div class="col-2">
-                            <button class="btn btn-primary" type="button" id="btn-pesquisar">Pesquisar</button>
+                            <button class="btn btn-primary w-100" type="button" id="btn-pesquisar">Pesquisar</button>
                         </div>
                     </div>
                     <div class="row">
@@ -180,7 +180,10 @@
                     <div class="row mb-3">
                         <div class="col">
                             {{ form.valor_bruto.label(class="form-label") }}
-                            {{ form.valor_bruto(class="form-control") }}
+                            <div class="input-group">
+                                <span class="input-group-text">R$</span>
+                                {{ form.valor_bruto(class="form-control", id="inputValorBruto") }}
+                            </div>
                         </div>
                     </div>
 
@@ -189,26 +192,41 @@
                     <div class="row mb-3">
                         <div class="col">
                             {{ form.desconto_irpf.label(class="form-label") }}
-                            {{ form.desconto_irpf(class="form-control") }}
+                            <div class="input-group">
+                                {{ form.desconto_irpf(class="form-control", id="inputDescontoIRPF") }}
+                                <span class="input-group-text">%</span>
+                            </div>
                         </div>
                         <div class="col">
                             {{ form.desconto_inss.label(class="form-label") }}
-                            {{ form.desconto_inss(class="form-control") }}
+                            <div class="input-group">
+                                {{ form.desconto_inss(class="form-control", id="inputDescontoINSS") }}
+                                <span class="input-group-text">%</span>
+                            </div>
                         </div>
                         <div class="col">
                             {{ form.desconto_vt.label(class="form-label") }}
-                            {{ form.desconto_vt(class="form-control") }}
+                            <div class="input-group">
+                                {{ form.desconto_vt(class="form-control", id="inputDescontoVT") }}
+                                <span class="input-group-text">%</span>
+                            </div>
                         </div>
                         <div class="col">
                             {{ form.desconto_va_vr.label(class="form-label") }}
-                            {{ form.desconto_va_vr(class="form-control") }}
+                            <div class="input-group">
+                                {{ form.desconto_va_vr(class="form-control", id="inputDescontoVAVR") }}
+                                <span class="input-group-text">%</span>
+                            </div>
                         </div>
                     </div>
 
                     <div class="row">
                         <div class="col">
                             {{ form.valor_liquido.label(class="form-label") }}
-                            {{ form.valor_liquido(class="form-control") }}
+                            <div class="input-group">
+                                <span class="input-group-text">R$</span>
+                                {{ form.valor_liquido(class="form-control", id="inputValorLiquido") }}
+                            </div>
                         </div>
                     </div>
                 </fieldset>
@@ -221,5 +239,6 @@
 
 <script src="{{ url_for('static', filename='js/buscaCep.js') }}"></script>
 <script src="{{ url_for('static', filename='js/gerarSenha.js') }}"></script>
+<script src="{{ url_for('static', filename='js/calcularSalario.js') }}"></script>
 
 {% endblock%}

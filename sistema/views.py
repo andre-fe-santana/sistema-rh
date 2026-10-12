@@ -211,14 +211,15 @@ def funcionario(id):
         HistoricoBeneficio.funcionario_id == id, # Puxa os beneficios da funcionario escolhido 
     ).all()
 
-    carreira = db.session.query(Funcionario, Cargo, HistoricoCargo)\
+    carreira = db.session.query(Funcionario, Cargo, HistoricoCargo, Salario)\
         .join(HistoricoCargo, HistoricoCargo.funcionario_id == Funcionario.id)\
         .join(Cargo, Cargo.id == HistoricoCargo.cargo_id)\
+        .join(Salario, Salario.id == HistoricoCargo.salario_id)\
         .filter(
             Funcionario.ativo == True, # Verifica se os colegas estão na equipe
             Funcionario.id == funcionario.id, # Verifica se não é o próprio perfil
         ).order_by(
-            HistoricoCargo.ativo == True
+            HistoricoCargo.ativo.desc()
         ).all()
 
 
@@ -254,7 +255,7 @@ def criarFuncionario():
     form = FuncionarioForm()
     context = {
 
-        'titulo': 'Novo Funcionário',
+        'titulo': 'Cadastrar Novo Funcionário',
         'form': form
 
     }
@@ -262,7 +263,7 @@ def criarFuncionario():
     if form.validate_on_submit(): # se os dados estão de acordo
         form.save()
 
-        return redirect(url_for('funcionario', 'id=funcionario.id'))
+        return redirect(url_for('listarFuncionarios'))
 
 
     return render_template('funcionarios/criar.html', **context)
@@ -284,17 +285,27 @@ def editarFuncionario(id):
         ativo = True
     ).first()
 
+    # Puxa o salário do cargo do Funcionário
+    salario_atual = Salario.query.filter_by(
+        id = cargo_atual.salario_id
+    ).first()
+
     # cria o formulario com os dados do Funcionario passados pelo /editar/<id>
     form = EditarFuncionarioForm(obj=funcionario) 
 
     # Se o método for de retorno e a consulta 
-    if request.method == 'GET' and cargo_atual:
-        form.cargo_id.data = cargo_atual.cargo_id
+    if request.method == 'GET':
+        if cargo_atual:
+            form.cargo_id.data = cargo_atual.cargo_id
 
-    context = {
-        'titulo': "Editar Funcionario",
-        'funcionario': funcionario,
-    }
+        if salario_atual: # se a query retornar resultado, preenche os campos do formulario
+            form.valor_bruto.data = salario_atual.valor_bruto
+            form.desconto_irpf.data = salario_atual.desconto_irpf
+            form.desconto_inss.data = salario_atual.desconto_inss
+            form.desconto_vt.data = salario_atual.desconto_vt
+            form.desconto_va_vr.data = salario_atual.desconto_va_vr
+            form.valor_liquido.data = salario_atual.valor_liquido
+            form.data_inicio.data = salario_atual.data_inicio
 
     if form.validate_on_submit():
         funcionario.nome_completo = form.nome_completo.data
@@ -309,6 +320,10 @@ def editarFuncionario(id):
         funcionario.telfixo = form.telfixo.data
         funcionario.celular = form.celular.data
         funcionario.email = form.email.data
+        
+        if form.nova_senha.data != '':
+            funcionario.senha = hash(form.nova_senha.data)
+
         funcionario.acesso = form.acesso.data
 
         # Atualizando FKs
@@ -321,37 +336,68 @@ def editarFuncionario(id):
         # Atualiza o Histórico de Cargo, se for diferente
         novo_cargo_id = form.cargo_id.data # Dado do formulário
 
-        if cargo_atual: # Se o Funcionário possui registro em HistóricoCargo
-            if cargo_atual.cargo_id != novo_cargo_id:
-                
-                cargo_atual.ativo = False # Desativa o registro anterior, para sancionar o novo cargo
-                cargo_atual.data_fim = date.today() # Decreta o fim do cargo
-
-                novo_historico = HistoricoCargo(
-                    funcionario_id = funcionario.id,
-                    cargo_id=novo_cargo_id,
-                    data_inicio = date.today(),
-                    data_criacao = date.today(),
-                    ativo = True,
-                )
-
-                db.session.add(novo_historico)
-
-        else: # Se é o primeiro cargo do Funcionário
-            novo_historico = HistoricoCargo(
-                funcionario_id = funcionario.id,
-                cargo_id=novo_cargo_id,
-                data_inicio = date.today(),
-                data_criacao = date.today(),
-                ativo = True,
+        # Verifica se houve mudança de cargo ou de salário
+        cargo_mudou = cargo_atual and (cargo_atual.cargo_id != novo_cargo_id)
+        
+        salario_mudou = False
+        if salario_atual: # condicoes de salario alterado, verificando campos
+            salario_mudou = (
+                salario_atual.valor_bruto != form.valor_bruto.data or
+                salario_atual.desconto_irpf != form.desconto_irpf.data or
+                salario_atual.desconto_inss != form.desconto_inss.data or
+                salario_atual.desconto_vt != form.desconto_vt.data or
+                salario_atual.desconto_va_vr != form.desconto_va_vr.data or
+                salario_atual.valor_liquido != form.valor_liquido.data
             )
+        else:
+            salario_mudou = True
 
+        # Se mudou cargo, salário ou se não havia histórico anterior
+        if cargo_mudou or salario_mudou or not cargo_atual:
+            # Cria um novo registro de Salário
+            novo_salario = Salario(
+                valor_bruto=form.valor_bruto.data,
+                desconto_irpf=form.desconto_irpf.data,
+                desconto_inss=form.desconto_inss.data,
+                desconto_vt=form.desconto_vt.data,
+                desconto_va_vr=form.desconto_va_vr.data or 0.0,
+                valor_liquido=form.valor_liquido.data,
+                data_inicio=form.data_inicio.data,
+                data_criacao=date.today(),
+            )
+            db.session.add(novo_salario)
+            db.session.flush() # Gera o ID do salário
+
+            if cargo_atual:
+                # Inativa o histórico anterior
+                cargo_atual.ativo = False
+                cargo_atual.data_fim = date.today()
+
+            # Cria o novo histórico de cargo vinculado ao novo salário
+            novo_historico = HistoricoCargo(
+                funcionario_id=funcionario.id,
+                cargo_id=novo_cargo_id,
+                salario_id=novo_salario.id,
+                data_inicio=form.data_inicio.data,
+                data_criacao=date.today(),
+                ativo=True
+            )
             db.session.add(novo_historico)
+        else:
+            # Caso não tenha mudado cargo nem salário, mas queira atualizar a data de início se necessário
+            if salario_atual:
+                salario_atual.data_inicio = form.data_inicio.data
 
         db.session.commit()
         return redirect(url_for('listarFuncionarios'))
 
-    return render_template('funcionarios/editar.html', **context, form=form)
+    context = {
+        'titulo': "Editar Funcionário",
+        'funcionario': funcionario,
+        'form': form
+    }
+
+    return render_template('funcionarios/editar.html', **context)
 
 # DESLIGAR (1° ETAPA DA EXCLUSÃO)
 @app.route("/funcionarios/<int:id>/desligar", methods=['GET', 'POST'])

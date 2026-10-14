@@ -11,7 +11,7 @@
 
         <hr>
 
-        <form method="post" class="col-8" id="funcionarioForm">
+        <form method="post" class="col" enctype="multipart/form-data">
             {{ form.csrf_token }}
 
             {% if form.errors %}

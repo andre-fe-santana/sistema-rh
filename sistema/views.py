@@ -308,6 +308,11 @@ def editarFuncionario(id):
             form.data_inicio.data = salario_atual.data_inicio
 
     if form.validate_on_submit():
+        # Transforme a imagem em um string de caminho
+        arquivo_imagem = secure_filename(form.foto_perfil.data)
+        # UUID - Cria uma chave unica para o nome do arquivo para evitar duplicidade de nome de arquivo de usuarios
+        nome_imagem = str(uuid.uuid1())+ "_" + arquivo_imagem # Concatena o ID com o nome do arquivo
+        funcionario.foto_perfil = nome_imagem
         funcionario.nome_completo = form.nome_completo.data
         funcionario.genero = form.genero.data
         funcionario.raca = form.raca.data

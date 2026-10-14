@@ -1,7 +1,8 @@
+from flask import current_app
 from flask_wtf import FlaskForm
-from wtforms import StringField, IntegerField, DecimalField, DateField, SelectField, PasswordField, SubmitField, TelField, TimeField, FileField
+from wtforms import StringField, IntegerField, DecimalField, DateField, SelectField, SubmitField, TelField, TimeField, FileField
 from wtforms.validators import DataRequired, Email, Length, NumberRange, Optional, EqualTo
-from datetime import date, datetime
+from datetime import date
 import random
 import hashlib
 from werkzeug.utils import secure_filename # criptografa o nome do arquivo para o banco de dados
@@ -149,6 +150,10 @@ class FuncionarioForm(FlaskForm):
         arquivo_imagem = secure_filename(self.foto_perfil.data.filename)
         # UUID - Cria uma chave unica para o nome do arquivo para evitar duplicidade de nome de arquivo de usuarios
         nome_imagem = str(uuid.uuid1())+ "_" + arquivo_imagem # Concatena o ID com o nome do arquivo
+
+        # Salvando imagens
+        imagem = self.foto_perfil.data
+        imagem.save(os.path.join(current_app.config['UPLOAD_FOLDER'], nome_imagem))
 
         funcionario = Funcionario(            
             foto_perfil=nome_imagem,

@@ -8,6 +8,8 @@ class Funcionario(UserMixin, db.Model):
     __tablename__ = 'funcionario'
 
     id = db.Column(db.Integer, primary_key=True)
+    
+    foto_perfil = db.Column(db.String(), default='default.png')
     nome_completo = db.Column(db.String(240), nullable=False)
     genero = db.Column(db.String(16), nullable=False)
     raca = db.Column(db.String(10), nullable=False)
@@ -172,7 +174,7 @@ class Equipe(db.Model):
 
     lider = db.relationship('Funcionario', foreign_keys=[lider_id], backref='equipes_lideradas')
 
-    funcionarios = db.relationship('Funcionario', foreign_keys=[Funcionario.equipe_id], backref='equipe', lazy=True)
+    funcionarios = db.relationship('Funcionario', foreign_keys=Funcionario.equipe_id, backref='equipe', lazy=True)
 
 
 class Filial(db.Model):

@@ -2,24 +2,32 @@
 
 {% block content %}
 
-<section class="d-flex justify-content-center align-items-center" style="min-height: 100%;">
-  <form method="post" class=" w-50 d-flex flex-column p-4">
-    <section class="mb-4 flex-column">
-      <label for="loginUser" class="form-label">Seu Email ou Matrícula</label>
-      <input type="text" class="form-control form-control-lg" id="loginUser" name="matriculaForm"
-        placeholder="Seu Email ou Matrícula">
-    </section>
+<section class="d-flex flex-column justify-content-center align-items-center">
+  <div class="row">
+    <h1>{{ titulo }}</h1>
+  </div>
 
-    <section class="mb-4 flex-column">
-      <label for="loginPassword" class="form-label">Sua Senha</label>
-      <input type="password" class="form-control form-control-lg" id="loginPassword" name="senhaForm"
-        placeholder="Sua Senha">
-    </section>
-
-    <section>
-      <button class="w-100 btn btn-primary btn-lg" type="submit">Entrar</button>
-    </section>
-  </form>
+  <hr>
+  
+  <div class="row">
+    <div class="col">
+      <form method="post" class="flex-column p-4">
+        <section class="mb-4 flex-column">
+          <label for="loginUser" class="form-label">Matrícula</label>
+          <input type="text" class="form-control form-control-lg" id="loginUser" name="matriculaForm"
+            placeholder="Matrícula">
+        </section>
+        <section class="mb-4 flex-column">
+          <label for="loginPassword" class="form-label">Senha</label>
+          <input type="password" class="form-control form-control-lg" id="loginPassword" name="senhaForm"
+            placeholder="Sua Senha">
+        </section>
+        <section>
+          <button class="w-100 btn btn-primary btn-lg" type="submit">Entrar</button>
+        </section>
+      </form>
+    </div>
+  </div>
 </section>
 
 

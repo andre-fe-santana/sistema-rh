@@ -32,7 +32,7 @@ def homepage():
 def login():
     context = {
 
-        'titulo': 'Login',
+        'titulo': 'Bem-vindo!',
 
     }
 
@@ -83,8 +83,6 @@ def home():
         Ponto.data_registro.desc()
     ).first()
 
-    print(current_user.nome_completo.split(' '))
-
     nome_usuario = f"{current_user.nome_completo.split(' ')[0]} {current_user.nome_completo.split(' ')[1]}"
 
     if form.validate_on_submit(): # se os dados estão de acordo
@@ -117,9 +115,7 @@ def home():
 def meuPerfil():
 
     context = {
-
         'titulo': 'Meu Perfil'
-
     }
 
     usuario = current_user
@@ -140,6 +136,28 @@ def minhaEquipe():
     equipe = db.session.query(Funcionario).filter_by(equipe_id = current_user.equipe_id)
 
     return render_template('usuarios/minha-equipe.html', equipe=equipe, **context)
+
+@app.route('/dashboard')
+@login_required
+def dashboard():
+
+    if current_user.acesso != "admin":
+        abort(403, "Você não tem acesso a essa página")
+
+    #TODO - Card de Turnover
+    #TODO - Total de Funcionários (Ativos)
+    #TODO - Soma Total de Folha Salarial
+    #TODO - Chart de linha (Contratações e Demissões)
+    #TODO - Contratos (CLT, PJ e Terceiro)
+    #TODO - Total de Funcionarios (Ativos) por Departamento
+
+    context = {
+
+        'titulo': 'Dashboard',
+
+    }
+
+    return render_template('graficos.html', **context)
 
 @app.errorhandler(404)
 def error404(e):
@@ -754,6 +772,8 @@ def listarDepartamentos():
     departamentos = db.session.query(Departamento).filter(
         Departamento.ativo == True,
     ).all()
+
+    print(departamentos)
 
     context = {
         'titulo': 'Departamentos',

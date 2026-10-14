@@ -1,0 +1,229 @@
+{% extends '.partials/base.html' %}
+
+{% block content %}
+
+<main class="container-fluid">
+    <div class="row mb-3">
+        <div class="col-10">
+            <h1>{{ titulo }}</h1>
+        </div>
+        <div class="col-2">
+            <button class="btn btn-primary w-100" data-bs-toggle="modal" data-bs-target="#criarBeneficio">Novo Benefício</button>
+        </div>
+    </div>
+
+    <div class="modal" id="criarBeneficio" tabindex="-1" aria-labelledby="criarBeneficioLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h1 class="modal-title fs-5" id="criarBeneficioLabel">Criar Benefício</h1>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>        
+                <form method="POST">
+                    <div class="modal-body">
+                        <div class="container-fluid">
+                                {{ beneficioForm.csrf_token }}
+                                {% if beneficioForm.errors %}
+                                <ul class="errors">
+                                    {% for field_name, error_messages in beneficioForm.errors.items() %}
+                                    {% for error in error_messages %}
+                                    <li style="color: red;"><strong>{{ field_name.title() }}:</strong> {{ error }}</li>
+                                    {% endfor %}
+                                    {% endfor %}
+                                </ul>
+                                {% endif %}
+                            
+                                <div class="row mb-3">
+                                    <div class="col">
+                                        {{ beneficioForm.tipo.label(class="form-label") }}
+                                        {{ beneficioForm.tipo(class="form-control") }}
+                                    </div>
+                                </div>
+                            
+                                <div class="row mb-3">
+                                    <div class="col">
+                                        {{ beneficioForm.operadora_id.label(class="form-label") }}
+                                        {{ beneficioForm.operadora_id(class="form-control") }}
+                                    </div>
+                                </div>
+
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                    {{ beneficioForm.submit(class="btn btn-primary")}}
+                    </div>
+                </form>
+            </div>
+            </form>
+        </div>
+    </div>
+    
+    <hr>
+
+    {% if beneficios %}
+            <table class="table">
+                <thead class="table-primary">
+                    <th>Tipo</th>
+                    <th>Empresa</th>
+                    <th>Criado em</th>
+                    <th>Status</th>
+                    <th colspan="2">Ação</th>
+                </thead>
+                <tbody>
+                    {% for beneficio in beneficios %}
+                        <tr>
+                            <td>{{ beneficio.tipo }}</td>
+                            <td>{{ beneficio.operadora.nome }}</td>
+                            <td>{{ beneficio.data_criacao.strftime("%d/%m/%Y") }}</td>
+                            {% if beneficio.ativo == True %}
+                                <td><span class="badge bg-success">Ativo</span></td>
+                            {% else %}
+                                <td><span class="badge bg-danger">Desativado</span></td>                                
+                            {% endif %}
+                            {% if beneficio.ativo == True %}
+                                <td>
+                                    <a href="{{ url_for('editarBeneficio', id=beneficio.id ) }}">
+                                        <button class="btn btn-outline-warning w-100">Editar</button>
+                                    </a>
+                                </td>
+                                <td>
+                                    <form action="{{ url_for('desativarBeneficio', id=beneficio.id ) }}" method="POST"
+                                        onsubmit="return confirm('Você deseja desativar esse benefício?');">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                        <button class="btn btn-outline-danger w-100">Desativar</button>
+                                    </form>
+                                </td>
+                            {% else %}
+                                <td>
+                                    <form action="{{ url_for('reativarBeneficio', id=beneficio.id ) }}" method="POST"
+                                        onsubmit="return confirm('Você deseja reativar esse benefício?');">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                        <button class="btn btn-outline-success w-100">Reativar</button>
+                                    </form>
+                                </td>
+                                <td>
+                                    <form action="{{ url_for('deletarBeneficio', id=beneficio.id ) }}" method="POST"
+                                        onsubmit="return confirm('Você deseja excluir definitivamente esse benefício?');">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                        <button class="btn btn-outline-danger w-100">Excluir</button>
+                                    </form>
+                                </td>
+                            {% endif %}
+                        </tr>
+                    {% else %}
+                        
+                    {% endfor %}
+                </tbody>
+            </table>
+    {% else %}
+        <div class="col-12 text-center m-2">
+            <span>Sem benefícios cadastrados</span>
+        </div>
+    {% endif %}
+
+    <hr>
+
+    <div class="row mb-3">
+        <div class="col-10">
+            <h1>Operadoras Cadastradas</h1>
+        </div>
+        <div class="col-2">
+            <button class="btn btn-primary w-100" data-bs-toggle="modal" data-bs-target="#criarOperadora">Nova Operadora</button>
+        </div>
+    </div>
+
+    <div class="modal" id="criarOperadora" tabindex="-1" aria-labelledby="criarOperadoraLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h1 class="modal-title fs-5" id="criarOperadoraLabel">Cadastrar Operadora</h1>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form method="POST">
+                    <div class="modal-body">
+                        <div class="container-fluid">
+                            {{ operadoraForm.csrf_token }}
+                            {% if operadoraForm.errors %}
+                            <ul class="errors">
+                                {% for field_name, error_messages in operadoraForm.errors.items() %}
+                                {% for error in error_messages %}
+                                <li style="color: red;"><strong>{{ field_name.title() }}:</strong> {{ error }}</li>
+                                {% endfor %}
+                                {% endfor %}
+                            </ul>
+                            {% endif %}
+    
+                            <div class="row mb-3">
+                                <div class="col">
+                                    {{ operadoraForm.nome.label(class="form-label") }}
+                                    {{ operadoraForm.nome(class="form-control") }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        {{ operadoraForm.submit(class="btn btn-primary")}}
+                    </div>
+                </form>
+            </div>
+            </form>
+        </div>
+    </div>
+
+    {% if operadoras %}
+        <table class="table">
+            <thead class="table-primary">
+                <th>Empresas Parceiras</th>
+                <th>Criado em</th>
+                <th>Status</th>
+                <th colspan="2">Ações</th>
+            </thead>
+            <tbody>
+                {% for operadora in operadoras %}
+                    <tr>
+                        <td>{{ operadora.nome }}</td>
+                        <td>{{ operadora.data_criacao.strftime("%d/%m/%Y") }}</td>
+                        {% if operadora.ativo == True %}
+                            <td><span class="badge bg-success">Ativo</span></td>
+                            <td>
+                                <a href="{{ url_for('editarOperadora', id=operadora.id ) }}">
+                                    <button class="btn btn-outline-warning w-100">Editar</button>
+                                </a>
+                            </td>
+                            <td>
+                                <form action="{{ url_for('desativarOperadora', id=operadora.id ) }}" method="POST"
+                                    onsubmit="return confirm('Você deseja desativar esse operadora?');">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                    <button class="btn btn-outline-danger w-100">Desativar</button>
+                                </form>
+                            </td>
+                        {% else %}
+                            <td><span class="badge bg-danger">Desativado</span></td>
+                            <td>
+                                <form action="{{ url_for('reativarOperadora', id=operadora.id ) }}" method="POST"
+                                    onsubmit="return confirm('Você deseja reativar essa operadora?');">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                    <button class="btn btn-outline-success w-100">Reativar</button>
+                                </form>
+                            </td>
+                            <td>
+                                <form action="{{ url_for('deletarOperadora', id=operadora.id ) }}" method="POST"
+                                    onsubmit="return confirm('Você deseja excluir definitivamente essa operadora?');">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                    <button class="btn btn-outline-danger w-100">Excluir</button>
+                                </form>
+                            </td>
+                        {% endif %}
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <div class="col-12 text-center m-2">
+            <span>Nenhuma operadora cadastrados</span>
+        </div>
+    {% endif %}
+    
+</main>
+
+{% endblock %}

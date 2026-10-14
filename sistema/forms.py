@@ -10,11 +10,7 @@ import uuid as uuid
 import os # gerenciamento de arquivos dentro do sistema
 
 from sistema import db
-from sistema.models import (
-    Funcionario, Salario, HistoricoBeneficio, Beneficio, Operadora,
-    HistoricoCargo, Cargo, Ponto, Departamento, Equipe, Filial,
-    Contrato, EmpresaTerceira
-)
+from sistema.models import *
 
 def hash(txt):
     hash_obj = hashlib.sha256(txt.encode('utf-8'))
@@ -90,7 +86,8 @@ class FuncionarioForm(FlaskForm):
         render_kw={"placeholder": "Clique no botão ao lado para gerar a senha"},
         validators=[DataRequired()])
     
-    confirmar_senha = StringField('Confirme a Senha', validators=[EqualTo('senha', message='As senhas devem ser iguais')])
+    confirmar_senha = StringField('Confirme a Senha', 
+        validators=[EqualTo('senha', message='As senhas devem ser iguais')])
     
     acesso = SelectField('Acesso*',
         choices=[('comum', 'Comum'), ('admin', 'Admin')], 
@@ -107,6 +104,11 @@ class FuncionarioForm(FlaskForm):
 
     contrato_id = SelectField('Contrato*', coerce=int, validators=[DataRequired()])    
 
+    hora_inicio = TimeField('Início do Expediente', validators=[DataRequired()])
+
+    tipo_contrato = SelectField('Tipo*',
+        choices=[('CLT', 'CLT'), ('PJ', 'PJ')])
+
     departamento_id = SelectField('Departamento*', coerce=int, validators=[DataRequired()])
 
     filial_id = SelectField('Filial*', coerce=int, validators=[DataRequired()])
@@ -117,12 +119,29 @@ class FuncionarioForm(FlaskForm):
     
     # -- SALÁRIO --
 
-    valor_bruto = DecimalField('Valor Bruto*', render_kw={"placeholder": "1621,00"}, validators=[DataRequired()])
-    desconto_irpf = DecimalField('IRPF*', render_kw={"placeholder": "Ex: 2%"}, validators=[DataRequired()])
-    desconto_inss = DecimalField('INSS*', render_kw={"placeholder": "Ex: 7,5%"}, validators=[DataRequired()])
-    desconto_vt = DecimalField('Vale Transporte*', render_kw={"placeholder": "Ex: 6%"}, validators=[DataRequired()])
-    desconto_va_vr = DecimalField('VA/VR', render_kw={"placeholder": "Ex: 5%"}, validators=[Optional()])
-    valor_liquido = DecimalField('Valor Líquido*', render_kw={"placeholder": "Informe os valores acima para calcular", "readonly" : "True"}, validators=[DataRequired()])
+    valor_bruto = DecimalField('Valor Bruto*', 
+        render_kw={"placeholder": "1621,00"}, 
+        validators=[DataRequired()])
+    
+    desconto_irpf = DecimalField('IRPF*', 
+        render_kw={"placeholder": "Ex: 2%"}, 
+        validators=[DataRequired()])
+    
+    desconto_inss = DecimalField('INSS*', 
+        render_kw={"placeholder": "Ex: 7,5%"}, 
+        validators=[DataRequired()])
+    
+    desconto_vt = DecimalField('Vale Transporte*', 
+        render_kw={"placeholder": "Ex: 6%"}, 
+        validators=[DataRequired()])
+    
+    desconto_va_vr = DecimalField('VA/VR', 
+        render_kw={"placeholder": "Ex: 5%"}, 
+        validators=[Optional()])
+    
+    valor_liquido = DecimalField('Valor Líquido*', 
+        render_kw={"placeholder": "Informe os valores acima para calcular", "readonly" : "True"}, 
+        validators=[DataRequired()])
     
 
     submit = SubmitField('Criar Funcionário')

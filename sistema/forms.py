@@ -201,7 +201,6 @@ class FuncionarioForm(FlaskForm):
             acesso=self.acesso.data,
             data_admissao=self.data_admissao.data,
             gestor_id=self.gestor_id.data if self.gestor_id.data != 0 else None,
-            contrato_id=self.contrato_id.data,
             departamento_id=self.departamento_id.data,
             filial_id=self.filial_id.data,
             equipe_id=self.equipe_id.data,
@@ -231,6 +230,9 @@ class FuncionarioForm(FlaskForm):
             cargo_id = self.cargo_id.data,
             funcionario_id = funcionario.id,
             salario_id = salario.id,
+            hora_inicio = self.hora_inicio.data,
+            hora_fim = self.hora_fim.data,
+            tipo = self.tipo.data,
             data_criacao = date.today(),
             data_inicio = self.data_admissao.data,
             ativo = True

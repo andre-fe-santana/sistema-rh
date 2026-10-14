@@ -1,4 +1,4 @@
-<nav class="navbar navbar-expand-lg bg-primary fixed-top" data-bs-theme="dark">
+<nav class="navbar navbar-expand-lg bg-primary" data-bs-theme="dark">
     <div class="container-fluid">
         <!-- Brand dinâmico baseado na autenticação -->
         <a class="navbar-brand" href="{{ url_for('home' if current_user.is_authenticated else 'homepage') }}">Sistema
@@ -51,11 +51,13 @@
                 <li class="nav-item dropdown dropstart">
                     <a class="navbar-link nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"
                         aria-expanded="false">
-                        Olá, {{ current_user.nome_completo.split(' ', 1)[0] }}!
+                        <span class="mr-2">Olá, {{ current_user.nome_completo.split(' ', 1)[0] }}!</span>
+                        <span>
+                            <img src="{{ url_for('static', filename='img/imagens-perfil/'+current_user.foto_perfil ) }}" style="width: 2rem;" alt="Foto do Usuário">
+                        </span>
                     </a>
                     <ul class="dropdown-menu">
                         <li><a class="dropdown-item" href="{{ url_for('meuPerfil') }}">Meu Perfil</a></li>
-                        <li><a class="dropdown-item" href="#">Configurações</a></li>
                         <li>
                             <hr class="dropdown-divider">
                         </li>

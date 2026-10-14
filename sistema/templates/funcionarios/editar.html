@@ -25,6 +25,11 @@
             {% endif %}
 
             <div class="row mb-3 g-3">
+                <div class="d-flex justify-content-center align-items-center">
+                    <img src="{{ url_for('static', filename='img/imagens-perfil/'+funcionario.foto_perfil ) }}" alt="Foto de Perfil" style="width: 12rem;">
+                </div>
+            </div>
+            <div class="row mb-3 g-3">
                 <fieldset>
                     <legend>Informações Gerais</legend>
                     <div class="row">

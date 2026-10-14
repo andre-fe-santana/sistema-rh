@@ -151,9 +151,15 @@ class FuncionarioForm(FlaskForm):
         # UUID - Cria uma chave unica para o nome do arquivo para evitar duplicidade de nome de arquivo de usuarios
         nome_imagem = str(uuid.uuid1())+ "_" + arquivo_imagem # Concatena o ID com o nome do arquivo
 
-        # Salvando imagens
+
+
+        # cria o caminho do arquivo
+        caminho_pasta = os.path.join(current_app.root_path, 'static', 'img', 'imagens-perfil')
+        os.makedirs(caminho_pasta, exist_ok=True)
+        caminho_completo = os.path.join(caminho_pasta, nome_imagem)
+
         imagem = self.foto_perfil.data
-        imagem.save(os.path.join(current_app.config['UPLOAD_FOLDER'], nome_imagem))
+        imagem.save(caminho_completo)
 
         funcionario = Funcionario(            
             foto_perfil=nome_imagem,
@@ -191,11 +197,10 @@ class FuncionarioForm(FlaskForm):
             desconto_irpf = self.desconto_irpf.data,
             desconto_inss = self.desconto_inss.data,
             desconto_vt = self.desconto_vt.data,
-            desconto_va_vr = self.desconto_va_vr.data,
+            desconto_va_vr = self.desconto_va_vr.data if self.desconto_va_vr.data != 0 else None,
             valor_liquido = self.valor_liquido.data,
             data_inicio = self.data_admissao.data,
             data_criacao = date.today(),
-            ativo = True,
         )
 
         db.session.add(salario)
@@ -219,7 +224,7 @@ class FuncionarioForm(FlaskForm):
 
 class EditarFuncionarioForm(FlaskForm):
     
-    foto_perfil = FileField('Foto de Perfil', render_kw={'placeholder':'Foto de Perfil'})
+    foto_perfil = FileField('Nova Foto de Perfil', render_kw={'placeholder':'Foto de Perfil'})
     nome_completo = StringField('Nome Completo*', validators=[DataRequired(), Length(min=3)])
     cpf = StringField('CPF*', render_kw={'readonly': True})  # CPF travado para edição
 

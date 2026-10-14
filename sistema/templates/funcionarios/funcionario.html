@@ -5,8 +5,8 @@
     <main class="container-fluid">
         <div class="container-fluid">
             <div class="row">
-                <div class="col-4">
-                    <img src="{{ url_for('static', filename='img/imagens-perfil/'+funcionario.foto_perfil ) }}" alt="Foto do Funcionario" style="width: 8 rem;">
+                <div class="col-2">
+                    <img src="{{ url_for('static', filename='img/imagens-perfil/'+funcionario.foto_perfil ) }}" alt="Foto do Funcionario" style="width: 8rem;">
                 </div>
                 <div class="col-6">
                     <h1>{{funcionario.nome_completo}}</h1>
@@ -54,7 +54,7 @@
                     <div class="col-2">
                             <div class="card">
                                 
-                                <img src="{{ url_for('static' , filename='img/imagens-perfil/default.png') }}" class="card-img" alt="Foto do Perfil">
+                            <img src="{{ url_for('static', filename='img/imagens-perfil/' + membro.Funcionario.foto_perfil ) }}" class="card-img">
 
                                 <div class="card-body">
                                     <h5 class="card-title">{{membro.Funcionario.nome_completo}}</h5>

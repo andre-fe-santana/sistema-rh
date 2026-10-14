@@ -5,7 +5,10 @@
     <main class="container-fluid">
         <div class="container-fluid">
             <div class="row">
-                <div class="col-8">
+                <div class="col-4">
+                    <img src="{{ url_for('static', filename='img/imagens-perfil/'+funcionario.foto_perfil ) }}" alt="Foto do Funcionario" style="width: 8 rem;">
+                </div>
+                <div class="col-6">
                     <h1>{{funcionario.nome_completo}}</h1>
                 </div>
                 

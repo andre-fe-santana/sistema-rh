@@ -11,7 +11,7 @@
         
         <hr>
         
-        <form method="post" class="col-8">
+        <form method="post" class="col-8" enctype="multipart/form-data">
             {{ form.csrf_token }}
 
             {% if form.errors %}
@@ -27,6 +27,12 @@
             <div class="row mb-3 g-3">
                 <fieldset>
                     <legend>Informações Gerais</legend>
+                    <div class="row">
+                        <div class="col">
+                            {{ form.foto_perfil.label(class="form-label") }}
+                            {{ form.foto_perfil(class="form-control") }}
+                        </div>
+                    </div>
                     <div class="row">
                         <div class="col">
                             {{ form.nome_completo.label(class="form-label") }}

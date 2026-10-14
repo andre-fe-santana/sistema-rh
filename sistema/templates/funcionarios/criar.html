@@ -29,6 +29,12 @@
                     <legend>Informações Gerais</legend>
                     <div class="row">
                         <div class="col">
+                            {{ form.foto_perfil.label(class="form-label") }}
+                            {{ form.foto_perfil(class="form-control") }}
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col">
                             {{ form.nome_completo.label(class="form-label") }}
                             {{ form.nome_completo(class="form-control") }}
                         </div>

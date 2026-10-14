@@ -1,5 +1,5 @@
 from flask_wtf import FlaskForm
-from wtforms import StringField, IntegerField, DecimalField, DateField, SelectField, PasswordField, SubmitField, TelField, TimeField
+from wtforms import StringField, IntegerField, DecimalField, DateField, SelectField, PasswordField, SubmitField, TelField, TimeField, FileField
 from wtforms.validators import DataRequired, Email, Length, NumberRange, Optional, EqualTo
 from datetime import date, datetime
 import random
@@ -20,6 +20,9 @@ def hash(txt):
 # --- FUNCIONÁRIO ---
 
 class FuncionarioForm(FlaskForm):
+
+    foto_perfil = FileField('Foto de Perfil',
+        render_kw={'placeholder':'Foto de Perfil'})
 
     nome_completo = StringField('Nome Completo*', 
         render_kw={"placeholder": "Insira o nome completo do funcionário"},

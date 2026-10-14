@@ -141,6 +141,21 @@ def minhaEquipe():
 
     return render_template('usuarios/minha-equipe.html', equipe=equipe, **context)
 
+@app.route('/dashboard')
+@login_required
+def dashboard():
+
+    if current_user.acesso != "admin":
+        abort(403, "Você não tem acesso a essa página")
+
+    context = {
+
+        'titulo': 'Dashboard'
+
+    }
+
+    return render_template('graficos.html', **context)
+
 @app.errorhandler(404)
 def error404(e):
 

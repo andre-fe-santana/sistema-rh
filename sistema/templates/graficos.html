@@ -1,138 +1,135 @@
-<!doctype html>
-<html lang="pt-br">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Dashboard</title>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <link rel="stylesheet" href="../static/css/graficos.css" />
-  </head>
-  <body>
-    <div class="cards">
-      <div class="card turnover">
-        <div class="card-kpi">
-          <span class="valor">{{ turnover }}%</span>
-          <p class="rotulo">Turnover</p>
-           
-          <script>
-            (() => {
-              const turnover = ((3 + 2) / 2 / 100) * 100;
-              document.querySelector(".valor").textContent =
-                `Turnover: ${turnover.toFixed(2)}%`;
-            })();
-          </script>
-        </div>
-      </div>
+{% extends '.partials/base.html' %}
 
-      <div class="card func">
-        <div class="card-kpi">
-          <span class="valor">549</span>
-          <p class="rotulo">Funcionários</p>
-        </div>
-      </div>
+{% block content %}
 
-      <div class="card folha">
-        <div class="card-kpi">
-          <span class="valor">607,9 mil</span>
-          <p class="rotulo">Folha Salarial</p>
-        </div>
-      </div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/graficos.css') }}" />
 
-      <div class="card linhas">
-        <h3 class="chart-title">Contratações x Demissões</h3>
-        <div class="chart-area"><canvas id="lineChart"></canvas></div>
-        <script>
-          (() => {
-            new Chart(document.getElementById("lineChart"), {
-              type: "line",
-              data: {
-                labels: ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul"],
-                datasets: [
-                  {
-                    label: "Contratações",
-                    data: [3, 2, 4, 3, 2, 4, 2],
-                    borderColor: "#1d3557",
-                    tension: 0.1,
-                  },
-                  {
-                    label: "Demissões",
-                    data: [0, 3, 0, 0, 0, 2, 0],
-                    borderColor: "#e5989b",
-                    tension: 0.1,
-                  },
-                ],
-              },
-              options: { maintainAspectRatio: false },
-            });
-          })();
-        </script>
-      </div>
-
-      <div class="card contratos">
-        <h3 class="chart-title">Contratos</h3>
-        <div class="chart-area"><canvas id="myChart"></canvas></div>
-        <script>
-          (() => {
-            new Chart(document.getElementById("myChart"), {
-              type: "pie",
-              data: {
-                labels: ["CLT", "PJ", "TERCEIROS"],
-                datasets: [
-                  {
-                    data: [150, 70, 20],
-                    backgroundColor: ["#c1121f", "#1d3557", "#e5989b"],
-                  },
-                ],
-              },
-              options: { maintainAspectRatio: false },
-            });
-          })();
-        </script>
-      </div>
-
-      <div class="card departamentos">
-        <h3 class="chart-title">Departamentos</h3>
-        <div class="chart-area"><canvas id="DeparChart"></canvas></div>
-        <script>
-          (() => {
-            new Chart(document.getElementById("DeparChart"), {
-              type: "bar",
-              data: {
-                labels: [
-                  "Administrativo",
-                  "RH",
-                  "Financeiro",
-                  "Comercial",
-                  "Marketing",
-                  "Operações",
-                  "Logística",
-                  "TI",
-                ],
-                datasets: [
-                  {
-                    data: [150, 70, 20, 50, 30, 40, 10, 15],
-                    backgroundColor: [
-                      "#c1121f",
-                      "#1d3557",
-                      "#e5989b",
-                      "#f4a261",
-                      "#2a9d8f",
-                      "#264653",
-                      "#e76f51",
-                      "#8d99ae",
-                    ],
-                  },
-                ],
-              },
-              options: {
-                maintainAspectRatio: false,
-                plugins: { legend: { display: false } },
-                scales: { y: { beginAtZero: true } },
-              },
-            });
-          })();
-        </script>
-      </div>
+<div class="cards p-5">
+  <div class="card turnover">
+    <div class="card-kpi">
+      <span class="valor">{{ turnover }}%</span>
+      <p class="rotulo">Turnover</p>
+       
+      <script>
+        (() => {
+          const turnover = ((3 + 2) / 2 / 100) * 100;
+          document.querySelector(".valor").textContent =
+            `${turnover.toFixed(2)}%`;
+        })();
+      </script>
     </div>
-  </body>
-</html>
+  </div>
+
+  <div class="card func">
+    <div class="card-kpi">
+      <span class="valor">549</span>
+      <p class="rotulo">Funcionários</p>
+    </div>
+  </div>
+
+  <div class="card folha">
+    <div class="card-kpi">
+      <span class="valor">607,9 mil</span>
+      <p class="rotulo">Folha Salarial</p>
+    </div>
+  </div>
+
+  <div class="card linhas">
+    <h3 class="chart-title">Contratações x Demissões</h3>
+    <div class="chart-area"><canvas id="lineChart"></canvas></div>
+    <script>
+      (() => {
+        new Chart(document.getElementById("lineChart"), {
+          type: "line",
+          data: {
+            labels: ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul"],
+            datasets: [
+              {
+                label: "Contratações",
+                data: [3, 2, 4, 3, 2, 4, 2],
+                borderColor: "#1d3557",
+                tension: 0.1,
+              },
+              {
+                label: "Demissões",
+                data: [0, 3, 0, 0, 0, 2, 0],
+                borderColor: "#e5989b",
+                tension: 0.1,
+              },
+            ],
+          },
+          options: { maintainAspectRatio: false },
+        });
+      })();
+    </script>
+  </div>
+
+  <div class="card contratos">
+    <h3 class="chart-title">Contratos</h3>
+    <div class="chart-area"><canvas id="myChart"></canvas></div>
+    <script>
+      (() => {
+        new Chart(document.getElementById("myChart"), {
+          type: "pie",
+          data: {
+            labels: ["CLT", "PJ", "TERCEIROS"],
+            datasets: [
+              {
+                data: [150, 70, 20],
+                backgroundColor: ["#c1121f", "#1d3557", "#e5989b"],
+              },
+            ],
+          },
+          options: { maintainAspectRatio: false },
+        });
+      })();
+    </script>
+  </div>
+
+  <div class="card departamentos">
+    <h3 class="chart-title">Departamentos</h3>
+    <div class="chart-area"><canvas id="DeparChart"></canvas></div>
+    <script>
+      (() => {
+        new Chart(document.getElementById("DeparChart"), {
+          type: "bar",
+          data: {
+            labels: [
+              "Administrativo",
+              "RH",
+              "Financeiro",
+              "Comercial",
+              "Marketing",
+              "Operações",
+              "Logística",
+              "TI",
+            ],
+            datasets: [
+              {
+                data: [150, 70, 20, 50, 30, 40, 10, 15],
+                backgroundColor: [
+                  "#c1121f",
+                  "#1d3557",
+                  "#e5989b",
+                  "#f4a261",
+                  "#2a9d8f",
+                  "#264653",
+                  "#e76f51",
+                  "#8d99ae",
+                ],
+              },
+            ],
+          },
+          options: {
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true } },
+          },
+        });
+      })();
+    </script>
+  </div>
+</div>
+
+{% endblock %}

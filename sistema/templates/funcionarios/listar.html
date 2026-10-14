@@ -16,7 +16,7 @@
             </form>
 
             <a class="col-sm-2" href="{{url_for('criarFuncionario')}}">
-                <button class="btn btn-primary">+ Novo Funcionário</button>
+                <button class="btn btn-primary w-100">+ Novo Funcionário</button>
             </a>
         </div>
 
@@ -28,7 +28,8 @@
             <table class="table table-hover table-sm align-middle">
                 <thead class="table-primary">
                     <th scope="col">Matrícula</th>
-                    <th scope="col">Nome Completo</th>
+                    <th class="col">Foto</th>
+                    <th scope="col">Funcionario</th>
                     <th scope="col">Email</th>
                     <th scope="col">Equipe</th>
                     <th scope="col">Data de Admissão</th>
@@ -42,6 +43,10 @@
                     {% for funcionario in funcionarios %}
                     <tr>
                         <td>{{funcionario.matricula}}</td>
+                        <td>
+                            <img src="{{ url_for('static', filename='img/imagens-perfil/' + funcionario.foto_perfil ) }}" style="width: 3rem;"
+                            alt="">
+                        </td>   
                         <td>
                             <a href="{{ url_for('funcionario', id=funcionario.id ) }}">
                                 {{funcionario.nome_completo}}

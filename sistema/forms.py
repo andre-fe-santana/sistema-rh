@@ -4,6 +4,9 @@ from wtforms.validators import DataRequired, Email, Length, NumberRange, Optiona
 from datetime import date, datetime
 import random
 import hashlib
+from werkzeug.utils import secure_filename # criptografa o nome do arquivo para o banco de dados
+import uuid as uuid
+import os # gerenciamento de arquivos dentro do sistema
 
 from sistema import db
 from sistema.models import (
@@ -142,7 +145,13 @@ class FuncionarioForm(FlaskForm):
 
     def save(self):
 
-        funcionario = Funcionario(
+        # Transforme a imagem em um string de caminho
+        arquivo_imagem = secure_filename(self.foto_perfil.data)
+        # UUID - Cria uma chave unica para o nome do arquivo para evitar duplicidade de nome de arquivo de usuarios
+        nome_imagem = str(uuid.uuid1())+ "_" + arquivo_imagem # Concatena o ID com o nome do arquivo
+
+        funcionario = Funcionario(            
+            foto_perfil=nome_imagem,
             nome_completo=self.nome_completo.data,
             genero=self.genero.data,
             raca=self.raca.data,
@@ -204,6 +213,8 @@ class FuncionarioForm(FlaskForm):
 # -- (EDITAR) FORMULÁRIO
 
 class EditarFuncionarioForm(FlaskForm):
+    
+    foto_perfil = FileField('Foto de Perfil', render_kw={'placeholder':'Foto de Perfil'})
     nome_completo = StringField('Nome Completo*', validators=[DataRequired(), Length(min=3)])
     cpf = StringField('CPF*', render_kw={'readonly': True})  # CPF travado para edição
 

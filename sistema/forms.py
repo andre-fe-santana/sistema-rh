@@ -102,12 +102,13 @@ class FuncionarioForm(FlaskForm):
 
     gestor_id = SelectField('Gestor Direto', coerce=int, validators=[Optional()])
 
-    contrato_id = SelectField('Contrato*', coerce=int, validators=[DataRequired()])    
+    hora_inicio = TimeField('Início do Expediente*', validators=[DataRequired()])
+    
+    hora_fim = TimeField('Término do Expediente*', validators=[DataRequired()])
 
-    hora_inicio = TimeField('Início do Expediente', validators=[DataRequired()])
-
-    tipo_contrato = SelectField('Tipo*',
-        choices=[('CLT', 'CLT'), ('PJ', 'PJ')])
+    tipo_contrato = SelectField('Tipo*', choices=[('CLT', 'CLT'), ('PJ', 'PJ')], validators=[DataRequired()])
+    
+    empresa_terceira = SelectField('Empresa Terceira', coerce=int)
 
     departamento_id = SelectField('Departamento*', coerce=int, validators=[DataRequired()])
 
@@ -151,9 +152,9 @@ class FuncionarioForm(FlaskForm):
     def __init__(self, *args, **kwargs):
         super(FuncionarioForm, self).__init__(*args, **kwargs)
 
-        self.gestor_id.choices = [(0, 'Nenhum (Topo do Organograma)')] + [(g.id, g.nome_completo) for g in Funcionario.query.filter_by(ativo=True).all()]
+        self.gestor_id.choices = [(0, 'Nenhum (Gestor)')] + [(g.id, g.nome_completo) for g in Funcionario.query.filter_by(ativo=True).all()]
         
-        self.contrato_id.choices = [(c.id, f"[{c.tipo}] {c.hora_inicio.strftime('%H:%M')} - {c.hora_fim.strftime('%H:%M')}") for c in Contrato.query.filter_by(ativo=True).all()]
+        self.empresa_terceira.choices= [(0, 'Selecione a empresa')] + [(e.id, e.nome) for e in EmpresaTerceira.query.filter_by(ativo=True).all()]
 
         self.departamento_id.choices = [(d.id, d.nome) for d in Departamento.query.filter_by(ativo=True).all()]
         

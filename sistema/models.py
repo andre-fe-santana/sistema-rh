@@ -22,7 +22,6 @@ class Funcionario(UserMixin, db.Model):
     cidade = db.Column(db.String(100))
     estado = db.Column(db.String(2))
 
-
     telfixo = db.Column(db.String(13))
     celular = db.Column(db.String(17), nullable=False)
 
@@ -35,12 +34,17 @@ class Funcionario(UserMixin, db.Model):
     data_desligamento = db.Column(db.Date)
 
     gestor_id = db.Column(db.Integer, db.ForeignKey('funcionario.id'), nullable=True)
-    contrato_id = db.Column(db.Integer, db.ForeignKey('contrato.id'), nullable=True)
     departamento_id = db.Column(db.Integer, db.ForeignKey('departamento.id'), nullable=True)
     filial_id = db.Column(db.Integer, db.ForeignKey('filial.id'), nullable=True)
     equipe_id = db.Column(db.Integer, db.ForeignKey('equipe.id'), nullable=True)
 
     ativo = db.Column(db.Boolean(), nullable=False)
+
+    gestor = db.relationship(
+        'Funcionario', 
+        remote_side=[id], 
+        backref=db.backref('subordinados', lazy=True)
+    )
 
 
 # --- SALARIO ---
@@ -106,10 +110,13 @@ class HistoricoCargo(db.Model):
     __tablename__ = 'historico_cargo'
 
     id = db.Column(db.Integer, primary_key=True)
+    hora_inicio = db.Column(db.Time, nullable=False)
+    hora_fim = db.Column(db.Time, nullable=False)
+    tipo = db.Column(db.String(50), nullable=False)
     cargo_id = db.Column(db.Integer, db.ForeignKey('cargo.id'), nullable=False)
     funcionario_id = db.Column(db.Integer, db.ForeignKey('funcionario.id'), nullable=False)
     salario_id = db.Column(db.Integer, db.ForeignKey('salario.id'))
-
+    terceira_id = db.Column(db.Integer, db.ForeignKey('empresa_terceira.id'))
 
     data_criacao = db.Column(db.Date, nullable=False, default=date.today)
     data_inicio = db.Column(db.Date, nullable=False, default=date.today)
@@ -130,6 +137,23 @@ class Cargo(db.Model):
     titulo = db.Column(db.String(120), nullable=False)
     data_criacao = db.Column(db.Date, nullable=False, default=date.today)
     ativo = db.Column(db.Boolean(), nullable=False) 
+
+
+class EmpresaTerceira(db.Model):
+    __tablename__ = 'empresa_terceira'
+
+    id = db.Column(db.Integer, primary_key=True)
+    nome = db.Column(db.String(120), nullable=False)
+    cnpj = db.Column(db.String(18), nullable=False)
+    email = db.Column(db.String(200), nullable=False)
+    telfixo = db.Column(db.String(13), nullable=False)
+    celular = db.Column(db.String(17), nullable=False)
+    data_criacao = db.Column(db.Date, nullable=False, default=date.today)
+    ativo = db.Column(db.Boolean, nullable=False, default=True)
+    
+    historico = db.relationship('HistoricoCargo', backref='empresa_terceira', lazy=True)
+
+
 
 # --- PONTO ---
 
@@ -194,39 +218,4 @@ class Filial(db.Model):
     data_criacao = db.Column(db.Date, nullable=False, default=date.today)
 
     funcionarios = db.relationship('Funcionario', backref='filial', lazy=True)
-
-
-# --- CONTRATO ---
-class Contrato(db.Model):
-    __tablename__ = 'contrato'
-
-    id = db.Column(db.Integer, primary_key=True)
-    
-    hora_inicio = db.Column(db.Time, nullable=False)
-    hora_fim = db.Column(db.Time, nullable=False)
-    
-    tipo = db.Column(db.String(50), nullable=False)
-
-    data_criacao = db.Column(db.Date, nullable=False, default=date.today)
-    ativo = db.Column(db.Boolean(), nullable=False)
-    
-    empresaterceira_id = db.Column(db.Integer, db.ForeignKey('empresa_terceira.id'))
-
-    funcionarios = db.relationship('Funcionario', backref='contrato', lazy=True)
-
-
-class EmpresaTerceira(db.Model):
-    __tablename__ = 'empresa_terceira'
-
-    id = db.Column(db.Integer, primary_key=True)
-    nome = db.Column(db.String(120), nullable=False)
-    cnpj = db.Column(db.String(18), nullable=False)
-    email = db.Column(db.String(200), nullable=False)
-    telfixo = db.Column(db.String(13), nullable=False)
-    celular = db.Column(db.String(17), nullable=False)
-    data_criacao = db.Column(db.Date, nullable=False, default=date.today)
-    ativo = db.Column(db.Boolean, nullable=False, default=True)
-    
-    contratos = db.relationship('Contrato', backref='empresa_terceira', lazy=True)
-
 

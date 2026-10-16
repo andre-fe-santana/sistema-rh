@@ -52,6 +52,7 @@
                     <thead class="table-primary">
                         <th>Titulo</th>
                         <th>Criado em</th>
+                        <th>Líder</th>
                         <th>Total de Membros</th>
                         <th colspan="2">Ações</th>
                     </thead>
@@ -60,6 +61,7 @@
                         <tr>
                             <td>{{ equipe.titulo }}</td>
                             <td>{{ equipe.data_criacao.strftime("%d/%m/%Y") }}</td>
+                            <td> {{equipe.lider.nome_completo}} </td>
                             <td>{{ equipe.funcionarios | count}}</td>
             
                             {% if equipe.ativo == True %}

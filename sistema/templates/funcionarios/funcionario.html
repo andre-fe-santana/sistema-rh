@@ -17,13 +17,19 @@
                             <span><strong>Local:</strong> {{ funcionario.filial.titulo }}</span>
                         </div>
                         <div class="col">
-                            <span><strong>Data de Admissão:</strong> {{ funcionario.data_admissao.strftime("%d/%m/%Y") }}</span>
+                            <span>
+                                <strong>Data de Admissão:</strong> {{ funcionario.data_admissao.strftime("%d/%m/%Y") }}
+                            </span>
                         </div>
                         <div class="col">
-                            <span><strong>Departamento:</strong> {{ funcionario.departamento.nome }}</span>
+                            <span>
+                                <strong>Departamento:</strong> {{ funcionario.departamento.nome }}
+                            </span>
                         </div>
                         <div class="col">
-                            <span><strong>Equipe:</strong> {{ funcionario.equipe.titulo }}</span>
+                            <span>
+                                <strong>Equipe:</strong> {{ funcionario.equipe.titulo }}
+                            </span>
                         </div>
                     </div>
                     <div class="row py-2">

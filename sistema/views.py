@@ -4,7 +4,7 @@ from sistema.forms import *
 from sistema.models import *
 from datetime import datetime, time
 
-from sqlalchemy import func
+from sqlalchemy import func, text
 
 from flask_login import LoginManager, login_user, login_required, logout_user, current_user
 
@@ -30,6 +30,7 @@ def homepage():
 
 @app.route("/login", methods=['GET', 'POST'])
 def login():
+
     context = {
 
         'titulo': 'Bem-vindo!',
@@ -229,17 +230,27 @@ def funcionario(id):
         HistoricoBeneficio.funcionario_id == id, # Puxa os beneficios da funcionario escolhido 
     ).all()
 
+    cargo_atual = db.session.query(Funcionario, Cargo, HistoricoCargo, Salario)\
+        .join(HistoricoCargo, HistoricoCargo.funcionario_id == Funcionario.id)\
+        .join(Cargo, Cargo.id == HistoricoCargo.cargo_id)\
+        .join(Salario, Salario.id == HistoricoCargo.salario_id)\
+        .filter(
+            Funcionario.ativo == True,
+            Funcionario.id == funcionario.id,
+        ).order_by(
+            HistoricoCargo.ativo.desc()
+        ).first()
+
     carreira = db.session.query(Funcionario, Cargo, HistoricoCargo, Salario)\
         .join(HistoricoCargo, HistoricoCargo.funcionario_id == Funcionario.id)\
         .join(Cargo, Cargo.id == HistoricoCargo.cargo_id)\
         .join(Salario, Salario.id == HistoricoCargo.salario_id)\
         .filter(
-            Funcionario.ativo == True, # Verifica se os colegas estão na equipe
-            Funcionario.id == funcionario.id, # Verifica se não é o próprio perfil
+            Funcionario.ativo == True,
+            Funcionario.id == funcionario.id,
         ).order_by(
             HistoricoCargo.ativo.desc()
         ).all()
-
 
     membros = db.session.query(Funcionario, Cargo)\
         .join(HistoricoCargo, HistoricoCargo.funcionario_id == Funcionario.id)\
@@ -250,13 +261,14 @@ def funcionario(id):
             Funcionario.id != funcionario.id, # Verifica se não é o próprio perfil
             HistoricoCargo.ativo == True # Verifica se é o cargo atual da pessoa
         ).all()
-    
+
     context = {
         'titulo': (funcionario.nome_completo).split(' ', 1)[0], # Separa o nome completo por espaços e pega o primeiro elemento
         'funcionario': funcionario,
         'beneficios': beneficios,
         'membros': membros, 
         'carreira': carreira,
+        'cargo_atual': cargo_atual,
     }
 
     return render_template('funcionarios/funcionario.html', **context)
@@ -360,7 +372,7 @@ def editarFuncionario(id):
 
         # Atualizando FKs
         funcionario.gestor_id = form.gestor_id.data if form.gestor_id.data != 0 else None
-        funcionario.contrato_id = form.contrato_id.data
+        # funcionario.contrato_id = form.contrato_id.data
         funcionario.departamento_id = form.departamento_id.data
         funcionario.equipe_id = form.equipe_id.data
         funcionario.filial_id = form.filial_id.data
@@ -1120,44 +1132,10 @@ def cargos():
 
     return render_template('cargos/cargos.html', **context)
 
-# -- CONTRATOS --
-
-@app.route('/contratos', methods=['GET', 'POST'])
-@login_required
-def contratos():
-
-    # CADASTRO
-
-    form = ContratoForm()
-
-    if form.validate_on_submit():
-            form.save()
-
-            return redirect(url_for('contratos'))
-
-    else:
-        print(form.errors)
-
-    # CONSULTA
-
-    contratos = Contrato.query.order_by('id').all()
-
-    context = {
-        'titulo': 'Contratos',
-        'contratos': contratos,
-        'form': form
-    }
-
-    return render_template('contratos/contratos.html', **context)
-
 # ------------------------------------------
 
 @app.route('/deletar', methods=["GET", "POST"])
 @login_required
 def deletarEmergencial():
 
-    try:
-        db.session.query(HistoricoCargo).delete()
-        db.session.commit()
-    except:
-        db.session.rollback()
+    pass

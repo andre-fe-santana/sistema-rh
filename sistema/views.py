@@ -145,16 +145,121 @@ def dashboard():
     if current_user.acesso != "admin":
         abort(403, "Você não tem acesso a essa página")
 
-    #TODO - Card de Turnover
-    #TODO - Total de Funcionários (Ativos)
-    #TODO - Soma Total de Folha Salarial
+    # Total Funcionários
+
+    total_funcionarios = db.session.execute(
+        text('''
+        SELECT count(*) FROM funcionario
+        ''')
+    ).scalar()
+
+    funcionarios_ativos = db.session.execute(
+        text('''
+        SELECT count(*) FROM funcionario WHERE ativo = 1;
+        ''')
+    ).scalar()
+
+    funcionarios_desligados = db.session.execute(
+        text('''
+        SELECT count(*) FROM funcionario WHERE ativo = 0;
+        ''')
+    ).scalar()
+
+    # Turn Over
+
+    turnover = round((((funcionarios_ativos/funcionarios_desligados) / 2 ) / total_funcionarios) * 100, 2)
+
+    # Folha Salarial
+
+    folha_salarial = db.session.execute(
+        text('''
+            SELECT SUM(valor_bruto) FROM salario, historico_cargo WHERE salario.id = historico_cargo.salario_id AND historico_cargo.ativo = True
+        ''')
+    ).scalar()
+
+    # se a pesquisa resultar não retornar nada, o resultado vai ser 0
+    folha_salarial = folha_salarial or 0 
+
     #TODO - Chart de linha (Contratações e Demissões)
-    #TODO - Contratos (CLT, PJ e Terceiro)
-    #TODO - Total de Funcionarios (Ativos) por Departamento
+
+    admissoes_demissoes = db.session.execute(
+        text('''
+            WITH RECURSIVE meses(data) AS (
+            SELECT date('now', 'start of month', '-11 months')
+
+            UNION ALL
+
+            SELECT date(data, '+1 month')
+            FROM meses
+            WHERE data < date('now', 'start of month')
+            )
+            SELECT
+                strftime('%Y-%m', meses.data) AS mes,
+                (
+                    SELECT COUNT(*)
+                    FROM funcionario f
+                    WHERE f.data_admissao >= meses.data
+                    AND f.data_admissao < date(meses.data, '+1 month')
+                ) AS contratacoes,
+                (
+                    SELECT COUNT(*)
+                    FROM funcionario f
+                    WHERE f.data_desligamento >= meses.data
+                    AND f.data_desligamento < date(meses.data, '+1 month')
+                ) AS demissoes
+            FROM meses
+            ORDER BY meses.data;
+        ''')
+    ).fetchall()
+
+    meses = [linha[0] for linha in admissoes_demissoes]
+    admissoes = [linha[1] for linha in admissoes_demissoes]
+    desligamentos = [linha[2] for linha in admissoes_demissoes]
+    
+    # Contratos (CLT, PJ e Terceiro)
+
+    tipo_contrato = db.session.execute(
+        text('''
+            SELECT h.tipo, COUNT(h.id) AS total
+            FROM historico_cargo h
+            WHERE h.ativo = 1
+            GROUP BY h.tipo
+        ''')
+    ).fetchall() 
+
+    contrato_labels = [linha[0] for linha in tipo_contrato]
+    contrato_qtd = [linha[1] for linha in tipo_contrato]
+    
+    # Total de Funcionarios por Departamento
+
+    funcionarios_departamento = db.session.execute(
+        text('''
+            SELECT d.nome, COUNT(f.id) AS total
+            FROM departamento d
+            LEFT JOIN funcionario f
+                ON f.departamento_id = d.id
+            WHERE f.ativo = 1
+            GROUP BY d.id, d.nome
+            ORDER BY d.nome
+        ''')
+    ).fetchall()
+
+    departamento_labels = [linha[0] for linha in funcionarios_departamento]
+    departamento_qtd = [linha[1] for linha in funcionarios_departamento]
 
     context = {
 
         'titulo': 'Dashboard',
+        'ativos': funcionarios_ativos,
+        'turnover': turnover,
+        'folha_salarial': folha_salarial,
+        'departamento_labels': departamento_labels,
+        'departamento_qtd': departamento_qtd,
+        'contrato_labels': contrato_labels,
+        'contrato_qtd': contrato_qtd,
+        'meses': meses,
+        'admissoes': admissoes,
+        'desligamentos': desligamentos,
 
     }
 

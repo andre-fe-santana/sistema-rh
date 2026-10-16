@@ -102,12 +102,13 @@ class FuncionarioForm(FlaskForm):
 
     gestor_id = SelectField('Gestor Direto', coerce=int, validators=[Optional()])
 
-    contrato_id = SelectField('Contrato*', coerce=int, validators=[DataRequired()])    
+    hora_inicio = TimeField('Início do Expediente*', validators=[DataRequired()])
+    
+    hora_fim = TimeField('Término do Expediente*', validators=[DataRequired()])
 
-    hora_inicio = TimeField('Início do Expediente', validators=[DataRequired()])
-
-    tipo_contrato = SelectField('Tipo*',
-        choices=[('CLT', 'CLT'), ('PJ', 'PJ')])
+    tipo_contrato = SelectField('Tipo*', choices=[('CLT', 'CLT'), ('PJ', 'PJ')], validators=[DataRequired()])
+    
+    empresa_terceira = SelectField('Empresa Terceira', coerce=int)
 
     departamento_id = SelectField('Departamento*', coerce=int, validators=[DataRequired()])
 
@@ -151,9 +152,9 @@ class FuncionarioForm(FlaskForm):
     def __init__(self, *args, **kwargs):
         super(FuncionarioForm, self).__init__(*args, **kwargs)
 
-        self.gestor_id.choices = [(0, 'Nenhum (Topo do Organograma)')] + [(g.id, g.nome_completo) for g in Funcionario.query.filter_by(ativo=True).all()]
+        self.gestor_id.choices = [(0, 'Nenhum (Gestor)')] + [(g.id, g.nome_completo) for g in Funcionario.query.filter_by(ativo=True).all()]
         
-        self.contrato_id.choices = [(c.id, f"[{c.tipo}] {c.hora_inicio.strftime('%H:%M')} - {c.hora_fim.strftime('%H:%M')}") for c in Contrato.query.filter_by(ativo=True).all()]
+        self.empresa_terceira.choices= [(0, 'Selecione a empresa')] + [(e.id, e.nome) for e in EmpresaTerceira.query.filter_by(ativo=True).all()]
 
         self.departamento_id.choices = [(d.id, d.nome) for d in Departamento.query.filter_by(ativo=True).all()]
         
@@ -200,7 +201,6 @@ class FuncionarioForm(FlaskForm):
             acesso=self.acesso.data,
             data_admissao=self.data_admissao.data,
             gestor_id=self.gestor_id.data if self.gestor_id.data != 0 else None,
-            contrato_id=self.contrato_id.data,
             departamento_id=self.departamento_id.data,
             filial_id=self.filial_id.data,
             equipe_id=self.equipe_id.data,
@@ -230,6 +230,9 @@ class FuncionarioForm(FlaskForm):
             cargo_id = self.cargo_id.data,
             funcionario_id = funcionario.id,
             salario_id = salario.id,
+            hora_inicio = self.hora_inicio.data,
+            hora_fim = self.hora_fim.data,
+            tipo = self.tipo.data,
             data_criacao = date.today(),
             data_inicio = self.data_admissao.data,
             ativo = True
@@ -267,7 +270,6 @@ class EditarFuncionarioForm(FlaskForm):
     raca = SelectField('Raça*', choices=[('', '-- Raça --'), ('Branco', 'Branco'), ('Pardo', 'Pardo'), ('Preto', 'Preto'), ('Amarela', 'Amarela'), ('Indígena', 'Indígena')])
 
     gestor_id = SelectField('Gestor Direto', coerce=int, validators=[Optional()])
-    contrato_id = SelectField('Contrato*', coerce=int, validators=[DataRequired()])    
     departamento_id = SelectField('Departamento*', coerce=int, validators=[DataRequired()])
     filial_id = SelectField('Filial*', coerce=int, validators=[DataRequired()])
     equipe_id = SelectField('Equipe*', coerce=int, validators=[DataRequired()])
@@ -289,7 +291,6 @@ class EditarFuncionarioForm(FlaskForm):
         super(EditarFuncionarioForm, self).__init__(*args, **kwargs)
         self.cargo_id.choices = [(c.id, c.titulo) for c in Cargo.query.filter_by(ativo=True).all()]
         self.gestor_id.choices = [(0, 'Nenhum (Topo do Organograma)')] + [(g.id, g.nome_completo) for g in Funcionario.query.filter_by(ativo=True).all()]
-        self.contrato_id.choices = [(c.id, f"[{c.tipo}] {c.hora_inicio.strftime('%H:%M')} - {c.hora_fim.strftime('%H:%M')}") for c in Contrato.query.filter_by(ativo=True).all()]
         self.departamento_id.choices = [(d.id, d.nome) for d in Departamento.query.filter_by(ativo=True).all()]
         self.filial_id.choices = [(f.id, f.titulo) for f in Filial.query.filter_by(ativo=True).all()]
         self.equipe_id.choices = [(e.id, e.titulo) for e in Equipe.query.filter_by(ativo=True).all()]
@@ -522,49 +523,7 @@ class FilialForm(FlaskForm):
         db.session.add(filial)
         db.session.commit()
 
-
-# --- CONTRATO E TERCEIROS ---
-
-class ContratoForm(FlaskForm):
-
-    tipo = SelectField('Tipo de Contrato*', 
-        choices=[('CLT', 'CLT'), ('PJ', 'PJ'), ('Estágio', 'Estágio'), ('Terceirizado', 'Terceirizado')], 
-        validators=[DataRequired()])
-
-    data_inicio = DateField('Data de Início*', validators=[DataRequired()])
-    data_fim = DateField('Data de Término*', validators=[DataRequired()])
-
-    hora_inicio = TimeField('Início da Jornada*', validators=[DataRequired()])
-    hora_fim = TimeField('Fim de Jornada*', validators=[DataRequired()])
-    almoco_inicio = TimeField('Início do Almoço', validators=[Optional()])
-    almoco_fim = TimeField('Final do Almoço', validators=[Optional()])
-
-    empresaterceira_id = SelectField('Empresa Terceira (Opcional)', coerce=int, validators=[Optional()])
-
-    submit = SubmitField('Gerar Contrato')
-
-    def __init__(self, *args, **kwargs):
-        super(ContratoForm, self).__init__(*args, **kwargs)
-        self.empresaterceira_id.choices = [(0, 'Nenhuma (Contrato Interno)')] + [
-            (e.id, f"{e.nome} ({e.cnpj})") for e in EmpresaTerceira.query.filter_by(ativo=True).all()
-        ]
-
-    def save(self):
-        contrato = Contrato(
-            tipo=self.tipo.data,
-            data_inicio=self.data_inicio.data,
-            data_fim=self.data_fim.data,
-            hora_inicio=self.hora_inicio.data,
-            hora_fim=self.hora_fim.data,
-            almoco_inicio=self.almoco_inicio.data,
-            almoco_fim=self.almoco_fim.data,
-            empresaterceira_id=self.empresaterceira_id.data if self.empresaterceira_id.data != 0 else None,
-            data_criacao=date.today(),
-            ativo=True
-        )
-        db.session.add(contrato)
-        db.session.commit()
-
+# -- EMPRESA TERCEIRA --
 
 class EmpresaTerceiraForm(FlaskForm):
 

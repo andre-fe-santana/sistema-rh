@@ -147,13 +147,29 @@
 
             <div class="row mb-3 g-3 flex-column">
                 <fieldset>
-                    <legend>Ocupação</legend>
+                    <legend>Jornada</legend>
                     <div class="row">
                         <div class="col">
-                            {{form.contrato_id.label(class="form-label")}}
-                            {{ form.contrato_id(class="form-control") }}
+                            {{ form.tipo_contrato.label(class="form-label") }}
+                            {{ form.tipo_contrato(class="form-control") }}
+                        </div>
+                        <div class="col">
+                            {{ form.hora_inicio.label(class="form-label") }}
+                            {{ form.hora_inicio(class="form-control") }}
+                        </div>
+                        <div class="col">
+                            {{ form.hora_fim.label(class="form-label") }}
+                            {{ form.hora_fim(class="form-control") }}
                         </div>
                     </div>
+                </fieldset>
+            </div>
+
+            <hr>
+
+            <div class="row mb-3 g-3 flex-column">
+                <fieldset>
+                    <legend>Ocupação</legend>
                     <div class="row">
                         <div class="col">
                             {{form.departamento_id.label(class="form-label")}}
@@ -172,6 +188,10 @@
                         <div class="col">
                             {{form.cargo_id.label(class="form-label")}}
                             {{ form.cargo_id(class="form-control") }}
+                        </div>
+                        <div class="col">
+                            {{form.gestor_id.label(class="form-label")}}
+                            {{ form.gestor_id(class="form-control") }}
                         </div>
                     </div>
                 </fieldset>
@@ -214,13 +234,6 @@
                             {{ form.desconto_vt.label(class="form-label") }}
                             <div class="input-group">
                                 {{ form.desconto_vt(class="form-control", id="inputDescontoVT") }}
-                                <span class="input-group-text">%</span>
-                            </div>
-                        </div>
-                        <div class="col">
-                            {{ form.desconto_va_vr.label(class="form-label") }}
-                            <div class="input-group">
-                                {{ form.desconto_va_vr(class="form-control", id="inputDescontoVAVR") }}
                                 <span class="input-group-text">%</span>
                             </div>
                         </div>

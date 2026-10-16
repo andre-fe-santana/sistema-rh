@@ -2,79 +2,99 @@
     
     {% block content %}
     
-    <main class="container-fluid">
+    <main class="container-fluid p-5">
         <div class="container-fluid">
             <div class="row">
                 <div class="col-2">
-                    <img src="{{ url_for('static', filename='img/imagens-perfil/'+funcionario.foto_perfil ) }}" alt="Foto do Funcionario" style="width: 8rem;">
+                    <img src="{{ url_for('static', filename='img/imagens-perfil/'+funcionario.foto_perfil ) }}" alt="Foto do Funcionario" style="max-width: 100%;">
                 </div>
-                <div class="col-6">
-                    <h1>{{funcionario.nome_completo}}</h1>
-                </div>
-                
-                {% if current_user.acesso == "admin" %}
-                    <div class="col-2">
-                        <a href="{{ url_for('editarFuncionario', id=funcionario.id ) }}">
-                            <button class="btn btn-warning w-100">Editar</button>
-                        </a>
+                <div class="col">
+                    <div class="row py-2">
+                        <h1>{{funcionario.nome_completo}}</h1>
                     </div>
-                    <div class="col-2">
-                        <form action="{{ url_for('desligarFuncionario', id=funcionario.id ) }}" method="POST"
-                            onsubmit="return confirm('Você deseja desativar esse funcionario?');">
-                            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-                            <button class="btn btn-outline-danger w-100">Desativar</button>
-                        </form>
+                    <div class="row py-2">
+                        <div class="col">
+                            <span><strong>Local:</strong> {{ funcionario.filial.titulo }}</span>
+                        </div>
+                        <div class="col">
+                            <span><strong>Data de Admissão:</strong> {{ funcionario.data_admissao.strftime("%d/%m/%Y") }}</span>
+                        </div>
+                        <div class="col">
+                            <span><strong>Departamento:</strong> {{ funcionario.departamento.nome }}</span>
+                        </div>
+                        <div class="col">
+                            <span><strong>Equipe:</strong> {{ funcionario.equipe.titulo }}</span>
+                        </div>
                     </div>
-                {% endif %}
-
-            </div>
-            <div class="row">
-                <div class="col-3">
-                    <span><strong>Local:</strong> {{ funcionario.filial.titulo }}</span>
-                </div>
-                <div class="col-3">
-                    <span><strong>Data de Admissão:</strong> {{ funcionario.data_admissao.strftime("%d/%m/%Y") }}</span>
-                </div>
-                <div class="col-3">
-                    <span><strong>Departamento:</strong> {{ funcionario.departamento.nome }}</span>
-                </div>
-                <div class="col-3">
-                    <span><strong>Equipe:</strong> {{ funcionario.equipe.titulo }}</span>
+                    <div class="row py-2">
+                        {% if current_user.acesso == "admin" %}
+                        <div class="col-2">
+                            <a href="{{ url_for('editarFuncionario', id=funcionario.id ) }}">
+                                <button class="btn btn-warning w-100">Editar</button>
+                            </a>
+                        </div>
+                        <div class="col-2">
+                            <form action="{{ url_for('desligarFuncionario', id=funcionario.id ) }}" method="POST"
+                                onsubmit="return confirm('Você deseja desativar esse funcionario?');">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                <button class="btn btn-outline-danger w-100">Desativar</button>
+                            </form>
+                        </div>
+                        {% endif %}
+                    </div>
                 </div>
             </div>
         </div>
 
         <hr>
 
-        <div class="container-fluid">
-            <h3>Trabalha Com</h3>
-            {% if membros %}
-                <div class="row d-flex justify-content-center">
-                {% for membro in membros %}
-                    <div class="col-2">
-                            <div class="card">
-                                
-                            <img src="{{ url_for('static', filename='img/imagens-perfil/' + membro.Funcionario.foto_perfil ) }}" class="card-img">
+        <div class="container-fluid text-center">
+            <h3 class="py-5">Trabalha Com</h3>
+            <div class="row d-flex justify-content-center">
+                <div class="col-2">
+                    <div class="card">
+                        <img src="{{ url_for('static', filename='img/imagens-perfil/' + funcionario.gestor.foto_perfil ) }}" class="card-img">
 
-                                <div class="card-body">
-                                    <h5 class="card-title">{{membro.Funcionario.nome_completo}}</h5>
-                                    <p class="card-text">{{membro.Cargo.titulo}}</p class="card-text">
-                                </div>
+                        <div class="card-body">
+                            <h5 class="card-title">{{funcionario.gestor.nome_completo}}</h5>
+                            <p class="card-text">Gestor</p>
+                        </div>
 
-                                <div class="card-footer">
-                                    <a href="{{ url_for('funcionario', id=membro.Funcionario.id) }}">
-                                        <button class="btn btn-primary w-100">Ver Perfil</button>
-                                    </a>
-                                </div>
-                            </div>
+                        <div class="card-footer">
+                            <a href="{{ url_for('funcionario', id=funcionario.gestor.id) }}">
+                                <button class="btn btn-primary w-100">Ver Perfil</button>
+                            </a>
+                        </div>
                     </div>
-                {% endfor %}
-            </div>
-            {% else %}
-                <div class="col-12 text-center m-2">
-                    <span>Não foram encontrados outros membros dessa equipe</span>
                 </div>
-            {% endif %}
+
+                {% if membros %}
+
+                    {% for membro in membros %}
+                        <div class="col-2">
+                                <div class="card">
+                                    
+                                    <img src="{{ url_for('static', filename='img/imagens-perfil/' + membro.Funcionario.foto_perfil ) }}" class="card-img">
+
+                                    <div class="card-body">
+                                        <h5 class="card-title">{{membro.Funcionario.nome_completo}}</h5>
+                                        <p class="card-text">{{membro.Cargo.titulo}}</p class="card-text">
+                                    </div>
+
+                                    <div class="card-footer">
+                                        <a href="{{ url_for('funcionario', id=membro.Funcionario.id) }}">
+                                            <button class="btn btn-primary w-100">Ver Perfil</button>
+                                        </a>
+                                    </div>
+                                </div>
+                        </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                    <div class="col-12 text-center m-2">
+                        <span>Não foram encontrados outros membros dessa equipe</span>
+                    </div>
+                {% endif %}
         </div>
 
             <hr>
@@ -82,7 +102,9 @@
         {% if current_user.acesso == "admin" %}
         <div class="container-fluid">
             <div class="row">
-                <h3>Informações Gerais</h3>
+                <div class="col-12">
+                    <h3>Informações Gerais</h3>
+                </div>
             </div>
             <div class="row">
                 <h5>Endereço</h5>
@@ -116,12 +138,11 @@
                 <h5>Contrato</h5>
                 <div class="col-4 d-flex flex-column">
                     <strong>Regime</strong>
-                    <span>{{funcionario.contrato.tipo}}</span>
+                    <span>{{ cargo_atual.HistoricoCargo.tipo }}</span>
                 </div>
                 <div class="col-4 d-flex flex-column">
                     <strong>Horário de Trabalho</strong>
-                    <span>{{funcionario.contrato.hora_inicio.strftime("%H:%M")}} -
-                        {{funcionario.contrato.hora_fim.strftime("%H:%M")}}</span>
+                    <span>{{cargo_atual.HistoricoCargo.hora_inicio}} - {{cargo_atual.HistoricoCargo.hora_fim}}</span>
                 </div>
             </div>
         </div>

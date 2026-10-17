@@ -27,6 +27,7 @@
         <div class="table-responsive">
             <table class="table table-hover table-sm align-middle">
                 <thead class="table-primary">
+                    <th scope="col">Status</th>
                     <th scope="col">Matrícula</th>
                     <th class="col">Foto</th>
                     <th scope="col">Funcionario</th>
@@ -42,6 +43,11 @@
                 <tbody>
                     {% for funcionario in funcionarios %}
                     <tr>
+                        {% if funcionario.ativo == True %}
+                            <td><span class="badge text-bg-success">Ativo</span></td>
+                        {% else %}
+                            <td><span class="badge text-bg-danger">Desativado</span></td>
+                        {% endif %}
                         <td>{{funcionario.matricula}}</td>
                         <td>
                             <img src="{{ url_for('static', filename='img/imagens-perfil/' + funcionario.foto_perfil ) }}" style="width: 3rem;"
@@ -56,25 +62,32 @@
                         <td>{{funcionario.equipe.titulo}}</td>
                         <td>{{funcionario.data_admissao.strftime('%d/%m/%Y')}}</td>
 
-                            {% if funcionario.acesso == "comum" %}
-                                <td><span class="badge text-bg-success">Comum</span></td>
-                            {% else %}
-                                <td><span class="badge text-bg-warning">Admin</span></td>                                
-                            {% endif %}
+                        {% if funcionario.acesso == "comum" %}
+                            <td><span class="badge text-bg-success">Comum</span></td>
+                        {% else %}
+                            <td><span class="badge text-bg-warning">Admin</span></td>                                
+                        {% endif %}
 
-
-                        {% if current_user.acesso == "admin" %}
+                        {% if funcionario.ativo == True %}
                             <td>
-                                <a  href="{{ url_for('editarFuncionario', id=funcionario.id ) }}">
-                                    <button class="btn btn-warning">Editar</button>
+                                <a href="{{ url_for('editarFuncionario', id=funcionario.id ) }}">
+                                    <button class="btn btn-warning w-100">Editar</button>
                                 </a>
                             </td>
-
+                            
                             <td>
                                 <form action="{{ url_for('desligarFuncionario', id=funcionario.id) }}" method="POST"
                                     onsubmit="return confirm('Desligar funcionário?');">
                                     <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
-                                    <button type="submit" class="btn btn-sm btn-danger">Deletar</button>
+                                    <button type="submit" class="btn btn-outline-danger w-100">Deletar</button>
+                                </form>
+                            </td>
+                        {% else %}
+                            <td colspan="2">
+                                <form action="{{ url_for('reativarFuncionario', id=funcionario.id) }}" method="POST"
+                                    onsubmit="return confirm('Reativar funcionário?');">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+                                    <button type="submit" class="btn btn-outline-success w-100">Reativar</button>
                                 </form>
                             </td>
                         {% endif %}

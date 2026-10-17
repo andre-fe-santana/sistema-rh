@@ -22,7 +22,7 @@
 
   <div class="card folha">
     <div class="card-kpi">
-      <span class="valor">R${{ folha_salarial }} </span>
+      <span class="valor">R${{ folha_salarial }}</span>
       <p class="rotulo">Folha Salarial</p>
     </div>
   </div>
@@ -53,7 +53,10 @@
               },
             ],
           },
-          options: { maintainAspectRatio: false },
+          options: { 
+            maintainAspectRatio: false, 
+            fill: true,
+          },
         });
       })();
     </script>

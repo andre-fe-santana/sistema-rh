@@ -154,8 +154,16 @@
                     <legend>Ocupação</legend>
                     <div class="row">
                         <div class="col">
-                            {{form.contrato_id.label(class="form-label")}}
-                            {{ form.contrato_id(class="form-control") }}
+                            {{ form.tipo_contrato.label(class="form-label") }}
+                            {{ form.tipo_contrato(class="form-control") }}
+                        </div>
+                        <div class="col">
+                            {{ form.hora_inicio.label(class="form-label") }}
+                            {{ form.hora_inicio(class="form-control") }}
+                        </div>
+                        <div class="col">
+                            {{ form.hora_fim.label(class="form-label") }}
+                            {{ form.hora_fim(class="form-control") }}
                         </div>
                     </div>
                     <div class="row">

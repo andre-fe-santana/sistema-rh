@@ -1,6 +1,6 @@
 from flask import current_app
 from flask_wtf import FlaskForm
-from wtforms import StringField, IntegerField, DecimalField, DateField, SelectField, SubmitField, TelField, TimeField, FileField
+from wtforms import StringField, IntegerField, DecimalField, DateField, SelectField, SubmitField, TelField, TimeField, FileField, TextAreaField
 from wtforms.validators import DataRequired, Email, Length, NumberRange, Optional, EqualTo
 from datetime import date
 import random
@@ -558,3 +558,36 @@ class PontoForm(FlaskForm):
 
     submit = SubmitField('Registrar Ponto')
 
+# -- SUGESTAO --
+
+class SugestaoForm(FlaskForm):
+
+    titulo = StringField('Sugestão', 
+        render_kw={'placeholder': 'O que falta para melhorar a empresa?'},
+        validators=[DataRequired()])
+    
+    descricao = TextAreaField('Descrição',
+        render_kw={'placeholder': "Conte mais sobre como essa solução pode ser útil..."})
+    
+    categoria = SelectField('Categoria', validators=[DataRequired()])
+    
+    def __init__(self, *args, **kwargs):
+        super(SugestaoForm, self).__init__(*args, **kwargs)
+
+        self.categoria.choices = [(d.nome, d.nome) for d in Departamento.query.filter_by(ativo=True).all()]
+
+    def save(self):
+        
+        sugestao = Sugestao(
+            titulo = self.titulo.data,
+            descricao = self.descricao.data if self.descricao.data else None,
+            categoria = self.categoria.data,
+            aprovado = False,
+            data_criacao = datetime.now(),
+            ultima_modificacao = datetime.now(),
+            ativo = True,         
+        )
+
+        db.session.add(sugestao)
+
+        db.session.commit()

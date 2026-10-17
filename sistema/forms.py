@@ -270,6 +270,9 @@ class EditarFuncionarioForm(FlaskForm):
     raca = SelectField('Raça*', choices=[('', '-- Raça --'), ('Branco', 'Branco'), ('Pardo', 'Pardo'), ('Preto', 'Preto'), ('Amarela', 'Amarela'), ('Indígena', 'Indígena')])
 
     gestor_id = SelectField('Gestor Direto', coerce=int, validators=[Optional()])
+    hora_inicio = TimeField('Início do Expediente*', validators=[DataRequired()])
+    hora_fim = TimeField('Término do Expediente*', validators=[DataRequired()])
+    tipo_contrato = SelectField('Tipo*', choices=[('CLT', 'CLT'), ('PJ', 'PJ')], validators=[DataRequired()])
     departamento_id = SelectField('Departamento*', coerce=int, validators=[DataRequired()])
     filial_id = SelectField('Filial*', coerce=int, validators=[DataRequired()])
     equipe_id = SelectField('Equipe*', coerce=int, validators=[DataRequired()])

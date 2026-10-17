@@ -16,6 +16,10 @@ def user_loader(id):
     usuario = db.session.query(Funcionario).filter_by(id=id).first()
     return usuario
 
+def getUserAcess():
+    if current_user.acesso != "admin":
+        abort(403, "Você não possui acesso a essa tela")
+
 @app.route("/")
 def homepage():
     context = {
@@ -142,19 +146,124 @@ def minhaEquipe():
 @login_required
 def dashboard():
 
-    if current_user.acesso != "admin":
-        abort(403, "Você não tem acesso a essa página")
+    # Verifica se o usuario é admin
+    getUserAcess()
 
-    #TODO - Card de Turnover
-    #TODO - Total de Funcionários (Ativos)
-    #TODO - Soma Total de Folha Salarial
+    # Total Funcionários
+
+    total_funcionarios = db.session.execute(
+        text('''
+        SELECT count(*) FROM funcionario
+        ''')
+    ).scalar()
+
+    funcionarios_ativos = db.session.execute(
+        text('''
+        SELECT count(*) FROM funcionario WHERE ativo = 1;
+        ''')
+    ).scalar()
+
+    funcionarios_desligados = db.session.execute(
+        text('''
+        SELECT count(*) FROM funcionario WHERE ativo = 0;
+        ''')
+    ).scalar()
+
+    # Turn Over
+
+    turnover = round((((funcionarios_ativos/funcionarios_desligados) / 2 ) / total_funcionarios) * 100, 2)
+
+    # Folha Salarial
+
+    folha_salarial = db.session.execute(
+        text('''
+            SELECT SUM(valor_bruto) FROM salario, historico_cargo WHERE salario.id = historico_cargo.salario_id AND historico_cargo.ativo = True
+        ''')
+    ).scalar()
+
+    # se a pesquisa resultar não retornar nada, o resultado vai ser 0
+    folha_salarial = folha_salarial or 0 
+
     #TODO - Chart de linha (Contratações e Demissões)
-    #TODO - Contratos (CLT, PJ e Terceiro)
-    #TODO - Total de Funcionarios (Ativos) por Departamento
+
+    admissoes_demissoes = db.session.execute(
+        text('''
+            WITH RECURSIVE meses(data) AS (
+            SELECT date('now', 'start of month', '-11 months')
+
+            UNION ALL
+
+            SELECT date(data, '+1 month')
+            FROM meses
+            WHERE data < date('now', 'start of month')
+            )
+            SELECT
+                strftime('%Y-%m', meses.data) AS mes,
+                (
+                    SELECT COUNT(*)
+                    FROM funcionario f
+                    WHERE f.data_admissao >= meses.data
+                    AND f.data_admissao < date(meses.data, '+1 month')
+                ) AS contratacoes,
+                (
+                    SELECT COUNT(*)
+                    FROM funcionario f
+                    WHERE f.data_desligamento >= meses.data
+                    AND f.data_desligamento < date(meses.data, '+1 month')
+                ) AS demissoes
+            FROM meses
+            ORDER BY meses.data;
+        ''')
+    ).fetchall()
+
+    meses = [linha[0] for linha in admissoes_demissoes]
+    admissoes = [linha[1] for linha in admissoes_demissoes]
+    desligamentos = [linha[2] for linha in admissoes_demissoes]
+    
+    # Contratos (CLT, PJ e Terceiro)
+
+    tipo_contrato = db.session.execute(
+        text('''
+            SELECT h.tipo, COUNT(h.id) AS total
+            FROM historico_cargo h
+            WHERE h.ativo = 1
+            GROUP BY h.tipo
+        ''')
+    ).fetchall() 
+
+    contrato_labels = [linha[0] for linha in tipo_contrato]
+    contrato_qtd = [linha[1] for linha in tipo_contrato]
+    
+    # Total de Funcionarios por Departamento
+
+    funcionarios_departamento = db.session.execute(
+        text('''
+            SELECT d.nome, COUNT(f.id) AS total
+            FROM departamento d
+            LEFT JOIN funcionario f
+                ON f.departamento_id = d.id
+            WHERE f.ativo = 1
+            GROUP BY d.id, d.nome
+            ORDER BY d.nome
+        ''')
+    ).fetchall()
+
+    departamento_labels = [linha[0] for linha in funcionarios_departamento]
+    departamento_qtd = [linha[1] for linha in funcionarios_departamento]
 
     context = {
 
         'titulo': 'Dashboard',
+        'ativos': funcionarios_ativos,
+        'turnover': turnover,
+        'folha_salarial': folha_salarial,
+        'departamento_labels': departamento_labels,
+        'departamento_qtd': departamento_qtd,
+        'contrato_labels': contrato_labels,
+        'contrato_qtd': contrato_qtd,
+        'meses': meses,
+        'admissoes': admissoes,
+        'desligamentos': desligamentos,
 
     }
 
@@ -197,17 +306,15 @@ def error404(e):
 @login_required
 def listarFuncionarios():
 
-    if current_user.acesso != 'admin':
-        abort(403, 'Acesso não autorizado!')
+    # Verifica se o usuario é admin
+    getUserAcess()
 
-    query = Funcionario.query.order_by('id').filter_by(ativo=True)
- 
+    funcionarios = Funcionario.query.order_by(Funcionario.ativo.desc()).all()
+
     pesquisa = request.args.get('pesquisa')
 
     if pesquisa:
         query = query.filter(Funcionario.nome_completo.ilike(f"%{pesquisa}%"))
-
-    funcionarios = query.all()
 
     total_funcionarios = Funcionario.query.filter_by(ativo = True).count() # faz contagem de todos os registros de funcionários da tabela
 
@@ -279,8 +386,8 @@ def funcionario(id):
 @login_required
 def criarFuncionario():
 
-    if current_user.acesso != 'admin':
-        abort(403, 'Acesso não autorizado!')
+    # Verifica se o usuario é admin
+    getUserAcess()
 
     form = FuncionarioForm()
     context = {
@@ -304,8 +411,8 @@ def criarFuncionario():
 @login_required
 def editarFuncionario(id):
     
-    if current_user.acesso != "admin":
-        abort(403, 'Você não tem permissão!')
+    # Verifica se o usuario é admin
+    getUserAcess()
 
     funcionario = Funcionario.query.get_or_404(id) # faz a pesquisa se o usuário existe no sistema
 
@@ -327,6 +434,9 @@ def editarFuncionario(id):
     if request.method == 'GET':
         if cargo_atual:
             form.cargo_id.data = cargo_atual.cargo_id
+            form.tipo_contrato.data = cargo_atual.tipo
+            form.hora_inicio.data = cargo_atual.hora_inicio
+            form.hora_fim.data = cargo_atual.hora_fim
 
         if salario_atual: # se a query retornar resultado, preenche os campos do formulario
             form.valor_bruto.data = salario_atual.valor_bruto
@@ -338,20 +448,24 @@ def editarFuncionario(id):
             form.data_inicio.data = salario_atual.data_inicio
 
     if form.validate_on_submit():
-        # Transforme a imagem em um string de caminho
-        arquivo_imagem = secure_filename(form.foto_perfil.data.filename)
-        # UUID - Cria uma chave unica para o nome do arquivo para evitar duplicidade de nome de arquivo de usuarios
-        nome_imagem = str(uuid.uuid1())+ "_" + arquivo_imagem # Concatena o ID com o nome do arquivo
         
-        # cria o caminho do arquivo
-        caminho_pasta = os.path.join(current_app.root_path, 'static', 'img', 'imagens-perfil')
-        os.makedirs(caminho_pasta, exist_ok=True)
-        caminho_completo = os.path.join(caminho_pasta, nome_imagem)
+        # Verifica se o campo de upload de imagem foi alterado
+        if form.foto_perfil.data:
+            # Transforme a imagem em um string de caminho
+            arquivo_imagem = secure_filename(form.foto_perfil.data.filename)
+            # UUID - Cria uma chave unica para o nome do arquivo para evitar duplicidade de nome de arquivo de usuarios
+            nome_imagem = str(uuid.uuid1())+ "_" + arquivo_imagem # Concatena o ID com o nome do arquivo
+            
+            # cria o caminho do arquivo
+            caminho_pasta = os.path.join(current_app.root_path, 'static', 'img', 'imagens-perfil')
+            os.makedirs(caminho_pasta, exist_ok=True)
+            caminho_completo = os.path.join(caminho_pasta, nome_imagem)
 
-        imagem = form.foto_perfil.data
-        imagem.save(caminho_completo)
+            imagem = form.foto_perfil.data
+            imagem.save(caminho_completo)
         
-        funcionario.foto_perfil = nome_imagem
+            funcionario.foto_perfil = nome_imagem
+
         funcionario.nome_completo = form.nome_completo.data
         funcionario.genero = form.genero.data
         funcionario.raca = form.raca.data
@@ -369,6 +483,7 @@ def editarFuncionario(id):
             funcionario.senha = hash(form.nova_senha.data)
 
         funcionario.acesso = form.acesso.data
+        funcionario.data_admissao = form.data_inicio.data
 
         # Atualizando FKs
         funcionario.gestor_id = form.gestor_id.data if form.gestor_id.data != 0 else None
@@ -377,10 +492,14 @@ def editarFuncionario(id):
         funcionario.equipe_id = form.equipe_id.data
         funcionario.filial_id = form.filial_id.data
 
+        cargo_atual.tipo = form.tipo_contrato.data
+        cargo_atual.hora_inicio = form.hora_inicio.data
+        cargo_atual.hora_fim = form.hora_fim.data
+
         # Atualiza o Histórico de Cargo, se for diferente
         novo_cargo_id = form.cargo_id.data # Dado do formulário
 
-        # Verifica se houve mudança de cargo ou de salário
+        # TRUE ou FALSE - Verifica se houve mudança de cargo ou de salário
         cargo_mudou = cargo_atual and (cargo_atual.cargo_id != novo_cargo_id)
         
         salario_mudou = False
@@ -423,6 +542,9 @@ def editarFuncionario(id):
                 cargo_id=novo_cargo_id,
                 salario_id=novo_salario.id,
                 data_inicio=form.data_inicio.data,
+                tipo = form.tipo.data,
+                hora_inicio=form.hora_inicio.data,
+                hora_fim=form.hora_fim.data,
                 data_criacao=date.today(),
                 ativo=True
             )
@@ -448,12 +570,28 @@ def editarFuncionario(id):
 @login_required
 def desligarFuncionario(id):
     
-    if current_user.acesso != "admin":
-        abort(403, 'Você não tem permissão')
+    # Verifica se o usuario é admin
+    getUserAcess()
 
     funcionario = Funcionario.query.get_or_404(id)
 
     funcionario.ativo = False
+    funcionario.data_desligamento = date.today()
+    db.session.commit()
+
+    return redirect(url_for('listarFuncionarios'))
+
+@app.route("/funcionarios/<int:id>/reativar", methods=['GET', 'POST'])
+@login_required
+def reativarFuncionario(id):
+
+    # Verifica se o usuario é admin
+    getUserAcess()
+
+    funcionario = Funcionario.query.get_or_404(id)
+
+    funcionario.ativo = True
+    funcionario.data_desligamento = None
     db.session.commit()
 
     return redirect(url_for('listarFuncionarios'))
@@ -469,8 +607,8 @@ def desligarFuncionario(id):
 @login_required
 def listarBeneficios():
 
-    if current_user.acesso != "admin":
-        abort(403, "Acesso não autorizado")
+    # Verifica se o usuario é admin
+    getUserAcess()
 
     # CONSULTA
 
@@ -510,6 +648,9 @@ def listarBeneficios():
 @login_required
 def criarBeneficio():
 
+    # Verifica se o usuario é admin
+    getUserAcess()
+
     form = BeneficioForm()
 
     context = {
@@ -530,8 +671,8 @@ def criarBeneficio():
 @login_required
 def editarBeneficio(id):
 
-    if current_user.acesso != "admin":
-        abort(403, "Acesso não autorizado")
+    # Verifica se o usuario é admin
+    getUserAcess()
 
     beneficio = Beneficio.query.get_or_404(id)
 
@@ -560,8 +701,8 @@ def editarBeneficio(id):
 @login_required
 def desativarBeneficio(id):
 
-    if current_user.acesso != "admin":
-        abort(403, "Acesso não autorizado")
+    # Verifica se o usuario é admin
+    getUserAcess()
 
     beneficio = Beneficio.query.get_or_404(id)
 
@@ -576,8 +717,8 @@ def desativarBeneficio(id):
 @login_required
 def reativarBeneficio(id):
 
-    if current_user.acesso != "admin":
-        abort(403, "Acesso não autorizado")
+    # Verifica se o usuario é admin
+    getUserAcess()
 
     beneficio = Beneficio.query.get_or_404(id)
 
@@ -592,8 +733,8 @@ def reativarBeneficio(id):
 @login_required
 def deletarBeneficio(id):
 
-    if current_user.acesso != "admin":
-        abort(403, "Acesso não autorizado")
+    # Verifica se o usuario é admin
+    getUserAcess()
 
     beneficio = Beneficio.query.get_or_404(id)
 
@@ -610,8 +751,8 @@ def deletarBeneficio(id):
 @login_required
 def editarOperadora(id):
 
-    if current_user.acesso != "admin":
-        abort(403, "Acesso não autorizado")
+    # Verifica se o usuario é admin
+    getUserAcess()
 
     operadora = Operadora.query.get_or_404(id)
 
@@ -637,8 +778,8 @@ def editarOperadora(id):
 @login_required
 def desativarOperadora(id):
 
-    if current_user.acesso != "admin":
-        abort(403, "Acesso não autorizado")
+    # Verifica se o usuario é admin
+    getUserAcess()
 
     operadora = Operadora.query.get_or_404(id)
 
@@ -653,8 +794,8 @@ def desativarOperadora(id):
 @login_required
 def reativarOperadora(id):
 
-    if current_user.acesso != "admin":
-        abort(403, "Acesso não autorizado")
+    # Verifica se o usuario é admin
+    getUserAcess()
 
     operadora = Operadora.query.get_or_404(id)
 
@@ -669,8 +810,8 @@ def reativarOperadora(id):
 @login_required
 def deletarOperadora(id):
 
-    if current_user.acesso != "admin":
-        abort(403, "Acesso não autorizado")
+    # Verifica se o usuario é admin
+    getUserAcess()
 
     operadora = Operadora.query.get_or_404(id)
 
@@ -686,6 +827,9 @@ def deletarOperadora(id):
 @app.route('/funcionario/<int:id>/beneficio/criar', methods=['GET', 'POST'])
 @login_required
 def cadastrarHistoricoBeneficio(id):
+
+    # Verifica se o usuario é admin
+    getUserAcess()
     
     form = HistoricoBeneficioForm()
 
@@ -715,8 +859,8 @@ def cadastrarHistoricoBeneficio(id):
 @login_required
 def editarHistoricoBeneficio(id, funcionario_id):
 
-    if current_user.acesso != "admin":
-        abort(403, "Acesso não autorizado")
+    # Verifica se o usuario é admin
+    getUserAcess()
 
     historico = HistoricoBeneficio.query.get_or_404(id)
 
@@ -746,8 +890,8 @@ def editarHistoricoBeneficio(id, funcionario_id):
 @login_required
 def desativarHistoricoBeneficio(id, funcionario_id):
 
-    if current_user.acesso != "admin":
-        abort(403, "Acesso não autorizado")
+    # Verifica se o usuario é admin
+    getUserAcess()
 
     historico = HistoricoBeneficio.query.get_or_404(id)
 
@@ -762,8 +906,8 @@ def desativarHistoricoBeneficio(id, funcionario_id):
 @login_required
 def reativarHistoricoBeneficio(id, funcionario_id):
 
-    if current_user.acesso != "admin":
-        abort(403, "Acesso não autorizado")
+    # Verifica se o usuario é admin
+    getUserAcess()
 
     historico = HistoricoBeneficio.query.get_or_404(id)
 
@@ -800,8 +944,8 @@ def listarDepartamentos():
 @login_required
 def criarDepartamento():
 
-    if current_user.acesso != "admin":
-        abort(403, "Acesso não autorizado")
+    # Verifica se o usuario é admin
+    getUserAcess()
     
     form = DepartamentoForm()
 
@@ -825,8 +969,8 @@ def criarDepartamento():
 @login_required
 def editarDepartamento(id):
 
-    if current_user.acesso != "admin":
-        abort(403, "Acesso não autorizado")
+    # Verifica se o usuario é admin
+    getUserAcess()
 
     departamento = Departamento.query.get_or_404(id)
 
@@ -852,8 +996,8 @@ def editarDepartamento(id):
 @login_required
 def desativarDepartamento(id):
 
-    if current_user.acesso != "admin":
-        abort(403, "Acesso não autorizado")
+    # Verifica se o usuario é admin
+    getUserAcess()
 
     departamento = Departamento.query.get_or_404(id)
 
@@ -869,8 +1013,8 @@ def desativarDepartamento(id):
 @login_required
 def criarEquipe():
 
-    if current_user.acesso != 'admin':
-        abort(403, 'Acesso não autorizado!')
+    # Verifica se o usuario é admin
+    getUserAcess()
 
     form = EquipeForm()
 
@@ -894,8 +1038,8 @@ def criarEquipe():
 @login_required
 def editarEquipe(id):
 
-    if current_user.acesso != 'admin':
-        abort(403, "Acesso não autorizado")
+    # Verifica se o usuario é admin
+    getUserAcess()
     
     equipe = Equipe.query.get_or_404(id)
 
@@ -925,8 +1069,8 @@ def editarEquipe(id):
 @login_required
 def desativarEquipe(id):
 
-    if current_user.acesso != 'admin':
-        abort(403, "Acesso não autorizado")
+    # Verifica se o usuario é admin
+    getUserAcess()
 
     equipe = Equipe.query.get_or_404(id)
 
@@ -957,8 +1101,8 @@ def reativarEquipe(id):
 @login_required
 def deletarEquipe(id):
 
-    if current_user.acesso != "admin":
-        abort(403, "Acesso não autorizado")
+    # Verifica se o usuario é admin
+    getUserAcess()
 
     equipe = Equipe.query.get_or_404(id)
 
@@ -1001,6 +1145,9 @@ def listarFiliais():
 @login_required
 def criarFilial():
 
+    # Verifica se o usuario é admin
+    getUserAcess()
+
     form = FilialForm()
 
     context = {
@@ -1023,8 +1170,8 @@ def criarFilial():
 @login_required
 def editarFilial(id):
     
-    if current_user.acesso != "admin":
-        abort(403, 'Você não tem permissão!')
+    # Verifica se o usuario é admin
+    getUserAcess()
 
     filial = Filial.query.get_or_404(id)
 
@@ -1063,8 +1210,8 @@ def editarFilial(id):
 @login_required
 def excluirFilial(id):
 
-    if current_user.acesso != "admin":
-        abort(403, 'Você não tem permissão!')
+    # Verifica se o usuario é admin
+    getUserAcess()
 
     filial = Filial.query.get_or_404(id)
 
@@ -1077,8 +1224,8 @@ def excluirFilial(id):
 @login_required
 def reativarFilial(id):
 
-    if current_user.acesso != "admin":
-        abort(403, 'Você não tem permissão!')
+    # Verifica se o usuario é admin
+    getUserAcess()
 
     filial = Filial.query.get_or_404(id)
 
@@ -1097,8 +1244,8 @@ def cargos():
 
     # -- CONSULTA --
 
-    if current_user.acesso != "admin":
-        abort(403, "")
+    # Verifica se o usuario é admin
+    getUserAcess()
 
     cargos = db.session.query(
         Cargo, 

@@ -14,6 +14,9 @@
                     </div>
                     <div class="row py-2">
                         <div class="col">
+                            <span><strong>Expediente</strong> {{cargo_atual.HistoricoCargo.hora_inicio.strftime("%H:%M")}} - {{cargo_atual.HistoricoCargo.hora_fim.strftime("%H:%M")}}</span>
+                        </div>
+                        <div class="col">
                             <span><strong>Local:</strong> {{ funcionario.filial.titulo }}</span>
                         </div>
                         <div class="col">

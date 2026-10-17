@@ -1297,6 +1297,20 @@ def listarSugestoes():
         Sugestao.ativo == True
     ).group_by(
         Sugestao.id
+    ).order_by(
+        Sugestao.data_criacao.desc()
+    ).all()
+
+    mais_votadas = db.session.query(Sugestao, CurtidaSugestao, func.count(CurtidaSugestao.id).label("curtidas")
+    ).outerjoin(
+        CurtidaSugestao, 
+        Sugestao.id == CurtidaSugestao.sugestao_id
+    ).filter(
+        Sugestao.ativo == True
+    ).group_by(
+        Sugestao.id
+    ).order_by(
+        func.count(CurtidaSugestao.id).desc()
     ).all()
 
     # Verifica quais curtidas da tabela CurtidaUsuario foram feitas pelo usuário atual (current_user)
@@ -1306,8 +1320,6 @@ def listarSugestoes():
             ).filter_by(funcionario_id=current_user.id
             ).all()
     }
-
-    print(curtidas_usuario)
 
     form = SugestaoForm()
 
@@ -1333,7 +1345,8 @@ def listarSugestoes():
         'titulo': 'Sugestões',
         'form': form,
         'sugestoes': sugestoes,
-        'curtidas_usuario': curtidas_usuario
+        'mais_votadas': mais_votadas,
+        'curtidas_usuario': curtidas_usuario,
     }
 
     return render_template('sugestoes/listar.html', **context)
@@ -1343,6 +1356,16 @@ def listarSugestoes():
 @app.route('/sugestoes/<int:id>/curtir', methods=['POST'])
 @login_required
 def curtirSugestao(id):
+
+    curtida = CurtidaSugestao.query.filter_by(
+        funcionario_id=current_user.id,
+        sugestao_id = id,
+    ).first()
+
+    # Se a pesquisa retornar um resultado, então essa postagem já foi curtida, então fecha a função
+    if curtida:
+        abort(405, "Essa postagem já foi curtida por você, tente novamente mais tarde")
+
 
     curtida = CurtidaSugestao(
         funcionario_id = current_user.id,

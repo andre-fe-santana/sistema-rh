@@ -1284,6 +1284,17 @@ def cargos():
 # -- SUGESTOES --
 
 # TODO - Listar Sugestoes
+
+@app.route('/sugestoes', methods=['GET', 'POST'])
+@login_required
+def listarSugestoes():
+
+    context = {
+        'titulo': 'Sugestões'
+    }
+
+    return render_template('sugestoes/listar.html', **context)
+
 # TODO - Aprovar Sugestao
 # TODO - Criar Sugestao
 # TODO - Editar Sugestao

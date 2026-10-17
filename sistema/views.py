@@ -1283,15 +1283,23 @@ def cargos():
 
 # -- SUGESTOES --
 
-# TODO - Listar Sugestoes
+# -- Listar Sugestoes
 
 @app.route('/sugestoes', methods=['GET', 'POST'])
 @login_required
 def listarSugestoes():
 
-    sugestoes = Sugestao.query.filter(
-        Sugestao.ativo == True,
-    )
+    sugestoes = db.session.query(Sugestao, func.count(CurtidaSugestao.id).label("curtidas")
+    ).outerjoin(
+        CurtidaSugestao, 
+        Sugestao.id == CurtidaSugestao.sugestao_id
+    ).filter(
+        Sugestao.ativo == True
+    ).group_by(
+        Sugestao.id
+    ).all()
+
+    print(sugestoes)
 
     form = SugestaoForm()
 
@@ -1319,7 +1327,29 @@ def listarSugestoes():
 
     return render_template('sugestoes/listar.html', **context)
 
-# TODO - Curtir Sugestao
+# -- Curtir Sugestao
+
+@app.route('/sugestoes/<int:id>/curtir', methods=['POST'])
+@login_required
+def curtirSugestao(id):
+
+    try:
+    
+        curtida = CurtidaSugestao(
+            funcionario_id = current_user.id,
+            sugestao_id = id,
+            data_criacao = datetime.now(),
+        )
+
+        db.session.add(curtida)
+        db.session.commit()
+
+    except:
+
+        print("erro")
+
+    return redirect(url_for('listarSugestoes'))
+
 # TODO - Editar Sugestao
 # TODO - Desativar Sugestao
 

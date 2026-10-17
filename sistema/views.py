@@ -1289,7 +1289,7 @@ def cargos():
 @login_required
 def listarSugestoes():
 
-    sugestoes = db.session.query(Sugestao, func.count(CurtidaSugestao.id).label("curtidas")
+    sugestoes = db.session.query(Sugestao, CurtidaSugestao, func.count(CurtidaSugestao.id).label("curtidas")
     ).outerjoin(
         CurtidaSugestao, 
         Sugestao.id == CurtidaSugestao.sugestao_id
@@ -1299,7 +1299,15 @@ def listarSugestoes():
         Sugestao.id
     ).all()
 
-    print(sugestoes)
+    # Verifica quais curtidas da tabela CurtidaUsuario foram feitas pelo usuário atual (current_user)
+    curtidas_usuario = {
+        c.sugestao_id for c in db.session.query(
+            CurtidaSugestao.sugestao_id
+            ).filter_by(funcionario_id=current_user.id
+            ).all()
+    }
+
+    print(curtidas_usuario)
 
     form = SugestaoForm()
 
@@ -1323,6 +1331,7 @@ def listarSugestoes():
         'titulo': 'Sugestões',
         'form': form,
         'sugestoes': sugestoes,
+        'curtidas_usuario': curtidas_usuario
     }
 
     return render_template('sugestoes/listar.html', **context)
@@ -1333,30 +1342,28 @@ def listarSugestoes():
 @login_required
 def curtirSugestao(id):
 
-    try:
-    
-        curtida = CurtidaSugestao(
-            funcionario_id = current_user.id,
-            sugestao_id = id,
-            data_criacao = datetime.now(),
-        )
+    curtida = CurtidaSugestao(
+        funcionario_id = current_user.id,
+        sugestao_id = id,
+        data_criacao = datetime.now(),
+    )
 
-        db.session.add(curtida)
-        db.session.commit()
-
-    except:
-
-        print("erro")
+    db.session.add(curtida)
+    db.session.commit()
 
     return redirect(url_for('listarSugestoes'))
 
+@app.route('/sugestoes/<int:id>/descurtir', methods=['POST'])
+@login_required
+def descurtirSugestao(id):
+
+    curtida = CurtidaSugestao.query.filter_by(sugestao_id=id, funcionario_id=current_user.id).first_or_404()
+    print(curtida)
+    db.session.delete(curtida)
+    db.session.commit()
+
+    return redirect(url_for('listarSugestoes'))
+
+
 # TODO - Editar Sugestao
 # TODO - Desativar Sugestao
-
-# ------------------------------------------
-
-@app.route('/deletar', methods=["GET", "POST"])
-@login_required
-def deletarEmergencial():
-
-    pass

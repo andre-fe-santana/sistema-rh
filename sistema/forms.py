@@ -567,10 +567,15 @@ class SugestaoForm(FlaskForm):
         validators=[DataRequired()])
     
     descricao = TextAreaField('Descrição',
-        render_kw={'placeholder': "Conte mais sobre como essa solução pode ser útil..."})
+        render_kw={
+            'placeholder': "Conte mais sobre como essa solução pode ser útil...",
+            'rows':'3',           
+        })
     
     categoria = SelectField('Categoria', validators=[DataRequired()])
     
+    submit = SubmitField('Enviar Sugestão')
+
     def __init__(self, *args, **kwargs):
         super(SugestaoForm, self).__init__(*args, **kwargs)
 

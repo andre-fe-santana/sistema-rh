@@ -1289,14 +1289,37 @@ def cargos():
 @login_required
 def listarSugestoes():
 
+    sugestoes = Sugestao.query.filter(
+        Sugestao.ativo == True,
+    )
+
+    form = SugestaoForm()
+
+    if form.validate_on_submit():
+        sugestao = Sugestao(
+            funcionario_id = current_user.id,
+            titulo = form.titulo.data,
+            descricao = form.descricao.data if form.descricao.data else None,
+            categoria = form.categoria.data,
+            aprovado = False,
+            data_criacao = datetime.now(),
+            ultima_modificacao = datetime.now(),
+            ativo = True,         
+        )
+
+        db.session.add(sugestao)
+
+        db.session.commit()
+
     context = {
-        'titulo': 'Sugestões'
+        'titulo': 'Sugestões',
+        'form': form,
+        'sugestoes': sugestoes,
     }
 
     return render_template('sugestoes/listar.html', **context)
 
-# TODO - Aprovar Sugestao
-# TODO - Criar Sugestao
+# TODO - Curtir Sugestao
 # TODO - Editar Sugestao
 # TODO - Desativar Sugestao
 

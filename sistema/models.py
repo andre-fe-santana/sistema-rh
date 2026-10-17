@@ -219,3 +219,30 @@ class Filial(db.Model):
 
     funcionarios = db.relationship('Funcionario', backref='filial', lazy=True)
 
+# ---- SUGESTOES ------
+
+class Sugestao(db.Model):
+    __tablename__ = 'sugestao'
+
+    id = db.Column(db.Integer, primary_key=True)
+    funcionario_id = db.Column(db.Integer, db.ForeignKey('funcionario.id'), nullable=False)
+    titulo = db.Column(db.String(240), nullable=False)
+    descricao = db.Column(db.String(), nullable=False)
+    categoria = db.Column(db.String(30), nullable=False)
+    aprovado = db.Column (db.Boolean())
+    data_criacao = db.Column(db.DateTime(), nullable=False, default=datetime.now())
+    ultima_modificacao = db.Column(db.DateTime())
+    ativo = db.Column(db.Boolean(), nullable=False)
+
+    funcionario = db.relationship('Funcionario', backref='sugestao', lazy=True)
+
+class CurtidaSugestao(db.Model):
+    __tablename__ = 'curtida_sugestao'
+
+    id = db.Column(db.Integer, primary_key=True)
+    funcionario_id = db.Column(db.Integer, db.ForeignKey('funcionario.id'), nullable=False)
+    sugestao_id = db.Column(db.Integer, db.ForeignKey('sugestao.id'), nullable=False)
+    data_criacao = db.Column(db.DateTime(), nullable=False, default=datetime.now())
+
+    funcionario = db.relationship('Funcionario', backref='curtida_sugestao', lazy=True)
+

@@ -1327,6 +1327,8 @@ def listarSugestoes():
 
         db.session.commit()
 
+        return redirect(url_for('listarSugestoes'))
+
     context = {
         'titulo': 'Sugestões',
         'form': form,

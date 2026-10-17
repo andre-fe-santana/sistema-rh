@@ -1281,6 +1281,16 @@ def cargos():
 
 # ------------------------------------------
 
+# -- SUGESTOES --
+
+# TODO - Listar Sugestoes
+# TODO - Aprovar Sugestao
+# TODO - Criar Sugestao
+# TODO - Editar Sugestao
+# TODO - Desativar Sugestao
+
+# ------------------------------------------
+
 @app.route('/deletar', methods=["GET", "POST"])
 @login_required
 def deletarEmergencial():

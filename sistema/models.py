@@ -58,7 +58,7 @@ class Salario(db.Model):
     desconto_irpf = db.Column(db.Float, nullable=False)
     desconto_inss = db.Column(db.Float, nullable=False)
     desconto_vt = db.Column(db.Float, nullable=False)
-    desconto_va_vr = db.Column(db.Float, nullable=False)
+    desconto_va_vr = db.Column(db.Float)
     valor_liquido = db.Column(db.Float, nullable=False)
 
     data_inicio = data_criacao = db.Column(db.Date, nullable=False)

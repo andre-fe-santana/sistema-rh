@@ -108,7 +108,8 @@ class FuncionarioForm(FlaskForm):
 
     tipo_contrato = SelectField('Tipo*', choices=[('CLT', 'CLT'), ('PJ', 'PJ')], validators=[DataRequired()])
     
-    empresa_terceira = SelectField('Empresa Terceira', coerce=int)
+    empresa_terceira = SelectField('Empresa Terceira*',
+        choices=[(None, 'Nenhum'), ('Empresa 1', 'Empresa 1'), ('Empresa 2', 'Empresa 2')])
 
     departamento_id = SelectField('Departamento*', coerce=int, validators=[DataRequired()])
 
@@ -154,7 +155,7 @@ class FuncionarioForm(FlaskForm):
 
         self.gestor_id.choices = [(0, 'Nenhum (Gestor)')] + [(g.id, g.nome_completo) for g in Funcionario.query.filter_by(ativo=True).all()]
         
-        self.empresa_terceira.choices= [(0, 'Selecione a empresa')] + [(e.id, e.nome) for e in EmpresaTerceira.query.filter_by(ativo=True).all()]
+
 
         self.departamento_id.choices = [(d.id, d.nome) for d in Departamento.query.filter_by(ativo=True).all()]
         
@@ -232,7 +233,7 @@ class FuncionarioForm(FlaskForm):
             salario_id = salario.id,
             hora_inicio = self.hora_inicio.data,
             hora_fim = self.hora_fim.data,
-            tipo = self.tipo.data,
+            tipo = self.tipo_contrato.data,
             data_criacao = date.today(),
             data_inicio = self.data_admissao.data,
             ativo = True

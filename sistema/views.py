@@ -332,6 +332,7 @@ def listarFuncionarios():
 def funcionario(id):
 
     funcionario = Funcionario.query.get_or_404(id)
+    print(funcionario.foto_perfil)
 
     beneficios = HistoricoBeneficio.query.filter(
         HistoricoBeneficio.funcionario_id == id, # Puxa os beneficios da funcionario escolhido 
@@ -542,7 +543,7 @@ def editarFuncionario(id):
                 cargo_id=novo_cargo_id,
                 salario_id=novo_salario.id,
                 data_inicio=form.data_inicio.data,
-                tipo = form.tipo.data,
+                tipo = form.tipo_contrato.data,
                 hora_inicio=form.hora_inicio.data,
                 hora_fim=form.hora_fim.data,
                 data_criacao=date.today(),
@@ -1289,12 +1290,16 @@ def cargos():
 @login_required
 def listarSugestoes():
 
+    # Consulta
+
+    # Puxa todas as sugestões que estão ativas até as que não estão com curtidas por meio do OUTER JOIN
     sugestoes = db.session.query(Sugestao, CurtidaSugestao, func.count(CurtidaSugestao.id).label("curtidas")
     ).outerjoin(
         CurtidaSugestao, 
         Sugestao.id == CurtidaSugestao.sugestao_id
     ).filter(
-        Sugestao.ativo == True
+        Sugestao.ativo == True,
+        Sugestao.aprovado == True,
     ).group_by(
         Sugestao.id
     ).order_by(
@@ -1306,7 +1311,8 @@ def listarSugestoes():
         CurtidaSugestao, 
         Sugestao.id == CurtidaSugestao.sugestao_id
     ).filter(
-        Sugestao.ativo == True
+        Sugestao.ativo == True,
+        Sugestao.aprovado == True,
     ).group_by(
         Sugestao.id
     ).order_by(
@@ -1320,6 +1326,8 @@ def listarSugestoes():
             ).filter_by(funcionario_id=current_user.id
             ).all()
     }
+
+    # CRIA SUGESTÃO
 
     form = SugestaoForm()
 
@@ -1350,6 +1358,38 @@ def listarSugestoes():
     }
 
     return render_template('sugestoes/listar.html', **context)
+
+# -- Editar Sugestao
+
+@app.route('/sugestoes/<int:id>/editar', methods=['GET', 'POST'])
+@login_required
+def editarSugestao(id):
+
+    sugestao = Sugestao.query.get_or_404(id)
+
+    # Se o usuário tentar editar pela URL
+    if sugestao.funcionario_id != current_user.id:
+        abort(403, 'Você não pode editar postagens de outros usuários') 
+
+    form = SugestaoForm(obj=sugestao)
+
+    context = {
+        'titulo': 'Editar Sugestão',
+        'form': form,
+    }
+
+    if form.validate_on_submit():
+        sugestao.titulo = form.titulo.data
+        sugestao.descricao = form.descricao.data
+        sugestao.categoria = form.categoria.data
+        sugestao.aprovado = False # Alteração no conteúdo é passivel de moderação novamente
+        sugestao.ultima_modificacao = datetime.now()
+
+        db.session.commit()
+
+        return redirect(url_for('listarSugestoes'))
+
+    return render_template('sugestoes/editar.html', **context)
 
 # -- Curtir Sugestao
 

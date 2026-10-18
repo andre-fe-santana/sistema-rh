@@ -1317,7 +1317,7 @@ def listarSugestoes():
         Sugestao.id
     ).order_by(
         func.count(CurtidaSugestao.id).desc()
-    ).all()
+    ).limit(3).all()
 
     # Verifica quais curtidas da tabela CurtidaUsuario foram feitas pelo usuário atual (current_user)
     curtidas_usuario = {
@@ -1368,7 +1368,7 @@ def editarSugestao(id):
     sugestao = Sugestao.query.get_or_404(id)
 
     # Se o usuário tentar editar pela URL
-    if sugestao.funcionario_id != current_user.id:
+    if sugestao.funcionario_id != current_user.id and current_user.acesso != "admin":
         abort(403, 'Você não pode editar postagens de outros usuários') 
 
     form = SugestaoForm(obj=sugestao)
@@ -1390,6 +1390,62 @@ def editarSugestao(id):
         return redirect(url_for('listarSugestoes'))
 
     return render_template('sugestoes/editar.html', **context)
+
+# -- Desativar Sugestao
+
+@app.route('/sugestoes/<int:id>/desativar', methods=['POST'])
+@login_required
+def desativarSugestao(id):
+
+    sugestao = Sugestao.query.get_or_404(id)
+
+    # se quem acessa não é o autor da sugestao ou não é admin, cancela
+    if sugestao.funcionario_id != current_user.id and current_user.acesso != "admin":
+        abort(403, "Você não tem permissão para executar essa ação!")
+
+    sugestao.ativo = False
+    db.session.commit()
+
+    # Se o administrador desativou, ele deve estar na tela de pendentes
+    if current_user.acesso == "admin":
+        return redirect(url_for('sugestoesPendentes'))
+    else:
+        return redirect(url_for('listarSugestoes'))
+
+@app.route('/sugestoes/pendentes', methods=['GET', 'POST'])
+@login_required
+def sugestoesPendentes():
+
+    getUserAcess()
+
+    sugestoes = db.session.query(Sugestao
+    ).filter(
+        Sugestao.ativo == True,
+        Sugestao.aprovado == False,
+    ).order_by(
+        Sugestao.data_criacao
+    ).all()
+
+    context = {
+        'titulo': 'Aprovar Sugestões',
+        'sugestoes': sugestoes
+    }
+
+    return render_template('sugestoes/pendentes.html', **context)
+
+@app.route('/sugestoes/pendentes/<int:id>/aprovar/', methods=['POST'])
+@login_required
+def aprovarSugestao(id):
+
+    getUserAcess()
+
+    sugestao = Sugestao.query.get_or_404(id)
+
+    sugestao.aprovado = True
+    sugestao.ultima_modificao = datetime.now()
+    db.session.commit()
+
+    return redirect(url_for('sugestoesPendentes'))
 
 # -- Curtir Sugestao
 
@@ -1423,7 +1479,6 @@ def curtirSugestao(id):
 def descurtirSugestao(id):
 
     curtida = CurtidaSugestao.query.filter_by(sugestao_id=id, funcionario_id=current_user.id).first_or_404()
-    print(curtida)
     db.session.delete(curtida)
     db.session.commit()
 

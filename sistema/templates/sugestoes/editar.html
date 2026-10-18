@@ -11,13 +11,13 @@
                 <form method="post">
                     {{ form.csrf_token }}
                     {% if form.errors %}
-                    {% for field_name, error_messages in form.errors.items() %}
-                    {% for error in error_messages %}
-                    <div class="alert alert-success" role="alert">
-                        {{ field_name.title() }}: {{ error }}
-                    </div>
-                    {% endfor %}
-                    {% endfor %}
+                        {% for field_name, error_messages in form.errors.items() %}
+                            {% for error in error_messages %}
+                                <div class="alert alert-success" role="alert">
+                                    {{ field_name.title() }}: {{ error }}
+                                </div>
+                            {% endfor %}
+                        {% endfor %}
                     {% endif %}
                     <div class="row mb-4">
                         {{ form.titulo.label(class="form-label") }}

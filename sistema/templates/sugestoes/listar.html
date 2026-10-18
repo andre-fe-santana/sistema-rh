@@ -105,7 +105,8 @@
                                     </form>
                                     {% endif %}
                                 </div>
-                                {% if sugestao.Sugestao.funcionario_id == current_user.id %}
+                                
+                                {% if sugestao.Sugestao.funcionario_id == current_user.id or current_user.acesso == "admin"  %}
                                     
                                     <div class="row">
                                         <a href="{{ url_for('editarSugestao', id=sugestao.Sugestao.id ) }}">
@@ -115,11 +116,13 @@
                                         </a>
                                     </div>
                                     <div class="row">
-                                        <a href="{{ url_for('editarSugestao', id=sugestao.Sugestao.id ) }}">
-                                            <button class="btn btn-outline-danger">
-                                                <i class="fa-solid fa-trash"></i>
+                                        <form action="{{ url_for('desativarSugestao', id=sugestao.Sugestao.id) }}" method="POST"
+                                            onsubmit="return confirm('Excluir Postagem?');">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+                                            <button type="submit" class="btn btn-outline-danger">
+                                                <span><i class="fa-solid fa-trash"></i></span>
                                             </button>
-                                        </a>
+                                        </form>
                                     </div>
                                 
                                 {% endif %}

@@ -6,7 +6,7 @@
         <div class="container-fluid">
             <div class="row">
                 <div class="col-2">
-                    <img src="{{ url_for('static', filename='img/imagens-perfil/'+funcionario.foto_perfil ) }}" alt="Foto do Funcionario" style="max-width: 100%;">
+                    <img src="{{ url_for('static', filename='img/imagens-perfil/' + funcionario.foto_perfil ) }}" alt="Foto do Funcionario" style="max-width: 100%;">
                 </div>
                 <div class="col">
                     <div class="row py-2">
@@ -60,22 +60,25 @@
         <div class="container-fluid text-center">
             <h3 class="py-5">Trabalha Com</h3>
             <div class="row d-flex justify-content-center">
-                <div class="col-2">
-                    <div class="card">
-                        <img src="{{ url_for('static', filename='img/imagens-perfil/' + funcionario.gestor.foto_perfil ) }}" class="card-img">
-
-                        <div class="card-body">
-                            <h5 class="card-title">{{funcionario.gestor.nome_completo}}</h5>
-                            <p class="card-text">Gestor</p>
-                        </div>
-
-                        <div class="card-footer">
-                            <a href="{{ url_for('funcionario', id=funcionario.gestor.id) }}">
-                                <button class="btn btn-primary w-100">Ver Perfil</button>
-                            </a>
+                {% if funcionario.gestor_id %}
+                    <div class="col-2">
+                        <div class="card">
+                            <img src="{{ url_for('static', filename='img/imagens-perfil/' + funcionario.gestor.foto_perfil ) }}"
+                                class="card-img">
+                    
+                            <div class="card-body">
+                                <h5 class="card-title">{{funcionario.gestor.nome_completo}}</h5>
+                                <p class="card-text">Gestor</p>
+                            </div>
+                    
+                            <div class="card-footer">
+                                <a href="{{ url_for('funcionario', id=funcionario.gestor.id) }}">
+                                    <button class="btn btn-primary w-100">Ver Perfil</button>
+                                </a>
+                            </div>
                         </div>
                     </div>
-                </div>
+                {% endif %}
 
                 {% if membros %}
 

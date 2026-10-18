@@ -332,6 +332,7 @@ def listarFuncionarios():
 def funcionario(id):
 
     funcionario = Funcionario.query.get_or_404(id)
+    print(funcionario.foto_perfil)
 
     beneficios = HistoricoBeneficio.query.filter(
         HistoricoBeneficio.funcionario_id == id, # Puxa os beneficios da funcionario escolhido 
@@ -542,7 +543,7 @@ def editarFuncionario(id):
                 cargo_id=novo_cargo_id,
                 salario_id=novo_salario.id,
                 data_inicio=form.data_inicio.data,
-                tipo = form.tipo.data,
+                tipo = form.tipo_contrato.data,
                 hora_inicio=form.hora_inicio.data,
                 hora_fim=form.hora_fim.data,
                 data_criacao=date.today(),
@@ -1281,8 +1282,208 @@ def cargos():
 
 # ------------------------------------------
 
-@app.route('/deletar', methods=["GET", "POST"])
-@login_required
-def deletarEmergencial():
+# -- SUGESTOES --
 
-    pass
+# -- Listar Sugestoes
+
+@app.route('/sugestoes', methods=['GET', 'POST'])
+@login_required
+def listarSugestoes():
+
+    # Consulta
+
+    # Puxa todas as sugestões que estão ativas até as que não estão com curtidas por meio do OUTER JOIN
+    sugestoes = db.session.query(Sugestao, CurtidaSugestao, func.count(CurtidaSugestao.id).label("curtidas")
+    ).outerjoin(
+        CurtidaSugestao, 
+        Sugestao.id == CurtidaSugestao.sugestao_id
+    ).filter(
+        Sugestao.ativo == True,
+        Sugestao.aprovado == True,
+    ).group_by(
+        Sugestao.id
+    ).order_by(
+        Sugestao.data_criacao.desc()
+    ).all()
+
+    mais_votadas = db.session.query(Sugestao, CurtidaSugestao, func.count(CurtidaSugestao.id).label("curtidas")
+    ).outerjoin(
+        CurtidaSugestao, 
+        Sugestao.id == CurtidaSugestao.sugestao_id
+    ).filter(
+        Sugestao.ativo == True,
+        Sugestao.aprovado == True,
+    ).group_by(
+        Sugestao.id
+    ).order_by(
+        func.count(CurtidaSugestao.id).desc()
+    ).limit(3).all()
+
+    # Verifica quais curtidas da tabela CurtidaUsuario foram feitas pelo usuário atual (current_user)
+    curtidas_usuario = {
+        c.sugestao_id for c in db.session.query(
+            CurtidaSugestao.sugestao_id
+            ).filter_by(funcionario_id=current_user.id
+            ).all()
+    }
+
+    # CRIA SUGESTÃO
+
+    form = SugestaoForm()
+
+    if form.validate_on_submit():
+        sugestao = Sugestao(
+            funcionario_id = current_user.id,
+            titulo = form.titulo.data,
+            descricao = form.descricao.data if form.descricao.data else None,
+            categoria = form.categoria.data,
+            aprovado = False,
+            data_criacao = datetime.now(),
+            ultima_modificacao = datetime.now(),
+            ativo = True,         
+        )
+
+        db.session.add(sugestao)
+
+        db.session.commit()
+
+        return redirect(url_for('listarSugestoes'))
+
+    context = {
+        'titulo': 'Sugestões',
+        'form': form,
+        'sugestoes': sugestoes,
+        'mais_votadas': mais_votadas,
+        'curtidas_usuario': curtidas_usuario,
+    }
+
+    return render_template('sugestoes/listar.html', **context)
+
+# -- Editar Sugestao
+
+@app.route('/sugestoes/<int:id>/editar', methods=['GET', 'POST'])
+@login_required
+def editarSugestao(id):
+
+    sugestao = Sugestao.query.get_or_404(id)
+
+    # Se o usuário tentar editar pela URL
+    if sugestao.funcionario_id != current_user.id and current_user.acesso != "admin":
+        abort(403, 'Você não pode editar postagens de outros usuários') 
+
+    form = SugestaoForm(obj=sugestao)
+
+    context = {
+        'titulo': 'Editar Sugestão',
+        'form': form,
+    }
+
+    if form.validate_on_submit():
+        sugestao.titulo = form.titulo.data
+        sugestao.descricao = form.descricao.data
+        sugestao.categoria = form.categoria.data
+        sugestao.aprovado = False # Alteração no conteúdo é passivel de moderação novamente
+        sugestao.ultima_modificacao = datetime.now()
+
+        db.session.commit()
+
+        return redirect(url_for('listarSugestoes'))
+
+    return render_template('sugestoes/editar.html', **context)
+
+# -- Desativar Sugestao
+
+@app.route('/sugestoes/<int:id>/desativar', methods=['POST'])
+@login_required
+def desativarSugestao(id):
+
+    sugestao = Sugestao.query.get_or_404(id)
+
+    # se quem acessa não é o autor da sugestao ou não é admin, cancela
+    if sugestao.funcionario_id != current_user.id and current_user.acesso != "admin":
+        abort(403, "Você não tem permissão para executar essa ação!")
+
+    sugestao.ativo = False
+    db.session.commit()
+
+    # Se o administrador desativou, ele deve estar na tela de pendentes
+    if current_user.acesso == "admin":
+        return redirect(url_for('sugestoesPendentes'))
+    else:
+        return redirect(url_for('listarSugestoes'))
+
+@app.route('/sugestoes/pendentes', methods=['GET', 'POST'])
+@login_required
+def sugestoesPendentes():
+
+    getUserAcess()
+
+    sugestoes = db.session.query(Sugestao
+    ).filter(
+        Sugestao.ativo == True,
+        Sugestao.aprovado == False,
+    ).order_by(
+        Sugestao.data_criacao
+    ).all()
+
+    context = {
+        'titulo': 'Aprovar Sugestões',
+        'sugestoes': sugestoes
+    }
+
+    return render_template('sugestoes/pendentes.html', **context)
+
+@app.route('/sugestoes/pendentes/<int:id>/aprovar/', methods=['POST'])
+@login_required
+def aprovarSugestao(id):
+
+    getUserAcess()
+
+    sugestao = Sugestao.query.get_or_404(id)
+
+    sugestao.aprovado = True
+    sugestao.ultima_modificao = datetime.now()
+    db.session.commit()
+
+    return redirect(url_for('sugestoesPendentes'))
+
+# -- Curtir Sugestao
+
+@app.route('/sugestoes/<int:id>/curtir', methods=['POST'])
+@login_required
+def curtirSugestao(id):
+
+    curtida = CurtidaSugestao.query.filter_by(
+        funcionario_id=current_user.id,
+        sugestao_id = id,
+    ).first()
+
+    # Se a pesquisa retornar um resultado, então essa postagem já foi curtida, então fecha a função
+    if curtida:
+        abort(405, "Essa postagem já foi curtida por você, tente novamente mais tarde")
+
+
+    curtida = CurtidaSugestao(
+        funcionario_id = current_user.id,
+        sugestao_id = id,
+        data_criacao = datetime.now(),
+    )
+
+    db.session.add(curtida)
+    db.session.commit()
+
+    return redirect(url_for('listarSugestoes'))
+
+@app.route('/sugestoes/<int:id>/descurtir', methods=['POST'])
+@login_required
+def descurtirSugestao(id):
+
+    curtida = CurtidaSugestao.query.filter_by(sugestao_id=id, funcionario_id=current_user.id).first_or_404()
+    db.session.delete(curtida)
+    db.session.commit()
+
+    return redirect(url_for('listarSugestoes'))
+
+
+# TODO - Editar Sugestao
+# TODO - Desativar Sugestao

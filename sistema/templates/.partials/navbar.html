@@ -26,6 +26,7 @@
                         <li><a class="dropdown-item" href="{{ url_for('listarFiliais') }}">Filiais</a></li>
                         <li><a class="dropdown-item" href="{{ url_for('cargos') }}">Cargos</a></li>
                         <li><a class="dropdown-item" href="{{ url_for('listarBeneficios') }}">Benefícios</a></li>
+                        <li><a class="dropdown-item" href="{{ url_for('sugestoesPendentes') }}">Sugestões Pendentes</a></li>
                     </ul>
                 </li>
                 <li class="nav-item">
@@ -42,7 +43,7 @@
 
                 <!-- Link compartilhado entre Admin e Comum -->
                 <li class="nav-item">
-                    <a class="nav-link" href="#">Sugestões</a>
+                    <a class="nav-link" href="{{ url_for('listarSugestoes' ) }}">Sugestões</a>
                 </li>
             </ul>
 
@@ -52,7 +53,7 @@
                         aria-expanded="false">
                         <span class="mr-2">Olá, {{ current_user.nome_completo.split(' ', 1)[0] }}!</span>
                         <span>
-                            <img src="{{ url_for('static', filename='img/imagens-perfil/'+current_user.foto_perfil ) }}" style="width: 2rem;" alt="Foto do Usuário">
+                            <img src="{{ url_for('static', filename='img/imagens-perfil/'+current_user.foto_perfil ) }}" class="rounded-circle" style="width: 2rem;" alt="Foto do Usuário">
                         </span>
                     </a>
                     <ul class="dropdown-menu">

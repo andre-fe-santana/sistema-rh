@@ -10,3 +10,4 @@ instance/
 .vscode/extensions.json
 .vscode/*.code-snippets
 *.code-workspace
+sistema/static/img/imagens-perfil/

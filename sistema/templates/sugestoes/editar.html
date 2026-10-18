@@ -1,0 +1,48 @@
+{% extends '.partials/base.html' %}
+
+{% block content %}
+    
+    <div class="row w-100 justify-content-center">
+        <div class="col-6 p-5 shadow rounded">
+            <div class="col text-center">
+                <h2>Editar Sugestão</h2>
+            </div>
+            <div class="col">
+                <form method="post">
+                    {{ form.csrf_token }}
+                    {% if form.errors %}
+                        {% for field_name, error_messages in form.errors.items() %}
+                            {% for error in error_messages %}
+                                <div class="alert alert-success" role="alert">
+                                    {{ field_name.title() }}: {{ error }}
+                                </div>
+                            {% endfor %}
+                        {% endfor %}
+                    {% endif %}
+                    <div class="row mb-4">
+                        {{ form.titulo.label(class="form-label") }}
+                        {{ form.titulo(class="form-control") }}
+                    </div>
+                    <div class="row mb-4">
+                        {{ form.descricao.label(class="form-label") }}
+                        {{ form.descricao(class="form-control") }}
+                    </div>
+                    <div class="row d-flex justify-content-between">
+                        <div class="col-4">
+                            <div class="input-group">
+                                {{ form.categoria.label(class="input-group-text") }}
+                                {{ form.categoria(class="form-control") }}
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <button type="submit" class="btn btn-warning w-100">
+                                Editar Sugestão
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+{% endblock %}

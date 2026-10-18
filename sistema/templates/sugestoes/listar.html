@@ -1,0 +1,196 @@
+{% extends '.partials/base.html' %}
+
+{% block content %}
+    
+    <div class="container-fluid p-5">
+        <div class="row">
+            <div class="title text-center py-4">
+                <h2>Sugestões</h2>
+            </div>
+        </div>
+
+        <!-- FORMULARIO  -->
+        <div class="row py-4 px-4 shadow-sm">
+            <div class="col">
+                <form method="post">
+                    {{ form.csrf_token }}
+
+                    {% if form.errors %}
+                        {% for field_name, error_messages in form.errors.items() %}
+                            {% for error in error_messages %}
+                                <div class="alert alert-success" role="alert">
+                                    {{ field_name.title() }}: {{ error }}
+                                </div>
+                            {% endfor %}
+                        {% endfor %}
+                    {% endif %}
+
+                    <div class="row mb-4">
+                        {{ form.titulo.label(class="form-label") }}
+                        {{ form.titulo(class="form-control") }}
+                    </div>
+                    <div class="row mb-4">
+                        {{ form.descricao.label(class="form-label") }}
+                        {{ form.descricao(class="form-control") }}
+                    </div>
+                    <div class="row d-flex justify-content-between">
+                            <div class="col-2">
+                                <div class="input-group">
+                                    {{ form.categoria.label(class="input-group-text") }}
+                                    {{ form.categoria(class="form-control") }}
+                                </div>
+                            </div>
+                            <div class="col-2">
+                                {{ form.submit(class="btn btn-primary w-100") }}
+                            </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <hr>
+
+        <!-- POSTAGENS -->
+
+        <div class="row py-4 g-5">
+            <!-- POSTAGENS -->
+            <div class="col-8">
+                <h3>Mais Recentes</h3>
+                {% if sugestoes %}
+                    {% for sugestao in sugestoes %}
+                        <div class="row shadow-sm rounded mb-2 p-4">
+                            <div class="col-2 flex-column text-center">
+                                <div class="row d-flex justify-content-center">
+                                    <img src="{{ url_for('static', filename='img/imagens-perfil/' + sugestao.Sugestao.funcionario.foto_perfil ) }}" style="width: 10rem;" alt="Foto do perfil">
+                                </div>
+                                <div class="row">
+                                    <span>{{sugestao.Sugestao.funcionario.nome_completo}}</span>
+                                </div>
+                            </div>
+                            <div class="col-8">
+                                <div class="row">
+                                    <div class="col">
+                                        <span class="badge text-bg-secondary">{{ sugestao.Sugestao.categoria }}</span>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <p><strong>{{sugestao.Sugestao.titulo}}</strong></p>
+                                </div>
+                                <div class="row">
+                                    <p>{{ sugestao.Sugestao.descricao }}</p>
+                                </div>
+                                <div class="row">
+                                    <small>
+                                        <i class="fa-solid fa-calendar"></i> {{ sugestao.Sugestao.data_criacao.strftime("%H:%M | %d/%m/%Y") }}
+                                    </small>
+                                </div>
+                            </div>
+                            <div class="col-2 gap-2 d-flex flex-column justify-content-center align-items-center ">
+                                <div class="row">
+                                    {% if sugestao.Sugestao.id in curtidas_usuario %}
+                                    <form action="{{ url_for('descurtirSugestao', id=sugestao.Sugestao.id ) }}" method="POST">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                        <button class="btn btn-danger">
+                                            <span><i class="fa-solid fa-heart"></i></span>
+                                            <span>{{ sugestao.curtidas }}</span>
+                                        </button>
+                                    </form>
+                                    {% else %}
+                                    <form action="{{ url_for('curtirSugestao', id=sugestao.Sugestao.id ) }}" method="POST">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                        <button class="btn btn-outline-danger">
+                                            <span><i class="fa-regular fa-heart"></i></span>
+                                            <span>{{ sugestao.curtidas }}</span>
+                                        </button>
+                                    </form>
+                                    {% endif %}
+                                </div>
+                                
+                                {% if sugestao.Sugestao.funcionario_id == current_user.id or current_user.acesso == "admin"  %}
+                                    
+                                    <div class="row">
+                                        <a href="{{ url_for('editarSugestao', id=sugestao.Sugestao.id ) }}">
+                                            <button class="btn btn-outline-warning">
+                                                <i class="fa-solid fa-pencil"></i>
+                                            </button>
+                                        </a>
+                                    </div>
+                                    <div class="row">
+                                        <form action="{{ url_for('desativarSugestao', id=sugestao.Sugestao.id) }}" method="POST"
+                                            onsubmit="return confirm('Excluir Postagem?');">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+                                            <button type="submit" class="btn btn-outline-danger">
+                                                <span><i class="fa-solid fa-trash"></i></span>
+                                            </button>
+                                        </form>
+                                    </div>
+                                
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="row">
+                        <div class="col text-center m-4">
+                            <span>Não encontramos nenhuma sugestão cadastrada/aprovada.<strong> Que tal criar a primeira sugestão?</strong></span>
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+            
+            <!-- RANKINGS -->
+            <div class="col-4">
+                <h3>Mais Votadas</h3>
+                <div class="row">
+                    {% if mais_votadas %}
+                        
+                        {% for sugestao in mais_votadas %}
+                            <div class="row shadow-sm rounded mb-2 p-4 d-flex justify-content-center align-items-center">
+                                <div class="col-2 flex-column text-center">
+                                    <div class="row d-flex justify-content-center">
+                                        <img src="{{ url_for('static', filename='img/imagens-perfil/' + sugestao.Sugestao.funcionario.foto_perfil ) }}"
+                                            style="width: 10rem;" alt="Foto do perfil">
+                                    </div>
+                                    <div class="row">
+                                        <span><small>{{sugestao.Sugestao.funcionario.nome_completo}}</small></span>
+                                    </div>
+                                </div>
+                                <div class="col-8">
+                                    <div class="row">
+                                        <div class="col">
+                                            <span class="badge text-bg-secondary">{{ sugestao.Sugestao.categoria }}</span>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <p><strong>{{sugestao.Sugestao.titulo}}</strong></p>
+                                    </div>
+                                    <div class="row">
+                                        <small>
+                                            <i class="fa-solid fa-calendar"></i> {{ sugestao.Sugestao.data_criacao.strftime("%H:%M | %d/%m/%Y") }}
+                                        </small>
+                                    </div>
+                                </div>
+                                <div class="col-2">
+                                    <div class="row">
+                                        <small>
+                                            <span><i class="fa-solid fa-heart"></i></span>
+                                            <span>{{ sugestao.curtidas }}</span>
+                                        </small>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+
+                    {% else %}
+                        <div class="row">
+                            <div class="col text-center m-4">
+                                Como não há sugestões cadastradas, não há como criar um ranking...
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+{% endblock %}

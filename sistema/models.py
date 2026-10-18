@@ -58,7 +58,7 @@ class Salario(db.Model):
     desconto_irpf = db.Column(db.Float, nullable=False)
     desconto_inss = db.Column(db.Float, nullable=False)
     desconto_vt = db.Column(db.Float, nullable=False)
-    desconto_va_vr = db.Column(db.Float, nullable=False)
+    desconto_va_vr = db.Column(db.Float)
     valor_liquido = db.Column(db.Float, nullable=False)
 
     data_inicio = data_criacao = db.Column(db.Date, nullable=False)
@@ -218,4 +218,31 @@ class Filial(db.Model):
     data_criacao = db.Column(db.Date, nullable=False, default=date.today)
 
     funcionarios = db.relationship('Funcionario', backref='filial', lazy=True)
+
+# ---- SUGESTOES ------
+
+class Sugestao(db.Model):
+    __tablename__ = 'sugestao'
+
+    id = db.Column(db.Integer, primary_key=True)
+    funcionario_id = db.Column(db.Integer, db.ForeignKey('funcionario.id'), nullable=False)
+    titulo = db.Column(db.String(240), nullable=False)
+    descricao = db.Column(db.String(), nullable=False)
+    categoria = db.Column(db.String(30), nullable=False)
+    aprovado = db.Column (db.Boolean())
+    data_criacao = db.Column(db.DateTime(), nullable=False, default=datetime.now())
+    ultima_modificacao = db.Column(db.DateTime())
+    ativo = db.Column(db.Boolean(), nullable=False)
+
+    funcionario = db.relationship('Funcionario', backref='sugestao', lazy=True)
+
+class CurtidaSugestao(db.Model):
+    __tablename__ = 'curtida_sugestao'
+
+    id = db.Column(db.Integer, primary_key=True)
+    funcionario_id = db.Column(db.Integer, db.ForeignKey('funcionario.id'), nullable=False)
+    sugestao_id = db.Column(db.Integer, db.ForeignKey('sugestao.id'), nullable=False)
+    data_criacao = db.Column(db.DateTime(), nullable=False, default=datetime.now())
+
+    funcionario = db.relationship('Funcionario', backref='curtida_sugestao', lazy=True)
 

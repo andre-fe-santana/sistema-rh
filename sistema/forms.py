@@ -176,20 +176,23 @@ class FuncionarioForm(FlaskForm):
 
     def save(self):
 
-        # Transforme a imagem em um string de caminho
-        arquivo_imagem = secure_filename(self.foto_perfil.data.filename)
-        # UUID - Cria uma chave unica para o nome do arquivo para evitar duplicidade de nome de arquivo de usuarios
-        nome_imagem = str(uuid.uuid1())+ "_" + arquivo_imagem # Concatena o ID com o nome do arquivo
+        # verifica se o campo de perfil foi preenchido
+        if self.foto_perfil.data: 
+            # Transforme a imagem em um string de caminho
+            arquivo_imagem = secure_filename(self.foto_perfil.data.filename)
+            # UUID - Cria uma chave unica para o nome do arquivo para evitar duplicidade de nome de arquivo de usuarios
+            nome_imagem = str(uuid.uuid1())+ "_" + arquivo_imagem # Concatena o ID com o nome do arquivo
 
+            # cria o caminho do arquivo
+            caminho_pasta = os.path.join(current_app.root_path, 'static', 'img', 'imagens-perfil')
+            os.makedirs(caminho_pasta, exist_ok=True)
+            caminho_completo = os.path.join(caminho_pasta, nome_imagem)
 
+            imagem = self.foto_perfil.data
+            imagem.save(caminho_completo)
 
-        # cria o caminho do arquivo
-        caminho_pasta = os.path.join(current_app.root_path, 'static', 'img', 'imagens-perfil')
-        os.makedirs(caminho_pasta, exist_ok=True)
-        caminho_completo = os.path.join(caminho_pasta, nome_imagem)
-
-        imagem = self.foto_perfil.data
-        imagem.save(caminho_completo)
+        else:
+            nome_imagem = 'default.png'
 
         funcionario = Funcionario(            
             foto_perfil=nome_imagem,

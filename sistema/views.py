@@ -251,10 +251,22 @@ def dashboard():
     departamento_labels = [linha[0] for linha in funcionarios_departamento]
     departamento_qtd = [linha[1] for linha in funcionarios_departamento]
 
+    # Quantidade por Gênero
+
+    raca = db.session.execute(
+        text('''
+            SELECT raca, COUNT(funcionario.id) FROM funcionario WHERE ativo = True GROUP BY raca 
+        ''')
+    ).fetchall()
+
+    raca_labels = [linha[0] for linha in raca]
+    raca_qtd = [linha[1] for linha in raca]
+
     context = {
 
         'titulo': 'Dashboard',
         'ativos': funcionarios_ativos,
+        'desligados': funcionarios_desligados,
         'turnover': turnover,
         'folha_salarial': folha_salarial,
         'departamento_labels': departamento_labels,
@@ -264,6 +276,8 @@ def dashboard():
         'meses': meses,
         'admissoes': admissoes,
         'desligamentos': desligamentos,
+        'raca_labels': raca_labels,
+        'raca_qtd': raca_qtd,
 
     }
 

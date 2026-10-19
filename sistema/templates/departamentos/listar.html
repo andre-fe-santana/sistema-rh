@@ -61,7 +61,13 @@
                         <tr>
                             <td>{{ equipe.titulo }}</td>
                             <td>{{ equipe.data_criacao.strftime("%d/%m/%Y") }}</td>
-                            <td> {{equipe.lider.nome_completo}} </td>
+                            <td> 
+                                {% if equipe.lider %}
+                                    {{equipe.lider.nome_completo}}
+                                {% else %}
+                                    Sem gestor definido
+                                {% endif %} 
+                            </td>
                             <td>{{ equipe.funcionarios | count}}</td>
             
                             {% if equipe.ativo == True %}

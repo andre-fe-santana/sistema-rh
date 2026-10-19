@@ -323,7 +323,11 @@ def listarFuncionarios():
     # Verifica se o usuario é admin
     getUserAcess()
 
-    funcionarios = Funcionario.query.order_by(Funcionario.ativo.desc()).all()
+    funcionarios = Funcionario.query.order_by(
+        Funcionario.departamento_id
+    ).filter(
+        Funcionario.ativo == True
+    ).all()
 
     pesquisa = request.args.get('pesquisa')
 

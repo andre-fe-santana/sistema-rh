@@ -59,7 +59,7 @@
                             </a>
                         </td>
                         <td>{{funcionario.email}}</td>
-                        <td>{{funcionario.equipe.titulo}}</td>
+                        <td>{{funcionario.equipe.titulo}} ({{funcionario.departamento.nome}})</td>
                         <td>{{funcionario.data_admissao.strftime('%d/%m/%Y')}}</td>
 
                         {% if funcionario.acesso == "comum" %}

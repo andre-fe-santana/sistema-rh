@@ -33,8 +33,18 @@ class FuncionarioForm(FlaskForm):
         validators=[DataRequired(), Length(min=9, max=14)])
     
     genero = SelectField('Gênero*', 
-        choices=[('', '-- Gênero --'), ('Masculino', 'Masculino'), ('Feminino', 'Feminino'), ('Não-Binário', 'Não-Binário')],
-        validators=[DataRequired()])
+        choices=[
+        ('', '-- Gênero --'), 
+        ('Homem-Cis', 'Homem-Cis'), 
+        ('Homem-Trans', 'Homem-Trans'), 
+        ('Mulher-Cis', 'Mulher-Cis'), 
+        ('Mulher-Trans', 'Mulher-Trans'), 
+        ('Agênero', 'Agênero'), 
+        ('Gênero-Fluido', 'Gênero-Fluido'), 
+        ('Bigênero', 'Bigênero'), 
+        ('Queer', 'Queer'), 
+        ('Não-Binário', 'Não-Binário')
+    ], validators=[DataRequired()])
     
     raca = SelectField('Raça*', 
         choices=[('', '-- Raça --'), ('Branco', 'Branco'), ('Pardo', 'Pardo'), ('Preto', 'Preto'), ('Amarelo', 'Amarelo'), ('Indígena', 'Indígena')],
@@ -134,8 +144,7 @@ class FuncionarioForm(FlaskForm):
         validators=[DataRequired()])
     
     desconto_vt = DecimalField('Vale Transporte*', 
-        render_kw={"placeholder": "Ex: 6%"}, 
-        validators=[DataRequired()])
+        render_kw={"placeholder": "Ex: 6%"})
     
     desconto_va_vr = DecimalField('VA/VR', 
         render_kw={"placeholder": "Ex: 5%"}, 
@@ -267,7 +276,18 @@ class EditarFuncionarioForm(FlaskForm):
     confirmar_senha = StringField('Confirme a Senha', validators=[EqualTo('nova_senha', message='As senhas devem ser iguais')])
 
     acesso = SelectField('Acesso*', choices=[('comum', 'Comum'), ('admin', 'Admin')], validators=[DataRequired()])
-    genero = SelectField('Gênero*', choices=[('', '-- Gênero --'), ('Masculino', 'Masculino'), ('Feminino', 'Feminino'), ('Não-Binário', 'Não-Binário')])
+    genero = SelectField('Gênero*', choices=[
+        ('', '-- Gênero --'), 
+        ('Homem-Cis', 'Homem-Cis'), 
+        ('Homem-Trans', 'Homem-Trans'), 
+        ('Mulher-Cis', 'Mulher-Cis'), 
+        ('Mulher-Trans', 'Mulher-Trans'), 
+        ('Agênero', 'Agênero'), 
+        ('Gênero-Fluido', 'Gênero-Fluido'), 
+        ('Bigênero', 'Bigênero'), 
+        ('Queer', 'Queer'), 
+        ('Não-Binário', 'Não-Binário')
+    ], validators=[DataRequired()])
     raca = SelectField('Raça*', choices=[('', '-- Raça --'), ('Branco', 'Branco'), ('Pardo', 'Pardo'), ('Preto', 'Preto'), ('Amarela', 'Amarela'), ('Indígena', 'Indígena')])
 
     gestor_id = SelectField('Gestor Direto', coerce=int, validators=[Optional()])
@@ -284,7 +304,7 @@ class EditarFuncionarioForm(FlaskForm):
     valor_bruto = DecimalField('Valor Bruto*', render_kw={"placeholder": "R$"}, validators=[DataRequired()])
     desconto_irpf = DecimalField('IRPF (%)', render_kw={"placeholder": "2%"}, validators=[DataRequired()])
     desconto_inss = DecimalField('INSS (%)', render_kw={"placeholder": "7,5%"}, validators=[DataRequired()])
-    desconto_vt = DecimalField('Vale Transporte (%)', render_kw={"placeholder": "6%"}, validators=[DataRequired()])
+    desconto_vt = DecimalField('Vale Transporte (%)', render_kw={"placeholder": "6%"})
     desconto_va_vr = DecimalField('VA/VR (%)', render_kw={"placeholder": "Ex: 5%"}, validators=[Optional()])
     valor_liquido = DecimalField('Valor Líquido*', render_kw={"placeholder": "Informe os valores anteriores para calcular"}, validators=[DataRequired()])
     data_inicio = DateField('Data de Início*', default=date.today, validators=[DataRequired()])

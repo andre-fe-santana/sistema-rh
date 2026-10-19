@@ -224,6 +224,17 @@ class FuncionarioForm(FlaskForm):
 
         db.session.flush() # mantém a sessão aberta para receber o registro de cargo
         
+        # Fazendo se a equipe que está sendo cadastrada existe
+        equipe = Equipe.query.get_or_404(funcionario.equipe_id)
+        
+        # se existe
+        if equipe:  
+            
+            
+            # Atualizando a FK lider_id com o funcionario
+            equipe.lider_id = funcionario.id
+            db.session.flush()
+        
         salario = Salario (
             valor_bruto = self.valor_bruto.data,
             desconto_irpf = self.desconto_irpf.data,

@@ -44,9 +44,9 @@
                     {% for funcionario in funcionarios %}
                     <tr>
                         {% if funcionario.ativo == True %}
-                            <td><span class="badge text-bg-success">Ativo</span></td>
+                            <td><span class="badge text-bg-success"> </span></td>
                         {% else %}
-                            <td><span class="badge text-bg-danger">Desativado</span></td>
+                            <td><span class="badge text-bg-danger"> </span></td>
                         {% endif %}
                         <td>{{funcionario.matricula}}</td>
                         <td>

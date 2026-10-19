@@ -110,6 +110,7 @@
           xaxis: {
             categories: {{ contrato_labels | tojson }},
           },
+          colors: ['#6366F1', '#0EA5E9'],
         }
 
         var chart = new ApexCharts(document.querySelector('#typeChart'), options)
@@ -136,7 +137,7 @@
             height: '100%',
           },
           labels: {{ departamento_labels  | tojson }},
-          colors: ['#6366F1', '#0EA5E9', '#22C55E', '#F59E0B', '#EF4444'],
+          colors: ['#6366F1', '#0EA5E9', '#22C55E', '#F59E0B', '#EF4444', '#FE5D9F'],
           plotOptions: {
             pie: {
               borderRadius: 8,

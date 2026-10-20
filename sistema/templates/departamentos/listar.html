@@ -61,7 +61,16 @@
                         <tr>
                             <td>{{ equipe.titulo }}</td>
                             <td>{{ equipe.data_criacao.strftime("%d/%m/%Y") }}</td>
-                            <td> {{equipe.lider.nome_completo}} </td>
+                            <td> 
+                                {% if equipe.lider %}
+                                    <a href="{{ url_for('funcionario', id=equipe.lider.id ) }}" class="text-decoration-none fw-bolder">
+                                        <img src="{{ url_for('static', filename='img/imagens-perfil/'+equipe.lider.foto_perfil ) }}" alt="Foto do Gestor" style="width: 2rem;" class="rounded-circle">
+                                        {{equipe.lider.nome_completo}}
+                                    </a>
+                                {% else %}
+                                    Sem gestor definido
+                                {% endif %} 
+                            </td>
                             <td>{{ equipe.funcionarios | count}}</td>
             
                             {% if equipe.ativo == True %}

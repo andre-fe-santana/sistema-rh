@@ -1,0 +1,72 @@
+{% extends '.partials/base.html' %}
+
+{% block content %}
+    
+    <div class="row">
+        <h3>Mais Recentes</h3>
+        {% if sugestoes %}
+            {% for sugestao in sugestoes %}
+            <div class="row shadow-sm rounded mb-2 p-4">
+                <div class="col-2 flex-column text-center">
+                    <div class="row d-flex justify-content-center">
+                        <img src="{{ url_for('static', filename='img/imagens-perfil/' + sugestao.funcionario.foto_perfil ) }}"
+                            style="width: 10rem;" alt="Foto do perfil">
+                    </div>
+                    <div class="row">
+                        <span>{{sugestao.funcionario.nome_completo}}</span>
+                    </div>
+                </div>
+                <div class="col-8">
+                    <div class="row">
+                        <div class="col">
+                            <span class="badge text-bg-secondary">{{ sugestao.categoria }}</span>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <p><strong>{{sugestao.titulo}}</strong></p>
+                    </div>
+                    <div class="row">
+                        <p>{{ sugestao.descricao }}</p>
+                    </div>
+                    <div class="row">
+                        <small>
+                            <i class="fa-solid fa-calendar"></i> {{ sugestao.data_criacao.strftime("%H:%M | %d/%m/%Y") }}
+                        </small>
+                    </div>
+                </div>
+                <div class="col-2 gap-2 d-flex flex-column justify-content-center align-items-center ">
+                    {% if sugestao.funcionario_id == current_user.id or current_user.acesso == "admin" %}
+            
+                    <div class="row">
+                        <form action="{{ url_for('aprovarSugestao', id=sugestao.id) }}" method="POST"
+                            onsubmit="return confirm('Aprovar Sugestao?');">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+                            <button type="submit" class="btn btn-outline-success">
+                                <span><i class="fa-solid fa-check"></i></span>
+                            </button>
+                        </form>
+                    </div>
+                    <div class="row">
+                        <form action="{{ url_for('desativarSugestao', id=sugestao.id) }}" method="POST"
+                            onsubmit="return confirm('Excluir Postagem?');">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+                            <button type="submit" class="btn btn-outline-danger">
+                                <span><i class="fa-solid fa-trash"></i></span>
+                            </button>
+                        </form>
+                    </div>
+            
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+        <div class="row">
+            <div class="col text-center m-4">
+                <span>Não há nenhuma sugestão para aprovar no momento.</span>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+{% endblock %}

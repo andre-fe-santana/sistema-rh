@@ -262,6 +262,15 @@ def dashboard():
     raca_labels = [linha[0] for linha in raca]
     raca_qtd = [linha[1] for linha in raca]
 
+    generos = db.session.execute(
+        text('''
+           SELECT genero, count(funcionario.id) FROM funcionario WHERE ativo = True GROUP BY raca  
+        ''')
+    ).fetchall()
+
+    generos_labels = [linha[0] for linha in generos]
+    generos_qtd = [linha[1] for linha in generos]
+
     context = {
 
         'titulo': 'Dashboard',
@@ -278,6 +287,8 @@ def dashboard():
         'desligamentos': desligamentos,
         'raca_labels': raca_labels,
         'raca_qtd': raca_qtd,
+        'generos_labels': generos_labels,
+        'generos_qtd': generos_qtd,
 
     }
 

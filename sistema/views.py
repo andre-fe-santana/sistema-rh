@@ -294,6 +294,16 @@ def dashboard():
 
     return render_template('graficos.html', **context)
 
+@app.route('/organograma')
+@login_required
+def organograma():
+
+    consulta = db.session.query(Funcionario).filter(
+        Funcionario.ativo == True
+    ).all()
+
+    return render_template('organograma.html', **context)
+
 @app.errorhandler(404)
 def error404(e):
 

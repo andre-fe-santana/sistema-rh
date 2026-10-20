@@ -2,7 +2,7 @@
 
 {% block content %}
 
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
 <link rel="stylesheet" href="{{ url_for('static', filename='css/graficos.css') }}" />
 
 <div class="cards p-5">
@@ -13,79 +13,110 @@
     </div>
   </div>
 
-  <div class="card func">
+  <div class="card funcAtivos">
     <div class="card-kpi">
       <span class="valor">{{ ativos }}</span>
       <p class="rotulo">Funcionários Ativos</p>
     </div>
   </div>
+  
+  <div class="card funcDesligados">
+    <div class="card-kpi">
+      <span class="valor">{{ desligados }}</span>
+      <p class="rotulo">Funcionários Desligados</p>
+    </div>
+  </div>
 
   <div class="card folha">
     <div class="card-kpi">
-      <span class="valor">R${{ folha_salarial }}</span>
+      <span class="valor">{{ folha_salarial / 1000 }}k</span>
       <p class="rotulo">Folha Salarial</p>
     </div>
   </div>
 
   <div class="card linhas">
-    <h3 class="chart-title">Contratações x Demissões</h3>
+    <h3 class="chart-title">Admissões x Desligamentos</h3>
     <div class="chart-area">
-      <canvas id="lineChart"></canvas>
+      <div id="lineChart"></div>
     </div>
     <script>
-      (() => {
-        new Chart(document.getElementById("lineChart"), {
-          type: "line",
-          data: {
-            labels: {{ meses | tojson }},
-            datasets: [
-              {
-                label: "Contratações",
-                data: {{ admissoes | tojson }},
-                borderColor: "#1d3557",
-                tension: 0.1,
-              },
-              {
-                label: "Demissões",
-                data: {{ desligamentos | tojson }},
-                borderColor: "#e5989b",
-                tension: 0.1,
-              },
-            ],
+      
+        var options = {
+          series: [
+            {
+              name: 'Admissões',
+              data: {{ admissoes | tojson}},
+            },
+            {
+              name: 'Demissões',
+              data: {{ desligamentos | tojson}},
+            },
+          ],
+          chart: {
+            type: 'area',
+            height: '100%',
+            width: '100%',
+            zoom: { enabled: false },
           },
-          options: { 
-            maintainAspectRatio: false, 
-            fill: true,
+          dataLabels: {
+            enabled: true,
           },
-        });
-      })();
+          stroke: { 
+            curve: 'smooth' 
+          },
+          labels: {{ meses | tojson }},
+          xaxis: {
+            type: 'datetime',
+            categories: {{ meses | tojson }}
+          },
+          legend: {
+            horizontalAlign: 'center',
+          },
+        }
+
+        var chart = new ApexCharts(document.querySelector('#lineChart'), options)
+        chart.render()
     </script>
   </div>
 
   <div class="card contratos">
     <h3 class="chart-title">Contratos</h3>
-    <div class="chart-area"><canvas id="myChart"></canvas></div>
+    <div class="chart-area">
+      <div id="typeChart"></div>
+    </div>
     <script>
       (() => {
-        new Chart(document.getElementById("myChart"), {
-          type: "pie",
-          data: {
-            labels: {{ contrato_labels | tojson }},
-            datasets: [
-              {
-                data: {{ contrato_qtd | tojson }},
-                backgroundColor: ["#c1121f", "#1d3557", "#e5989b"],
-              },
-            ],
+        var options = {
+          series: [
+            {
+              name: 'CLT',
+              data: {{ contrato_qtd | tojson }},
+            },
+          ],
+          chart: {
+            type: 'bar',
+            height: 350,
           },
-          options: { 
-            maintainAspectRatio: false,
-            animation: {
-              animateScale: true,
-              animateRotate: true
-            }
+          plotOptions: {
+            bar: {
+              borderRadius: 4,
+              borderRadiusApplication: 'end',
+              horizontal: true,
+            },
           },
-        });
+          dataLabels: {
+            enabled: true,
+          },
+          xaxis: {
+            categories: {{ contrato_labels | tojson }},
+          },
+          colors: ['#6366F1', '#0EA5E9'],
+        }
+
+        var chart = new ApexCharts(document.querySelector('#typeChart'), options)
+        chart.render()
+
+
       })();
     </script>
   </div>
@@ -93,30 +124,129 @@
   <div class="card departamentos">
     <h3 class="chart-title">Departamentos</h3>
     <div class="chart-area">
-      <canvas id="DeparChart"></canvas>
+      <div id="DeparChart"></div>
     </div>
 
     <script>
       (() => {
-        new Chart(document.getElementById("DeparChart"), {
-          type: "bar",
-          data: {
-            labels: {{ departamento_labels | tojson }},
-              datasets: [{
-                label: "Funcionários",
-                data: {{ departamento_qtd | tojson}},
-              }],
+          var options = {
+          series: {{ departamento_qtd | tojson }},
+          chart: {
+            type: 'donut',
+            width: '100%',
+            height: '100%',
           },
-          options: {
-            maintainAspectRatio: false,
-            plugins: { legend: { display: false } },
-            scales: { y: { beginAtZero: true } },
+          labels: {{ departamento_labels  | tojson }},
+          colors: ['#6366F1', '#0EA5E9', '#22C55E', '#F59E0B', '#EF4444', '#FE5D9F'],
+          plotOptions: {
+            pie: {
+              dataLabels: {external: true},
+              borderRadius: 8,
+              spacing: 3,
+              donut: {
+                size: '50%',
+              },
+            },
           },
-        });
-      })();
+          stroke: {
+            width: 0,
+          },
+          legend: {
+            position: 'bottom',
+          },
+        }
+
+        var chart = new ApexCharts(document.querySelector('#DeparChart'), options)
+        chart.render()
+
+      }) ();
 
     </script>
   </div>
+
+    <div class="card racas">
+      <h3 class="chart-title">Etnias</h3>
+      <div class="chart-area">
+        <div id="raceChart"></div>
+        <script>
+            (() => {
+
+              var options = {
+                series: {{ raca_qtd | tojson }},
+                chart: {
+                  type: 'pie',
+                },
+                labels: {{ raca_labels | tojson }},
+                legend: {
+                  show: true,
+                  position: 'top',
+                },
+                plotOptions: {
+                  pie: {
+                    dataLabels: {
+                    },
+                  },
+                },
+                responsive: [
+                  {
+                    options: {
+                      chart: {
+                        width: '100%',
+                        height: '100%',
+                      },
+                    },
+                  },
+                ],
+              }
+
+              var chart = new ApexCharts(document.querySelector('#raceChart'), options)
+              chart.render()
+            }) ();
+        </script>
+      </div>
+    </div>
+
+    <div class="card generos">
+      <h3 class="chart-title">Gêneros</h3>
+      <div class="chart-area">
+        <div id="genderChart"></div>
+        <script>
+          (() => {
+
+            var options = {
+              series: {{ generos_qtd | tojson }},
+              chart: {
+                type: 'pie',
+              },
+              labels: {{ generos_labels | tojson }},
+              legend: {
+                show: true,
+                  position: 'top',
+                        },
+              plotOptions: {
+                pie: {
+                  dataLabels: {
+                  },
+                },
+              },
+              responsive: [
+                {
+                  options: {
+                    chart: {
+                      width: '100%',
+                      height: '100%',
+                    },
+                  },
+                },
+              ],
+                  }
+
+          var chart = new ApexCharts(document.querySelector('#genderChart'), options)
+          chart.render()
+          }) ();
+        </script>
+      </div>
+    </div>
 </div>
 
 {% endblock %}

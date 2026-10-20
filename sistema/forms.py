@@ -33,8 +33,18 @@ class FuncionarioForm(FlaskForm):
         validators=[DataRequired(), Length(min=9, max=14)])
     
     genero = SelectField('Gênero*', 
-        choices=[('', '-- Gênero --'), ('Masculino', 'Masculino'), ('Feminino', 'Feminino'), ('Não-Binário', 'Não-Binário')],
-        validators=[DataRequired()])
+        choices=[
+        ('', '-- Gênero --'), 
+        ('Homem-Cis', 'Homem-Cis'), 
+        ('Homem-Trans', 'Homem-Trans'), 
+        ('Mulher-Cis', 'Mulher-Cis'), 
+        ('Mulher-Trans', 'Mulher-Trans'), 
+        ('Agênero', 'Agênero'), 
+        ('Gênero-Fluido', 'Gênero-Fluido'), 
+        ('Bigênero', 'Bigênero'), 
+        ('Queer', 'Queer'), 
+        ('Não-Binário', 'Não-Binário')
+    ], validators=[DataRequired()])
     
     raca = SelectField('Raça*', 
         choices=[('', '-- Raça --'), ('Branco', 'Branco'), ('Pardo', 'Pardo'), ('Preto', 'Preto'), ('Amarelo', 'Amarelo'), ('Indígena', 'Indígena')],
@@ -70,7 +80,7 @@ class FuncionarioForm(FlaskForm):
 
     telfixo = TelField('Telefone Fixo*', 
         render_kw={'placeholder': '(99)9999-9999'},
-        validators=[Length(min=10, max=13)])
+        validators=[Length(min=10, max=14)])
 
     celular = TelField('Celular*', 
         render_kw={'placeholder': '(99)99999-9999'},
@@ -134,8 +144,7 @@ class FuncionarioForm(FlaskForm):
         validators=[DataRequired()])
     
     desconto_vt = DecimalField('Vale Transporte*', 
-        render_kw={"placeholder": "Ex: 6%"}, 
-        validators=[DataRequired()])
+        render_kw={"placeholder": "Ex: 6%"})
     
     desconto_va_vr = DecimalField('VA/VR', 
         render_kw={"placeholder": "Ex: 5%"}, 
@@ -167,20 +176,23 @@ class FuncionarioForm(FlaskForm):
 
     def save(self):
 
-        # Transforme a imagem em um string de caminho
-        arquivo_imagem = secure_filename(self.foto_perfil.data.filename)
-        # UUID - Cria uma chave unica para o nome do arquivo para evitar duplicidade de nome de arquivo de usuarios
-        nome_imagem = str(uuid.uuid1())+ "_" + arquivo_imagem # Concatena o ID com o nome do arquivo
+        # verifica se o campo de perfil foi preenchido
+        if self.foto_perfil.data: 
+            # Transforme a imagem em um string de caminho
+            arquivo_imagem = secure_filename(self.foto_perfil.data.filename)
+            # UUID - Cria uma chave unica para o nome do arquivo para evitar duplicidade de nome de arquivo de usuarios
+            nome_imagem = str(uuid.uuid1())+ "_" + arquivo_imagem # Concatena o ID com o nome do arquivo
 
+            # cria o caminho do arquivo
+            caminho_pasta = os.path.join(current_app.root_path, 'static', 'img', 'imagens-perfil')
+            os.makedirs(caminho_pasta, exist_ok=True)
+            caminho_completo = os.path.join(caminho_pasta, nome_imagem)
 
+            imagem = self.foto_perfil.data
+            imagem.save(caminho_completo)
 
-        # cria o caminho do arquivo
-        caminho_pasta = os.path.join(current_app.root_path, 'static', 'img', 'imagens-perfil')
-        os.makedirs(caminho_pasta, exist_ok=True)
-        caminho_completo = os.path.join(caminho_pasta, nome_imagem)
-
-        imagem = self.foto_perfil.data
-        imagem.save(caminho_completo)
+        else:
+            nome_imagem = 'default.png'
 
         funcionario = Funcionario(            
             foto_perfil=nome_imagem,
@@ -211,6 +223,15 @@ class FuncionarioForm(FlaskForm):
         db.session.add(funcionario)
 
         db.session.flush() # mantém a sessão aberta para receber o registro de cargo
+        
+        # Fazendo se a equipe que está sendo cadastrada existe
+        equipe = Equipe.query.get_or_404(funcionario.equipe_id)
+        
+        # se existe
+        if equipe and not equipe.lider.id :  
+            # Atualizando a FK lider_id com o funcionario
+            equipe.lider_id = funcionario.id
+            db.session.flush()
         
         salario = Salario (
             valor_bruto = self.valor_bruto.data,
@@ -267,7 +288,18 @@ class EditarFuncionarioForm(FlaskForm):
     confirmar_senha = StringField('Confirme a Senha', validators=[EqualTo('nova_senha', message='As senhas devem ser iguais')])
 
     acesso = SelectField('Acesso*', choices=[('comum', 'Comum'), ('admin', 'Admin')], validators=[DataRequired()])
-    genero = SelectField('Gênero*', choices=[('', '-- Gênero --'), ('Masculino', 'Masculino'), ('Feminino', 'Feminino'), ('Não-Binário', 'Não-Binário')])
+    genero = SelectField('Gênero*', choices=[
+        ('', '-- Gênero --'), 
+        ('Homem-Cis', 'Homem-Cis'), 
+        ('Homem-Trans', 'Homem-Trans'), 
+        ('Mulher-Cis', 'Mulher-Cis'), 
+        ('Mulher-Trans', 'Mulher-Trans'), 
+        ('Agênero', 'Agênero'), 
+        ('Gênero-Fluido', 'Gênero-Fluido'), 
+        ('Bigênero', 'Bigênero'), 
+        ('Queer', 'Queer'), 
+        ('Não-Binário', 'Não-Binário')
+    ], validators=[DataRequired()])
     raca = SelectField('Raça*', choices=[('', '-- Raça --'), ('Branco', 'Branco'), ('Pardo', 'Pardo'), ('Preto', 'Preto'), ('Amarela', 'Amarela'), ('Indígena', 'Indígena')])
 
     gestor_id = SelectField('Gestor Direto', coerce=int, validators=[Optional()])
@@ -284,7 +316,7 @@ class EditarFuncionarioForm(FlaskForm):
     valor_bruto = DecimalField('Valor Bruto*', render_kw={"placeholder": "R$"}, validators=[DataRequired()])
     desconto_irpf = DecimalField('IRPF (%)', render_kw={"placeholder": "2%"}, validators=[DataRequired()])
     desconto_inss = DecimalField('INSS (%)', render_kw={"placeholder": "7,5%"}, validators=[DataRequired()])
-    desconto_vt = DecimalField('Vale Transporte (%)', render_kw={"placeholder": "6%"}, validators=[DataRequired()])
+    desconto_vt = DecimalField('Vale Transporte (%)', render_kw={"placeholder": "6%"})
     desconto_va_vr = DecimalField('VA/VR (%)', render_kw={"placeholder": "Ex: 5%"}, validators=[Optional()])
     valor_liquido = DecimalField('Valor Líquido*', render_kw={"placeholder": "Informe os valores anteriores para calcular"}, validators=[DataRequired()])
     data_inicio = DateField('Data de Início*', default=date.today, validators=[DataRequired()])

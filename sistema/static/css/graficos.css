@@ -1,11 +1,12 @@
 .cards {
   display: grid;
-  grid-template-columns: 1fr minmax(0, 2fr) minmax(0, 2fr);
-  grid-template-rows: 1.5fr 1fr 1fr;
+  grid-template-columns: 1fr minmax(0, 2fr) minmax(0, 2fr) minmax(0, 2fr);
+  grid-template-rows: 1.5fr 1fr 1fr 1fr;
   grid-template-areas:
-    "turnover  linhas     linhas"
-    "func      contratos  departamentos"
-    "folha     contratos  departamentos";
+    "turnover        linhas         linhas           linhas       racas"
+    "funcAtivos      departamentos  departamentos    contratos    racas"
+    "funcDesligados  departamentos  departamentos    contratos    generos"
+    "folha           departamentos  departamentos    contratos    generos";
   gap: 1rem;
   /* margin-top: 1rem; */
   height: 90dvh;
@@ -14,8 +15,11 @@
 .turnover {
   grid-area: turnover;
 }
-.func {
-  grid-area: func;
+.funcAtivos {
+  grid-area: funcAtivos;
+}
+.funcDesligados {
+  grid-area: funcDesligados;
 }
 .folha {
   grid-area: folha;
@@ -28,6 +32,13 @@
 }
 .departamentos {
   grid-area: departamentos;
+}
+.racas {
+  grid-area: racas;
+}
+
+.generos {
+  grid-area: generos;
 }
 
 .card {
@@ -57,6 +68,6 @@
 }
 
 .valor {
-  font-size: 2.5rem; 
+  font-size: 2rem; 
   font-weight: bold;
 }

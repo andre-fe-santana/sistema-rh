@@ -32,14 +32,14 @@
                 <li class="nav-item">
                     <a href="{{ url_for('dashboard' ) }}" class="nav-link">Dashboard</a>
                 </li>
-                {% else %}
+                {% endif %}
+
                 <li class="nav-item">
                     <a class="nav-link" href="{{ url_for('minhaEquipe') }}">Minha Equipe</a>
                 </li>
                 <li class="nav-item">
                     <a class="nav-link" href="#">Organograma</a>
                 </li>
-                {% endif %}
 
                 <!-- Link compartilhado entre Admin e Comum -->
                 <li class="nav-item">

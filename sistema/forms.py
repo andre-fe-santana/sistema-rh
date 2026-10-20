@@ -80,7 +80,7 @@ class FuncionarioForm(FlaskForm):
 
     telfixo = TelField('Telefone Fixo*', 
         render_kw={'placeholder': '(99)9999-9999'},
-        validators=[Length(min=10, max=13)])
+        validators=[Length(min=10, max=14)])
 
     celular = TelField('Celular*', 
         render_kw={'placeholder': '(99)99999-9999'},
@@ -228,9 +228,7 @@ class FuncionarioForm(FlaskForm):
         equipe = Equipe.query.get_or_404(funcionario.equipe_id)
         
         # se existe
-        if equipe:  
-            
-            
+        if equipe and not equipe.lider.id :  
             # Atualizando a FK lider_id com o funcionario
             equipe.lider_id = funcionario.id
             db.session.flush()

@@ -4,18 +4,21 @@
   width: 1.5rem;
 }
 
-.navbar {
-  font-weight: bold;
-}
-
 .navbar-brand {
   color: var(--accent) !important;
+  font-weight: bold;
 }
 
 #userProfile {
 
   background-color: var(--accent) !important;
   border-radius: 2rem;
+
+}
+
+#userProfile > a > span{
+
+  color: white !important;
 
 }
 

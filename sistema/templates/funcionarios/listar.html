@@ -11,16 +11,16 @@
                 <label class="d-flex" for="input-search">
                     <!-- nome ou matricula-->
                     <input type="text" class="form-control me-2" id="input-search" name="pesquisa" placeholder="Procure pelo nome do funcionário">
-                    <button class="btn btn-primary" type="submit">Pesquisar</button>
+                    <button class="btn" id="btn-default" type="submit">Pesquisar</button>
                 </label>
             </form>
 
             <a class="col-sm-2" href="{{url_for('criarFuncionario')}}">
-                <button class="btn btn-primary w-100">+ Novo Funcionário</button>
+                <button class="btn btn-primary w-100" id="btn-default">+ Novo Funcionário</button>
             </a>
         </div>
 
-        <p>Total (ativos): {{ total_funcionarios }} funcionários</p>
+        <p>Funcionários Atuais: <strong>{{ total_funcionarios }} funcionários</strong></p>
         
         <hr>    
 
@@ -50,11 +50,11 @@
                         {% endif %}
                         <td>{{funcionario.matricula}}</td>
                         <td>
-                            <img src="{{ url_for('static', filename='img/imagens-perfil/' + funcionario.foto_perfil ) }}" style="width: 3rem;"
+                            <img src="{{ url_for('static', filename='img/imagens-perfil/' + funcionario.foto_perfil ) }}" class="rounded-circle" style="width: 3rem;"
                             alt="">
                         </td>   
                         <td>
-                            <a href="{{ url_for('funcionario', id=funcionario.id ) }}">
+                            <a href="{{ url_for('funcionario', id=funcionario.id ) }}" class="text-decoration-none">
                                 {{funcionario.nome_completo}}
                             </a>
                         </td>

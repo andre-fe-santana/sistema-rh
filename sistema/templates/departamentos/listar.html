@@ -9,7 +9,7 @@
         </div>
         <div class="col-2">
             <a class="col-sm-2" href="{{url_for('criarDepartamento')}}">
-                <button class="btn btn-primary w-100">Novo Departamento</button>
+                <button class="btn btn-primary w-100" id="btn-default">Novo Departamento</button>
             </a>
         </div>
     </div>
@@ -18,19 +18,23 @@
 
     {% for departamento in departamentos %}
         <div class="row">
-            <div class="col-8 mb-3">
+            <div class="col-11 mb-3">
                 <h2>{{departamento.nome}}</h2>
             </div>
-            <div class="col-2">
+            <div class="col">
                 <a href="{{ url_for('editarDepartamento', id=departamento.id ) }}">
-                    <button class="btn btn-warning w-100">Editar Equipe</button>
+                    <button class="btn btn-warning text-white">
+                        <i class="fa-solid fa-pencil"></i>
+                    </button>
                 </a>
             </div>
-            <div class="col-2">
+            <div class="col">
                 <form action="{{ url_for('desativarDepartamento', id=departamento.id ) }}" method="POST"
                     onsubmit="return confirm('Você deseja desativar esse departamento?');">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-                    <button class="btn btn-outline-danger w-100">Desativar</button>
+                    <button class="btn btn-outline-danger">
+                        <span><i class="fa-solid fa-trash"></i></span>
+                    </button>
                 </form>
             </div>
         </div>

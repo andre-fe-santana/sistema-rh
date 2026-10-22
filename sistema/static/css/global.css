@@ -1,0 +1,13 @@
+:root{
+
+    --accent: #ff5c15;
+
+}
+
+#btn-default {
+
+    background-color: var(--accent) !important; 
+    color: white !important;
+    border: none;
+
+}

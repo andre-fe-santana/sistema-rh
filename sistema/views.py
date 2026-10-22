@@ -264,7 +264,7 @@ def dashboard():
 
     generos = db.session.execute(
         text('''
-           SELECT genero, count(funcionario.id) FROM funcionario WHERE ativo = True GROUP BY raca  
+           SELECT genero, count(funcionario.id) FROM funcionario WHERE ativo = True GROUP BY genero  
         ''')
     ).fetchall()
 
@@ -298,9 +298,23 @@ def dashboard():
 @login_required
 def organograma():
 
-    consulta = db.session.query(Funcionario).filter(
-        Funcionario.ativo == True
-    ).all()
+    presidente = db.session.query(Funcionario, HistoricoCargo, Departamento)\
+        .join(Funcionario, Funcionario.id == HistoricoCargo.funcionario_id)\
+        .filter(
+            Funcionario.ativo == True,
+            HistoricoCargo.cargo_id == 7,
+        ).first()
+
+    departamentos = db.session.query(Departamento)\
+        .filter(
+            Departamento.ativo == True,
+        ).all() 
+
+    context = {
+        'titulo': 'Organograma',
+        'departamentos': departamentos,
+        'presidente': presidente,
+    }
 
     return render_template('organograma.html', **context)
 
@@ -1310,6 +1324,8 @@ def cargos():
 
     if form.validate_on_submit():
         form.save()
+
+        return redirect(url_for('cargos'))
 
     context = {
         'titulo': 'Cargos',

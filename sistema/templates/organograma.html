@@ -1,0 +1,163 @@
+{% extends '.partials/base.html' %}
+
+
+{% block content %}
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/apextree"></script>
+
+<style>
+
+    h2 {
+        font-size: 22px;
+        font-weight: 700;
+        color: #1a1a2e;
+        margin: 0 0 4px 0;
+        line-height: 1.3;
+    }
+
+    .subtitle {
+        font-size: 0.8rem;
+        color: #6e6e6e;
+        margin-bottom: 16px;
+    }
+</style>
+
+        <section id="treeGraph">
+            <h2>Organograma Atual</h2>
+            <div id="svg-tree"></div>
+        </section>
+
+        <script>
+            const depts = {
+                hq: { bg: '#F8FAFC', border: '#94A3B8', borderHover: '#64748B', accent: '#475569' },
+                finance: { bg: '#EFF6FF', border: '#93C5FD', borderHover: '#3B82F6', accent: '#2563EB' },
+                hr: { bg: '#FDF2F8', border: '#F9A8D4', borderHover: '#EC4899', accent: '#DB2777' },
+                marketing: { bg: '#FFF7ED', border: '#FDBA74', borderHover: '#F97316', accent: '#EA580C' },
+                product: { bg: '#F0FDF4', border: '#86EFAC', borderHover: '#22C55E', accent: '#16A34A' },
+                sales: { bg: '#EEF2FF', border: '#A5B4FC', borderHover: '#6366F1', accent: '#4F46E5' },
+            };
+
+            const makeOpts = (dept) => ({
+                nodeBGColor: depts[dept].bg,
+                nodeBGColorHover: depts[dept].bg,
+                borderColor: depts[dept].border,
+                borderColorHover: depts[dept].borderHover,
+            });
+
+            const nodeTemplate = (c) => `
+                <div style="
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                padding: 10px 8px 8px;
+                box-sizing: border-box;
+                text-align: center;
+                overflow: hidden;
+                ">
+                <img src="${c.img}" alt=""
+                    style="
+                    width: 40px; height: 40px;
+                    border-radius: 50%;
+                    object-fit: cover;
+                    flex-shrink: 0;
+                    border: 2px solid ${c.accent};
+                    margin-bottom: 6px;
+                    " />
+                <div style="font-weight: 600; font-size: 11px; color: #1e293b; line-height: 1.3;">${c.name}</div>
+                <div style="font-size: 9px; color: #64748b; margin-top: 2px;">${c.title}</div>
+                <div style="font-size: 8px; color: ${c.accent}; margin-top: 2px; font-weight: 500;">${c.dept}</div>
+                </div>`;
+
+            const data = {
+                id: 'ceo',
+                data: {
+                    name: "{{ presidente.Funcionario.nome_completo }}",
+                    title: "{{ presidente.HistoricoCargo.cargo.titulo }}",
+                    dept: '{{ presidente.Departamento.nome }}',
+                    img: "{{ url_for('static', filename='img/imagens-perfil/'+presidente.Funcionario.foto_perfil ) }}",
+                    accent: depts.hq.accent,
+                },
+                options: makeOpts('hq'),
+                children: [
+                    {% for departamento in departamentos %}
+                    {
+                            id: "{{departamento.nome}}",
+                            data: {
+                                name: "{{departamento.nome}}",
+                                title: "{{departamento.nome}}",
+                                dept: "{{departamento.nome}}",
+                            },
+                            options: makeOpts('finance'),
+                            children: [
+                                {% for equipe in departamento.equipes %}
+                                    {
+                                        id: "{{equipe.titulo}}",
+                                        data: {
+                                            name: "{{equipe.titulo}}",
+                                            title: "",
+                                            dept: "{{departamento.nome}}",
+                                            img: null,
+                                            
+                                        },
+                                        options: makeOpts('hr'),
+                                        children: [
+                                                {% for integrante in equipe.funcionarios %}
+                                            {
+                                                {% if integrante.id == current_user.id %}
+                                                    id: "usuario",
+                                                {% else %}
+                                                    id: "{{integrante.nome_completo}}",
+                                                {% endif %}
+                                                data: {
+                                                    name: "{{ integrante.nome_completo }}",
+                                                    title: "Cargo",
+                                                    dept: "{{ departamento.nome }}",
+                                                    img: "{{ url_for('static', filename='img/imagens-perfil/'+integrante.foto_perfil ) }}",
+                                                    
+
+                                                }
+                                            },
+                                                {% endfor %}
+                                        ],
+                                    },
+                                {% endfor %}
+                            ],
+
+                    },
+                    {% endfor %}
+                ],
+            };
+
+            const options = {
+                contentKey: 'data',
+                nodeTemplate,
+                width: '100%',
+                viewPortWidth: 1000,
+                viewPortHeight: 400,
+                nodeWidth: 140,
+                nodeHeight: 120,
+                childrenSpacing: 30,
+                siblingSpacing: 12,
+                direction: 'top',
+                edgeStyle: 'curved',
+                edgeWidth: 2,
+                enableExpandCollapse: true,
+                enableToolbar: true,
+                edgeColorMode: 'node',
+                focus: { clickToFocus: true, dimOpacity: 0.75 },
+                canvasStyle: 'border: 1px solid #e0e0e0; border-radius: 8px; background: #ffffff;',
+            };
+
+            const tree = new ApexTree(document.getElementById('svg-tree'), options);
+            
+            const graph = tree.render(data)
+            graph.focus('usuario')          // spotlight
+            graph.getFocusedNodeId()
+
+        </script>
+
+{% endblock %}
+  

@@ -25,13 +25,30 @@
                         Admin
                     </a>
                     <ul class="dropdown-menu" class="text-white" id="menuList">
-                        <li><a class="dropdown-item" href="{{ url_for('listarFuncionarios') }}">Funcionários</a></li>
-                        <li><a class="dropdown-item" href="{{ url_for('listarDepartamentos') }}">Departamentos e
-                                Equipes</a></li>
-                        <li><a class="dropdown-item" href="{{ url_for('listarFiliais') }}">Filiais</a></li>
-                        <li><a class="dropdown-item" href="{{ url_for('cargos') }}">Cargos</a></li>
-                        <li><a class="dropdown-item" href="{{ url_for('listarBeneficios') }}">Benefícios</a></li>
-                        <li><a class="dropdown-item" href="{{ url_for('sugestoesPendentes') }}">Sugestões Pendentes</a></li>
+                        <li><a class="dropdown-item" href="{{ url_for('listarFuncionarios') }}">
+                            <i class="fa-solid fa-user-group"></i>
+                            Funcionários
+                        </a></li>
+                        <li><a class="dropdown-item" href="{{ url_for('listarDepartamentos') }}">
+                            <i class="fa-solid fa-list-ul"></i>
+                            Departamentos e Equipes
+                        </a></li>
+                        <li><a class="dropdown-item" href="{{ url_for('listarFiliais') }}">
+                            <i class="fa-solid fa-building-user"></i>
+                            Filiais
+                        </a></li>
+                        <li><a class="dropdown-item" href="{{ url_for('cargos') }}">
+                            <i class="fa-solid fa-briefcase"></i>
+                            Cargos
+                        </a></li>
+                        <li><a class="dropdown-item" href="{{ url_for('listarBeneficios') }}">
+                            <i class="fa-solid fa-star"></i>
+                            Benefícios
+                        </a></li>
+                        <li><a class="dropdown-item" href="{{ url_for('sugestoesPendentes') }}">
+                            <i class="fa-regular fa-square-check"></i>
+                            Sugestões Pendentes
+                        </a></li>
                     </ul>
                 </li>
                 <li class="nav-item">

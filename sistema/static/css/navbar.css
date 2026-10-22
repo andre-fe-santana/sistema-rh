@@ -4,6 +4,10 @@
   width: 1.5rem;
 }
 
+.navbar {
+  font-weight: 500;
+}
+
 .navbar-brand {
   color: var(--accent) !important;
   font-weight: bold;

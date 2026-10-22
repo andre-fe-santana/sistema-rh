@@ -64,21 +64,31 @@
                 </li>
             </ul>
 
-            <ul class="navbar-nav me-4 mb-lg-0 " id="userProfile">
+            <ul class="navbar-nav me-2 mb-lg-0 px-2" id="userProfile">
                 <li class="nav-item dropdown dropstart">
-                    <a class="navbar-link nav-link dropdown-toggle gap-2" href="#" role="button" data-bs-toggle="dropdown"
+                    <a class="navbar-link nav-link dropdown-toggle text-white" href="#" role="button" data-bs-toggle="dropdown"
                         aria-expanded="false">
-                        <span class="mr-2 fw-bold">Olá, {{ current_user.nome_completo.split(' ', 1)[0] }}!</span>
+                        <span class="mr-4 text-white">Olá, {{ current_user.nome_completo.split(' ', 1)[0] }}!</span>
                         <span>
                             <img src="{{ url_for('static', filename='img/imagens-perfil/'+current_user.foto_perfil ) }}" class="rounded-circle" style="width: 2rem;" alt="Foto do Usuário">
                         </span>
                     </a>
                     <ul class="dropdown-menu" id="menuList">
-                        <li><a class="dropdown-item" href="{{ url_for('meuPerfil') }}">Meu Perfil</a></li>
+                        <li>
+                            <a class="dropdown-item" href="{{ url_for('meuPerfil') }}">
+                                <i class="fa-solid fa-user"></i>
+                                Meu Perfil
+                            </a>
+                        </li>
                         <li>
                             <hr class="dropdown-divider">
                         </li>
-                        <li><a class="dropdown-item" href="{{ url_for('logout') }}">Sair</a></li>
+                        <li>
+                            <a class="dropdown-item" href="{{ url_for('logout') }}">
+                                <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                                Sair
+                            </a>
+                        </li>
                     </ul>
                 </li>
             </ul>

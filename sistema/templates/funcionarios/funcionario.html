@@ -3,50 +3,72 @@
     {% block content %}
     
     <main class="container-fluid p-5">
-        <div class="container-fluid">
+        <div class="container-fluid shadow p-4 shadow-sm rounded-3 mb-4">
             <div class="row">
                 <div class="col-2">
-                    <img src="{{ url_for('static', filename='img/imagens-perfil/' + funcionario.foto_perfil ) }}" alt="Foto do Funcionario" style="max-width: 100%;">
+                    <img src="{{ url_for('static', filename='img/imagens-perfil/' + funcionario.foto_perfil ) }}" alt="Foto do Funcionario" style="max-width: 100%;" class="rounded-circle">
                 </div>
                 <div class="col">
                     <div class="row py-2">
-                        <h1>{{funcionario.nome_completo}}</h1>
+                        <h3>
+                            {{funcionario.nome_completo}}
+                            {% if funcionario.ativo == True %}
+                                <span class="badge bg-success">Ativo</span>
+                            {% else %}
+                                <span class="badge bg-success">Desligado</span>                                
+                            {% endif %}
+                        </h3>
                     </div>
                     <div class="row py-2">
                         <div class="col">
-                            <span><strong>Expediente</strong> {{cargo_atual.HistoricoCargo.hora_inicio.strftime("%H:%M")}} - {{cargo_atual.HistoricoCargo.hora_fim.strftime("%H:%M")}}</span>
-                        </div>
-                        <div class="col">
-                            <span><strong>Local:</strong> {{ funcionario.filial.titulo }}</span>
-                        </div>
-                        <div class="col">
-                            <span>
-                                <strong>Data de Admissão:</strong> {{ funcionario.data_admissao.strftime("%d/%m/%Y") }}
-                            </span>
-                        </div>
-                        <div class="col">
-                            <span>
-                                <strong>Departamento:</strong> {{ funcionario.departamento.nome }}
-                            </span>
-                        </div>
-                        <div class="col">
-                            <span>
-                                <strong>Equipe:</strong> {{ funcionario.equipe.titulo }}
-                            </span>
+                            <div class="row">
+                                <span>
+                                    <i class="fa-solid fa-business-time"></i>
+                                    {{cargo_atual.HistoricoCargo.hora_inicio.strftime("%H:%M")}} - {{cargo_atual.HistoricoCargo.hora_fim.strftime("%H:%M")}}
+                                </span>
+                            </div>
+                            <div class="row">
+                                <span>
+                                    <i class="fa-solid fa-calendar-day"></i>
+                                    {{ funcionario.data_admissao.strftime("%d/%m/%Y") }}
+                                </span>
+                            </div>
+                            <div class="row">
+                                <span>
+                                    <i class="fa-solid fa-building"></i>
+                                    {{ funcionario.filial.titulo }}
+                                </span>
+                            </div>
+                            <div class="row">
+                                <span>
+                                    <i class="fa-solid fa-user-group"></i>
+                                    {{ funcionario.equipe.titulo }}
+                                </span>
+                                <span>
+                                    <i class="fa-solid fa-list-ul"></i>
+                                    {{ funcionario.departamento.nome }}
+                                </span>
+                            </div>
                         </div>
                     </div>
                     <div class="row py-2">
                         {% if current_user.acesso == "admin" %}
                         <div class="col-2">
                             <a href="{{ url_for('editarFuncionario', id=funcionario.id ) }}">
-                                <button class="btn btn-warning w-100">Editar</button>
+                                <button class="btn btn-warning w-100">
+                                    <i class="fa-solid fa-pencil"></i>
+                                    Editar
+                                </button>
                             </a>
                         </div>
                         <div class="col-2">
                             <form action="{{ url_for('desligarFuncionario', id=funcionario.id ) }}" method="POST"
                                 onsubmit="return confirm('Você deseja desativar esse funcionario?');">
                                 <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-                                <button class="btn btn-outline-danger w-100">Desativar</button>
+                                <button class="btn btn-outline-danger w-100">
+                                    <i class="fa-solid fa-trash"></i>
+                                    Desativar
+                                </button>
                             </form>
                         </div>
                         {% endif %}
@@ -55,10 +77,8 @@
             </div>
         </div>
 
-        <hr>
-
-        <div class="container-fluid">
-            <h3 class="py-5 text-center">Trabalha Com</h3>
+        <div class="container-fluid py-4 shadow-sm rounded-3 mb-4">
+            <h3 class="mb-2">Trabalha Com</h3>
             <div class="row d-flex justify-content-center text-center">
                 {% if funcionario.gestor_id %}
                     <div class="col-2">
@@ -108,11 +128,9 @@
                 </div>
             {% endif %}
         </div>
-
-            <hr>
             
         {% if current_user.acesso == "admin" %}
-        <div class="container-fluid">
+        <div class="container-fluid p-4 shadow-sm rounded-3 mb-4">
             <div class="row">
                 <div class="col-12">
                     <h3>Informações Gerais</h3>
@@ -159,11 +177,9 @@
             </div>
         </div>
 
-        <hr>
-
-        <div class="row text-center">
-            <div class="col-4">
-                <div class="row">
+        <div class="row p-4">
+            <div class="col-4 p-4 shadow-sm rounded-3 mr-2">
+                <div class="row mb-4">
                     <div class="col-8">
                         <h3>Carreira</h3>
                     </div>
@@ -173,10 +189,10 @@
                         </a>
                     </div>
                 </div>
-                <div class="row">
+                <div class="row border border-1 rounded-3 py-2">
                     {% if carreira %}
                         {% for cargo in carreira %}
-                            <div class="row">
+                            <div class="row mb-2">
                                 <div class="col-8">
                                     <div class="row">
                                         <span><strong>{{cargo.Cargo.titulo}}</strong></span>
@@ -194,7 +210,7 @@
                                 </div>
                                 <div class="col-4 d-flex justify-content-center align-items-center">
                                     <span>
-                                        R$ {{ cargo.Salario.valor_bruto}}
+                                        <strong>R$ {{ cargo.Salario.valor_bruto}}</strong>
                                     </span>
                                 </div>
                             </div>
@@ -207,7 +223,7 @@
                 </div>
             </div>
 
-            <div class="col-8">
+            <div class="col-8 p-4 shadow-sm rounded-3">
                 <div class="row">
                     <div class="col-8">
                         <h3>Benefícios</h3>

@@ -20,24 +20,14 @@ def getUserAcess():
     if current_user.acesso != "admin":
         abort(403, "Você não possui acesso a essa tela")
 
-@app.route("/")
-def homepage():
-    context = {
-
-        'titulo': 'Sistema RH'
-
-    }
-
-    return render_template('index.html', **context)
-
 # -- LOGIN --
 
-@app.route("/login", methods=['GET', 'POST'])
+@app.route("/", methods=['GET', 'POST'])
 def login():
 
     context = {
 
-        'titulo': 'Bem-vindo!',
+        'titulo': 'Bem-vindo ao Evolua!',
 
     }
 
@@ -64,7 +54,7 @@ def login():
 def logout():
     logout_user()
 
-    return redirect(url_for('homepage'))
+    return redirect(url_for('login'))
 
 @app.route("/inicio", methods=['GET', 'POST'])
 @login_required
@@ -88,6 +78,20 @@ def home():
         Ponto.data_registro.desc()
     ).first()
 
+    sugestoes = db.session.query(Sugestao
+    ).filter(
+        Sugestao.ativo == True,
+        Sugestao.aprovado == False,
+    ).order_by(
+        Sugestao.data_criacao
+    ).limit(3).all()
+
+    qtd_sugestoes = db.session.execute(
+        text('''
+        SELECT count(*) FROM sugestao WHERE ativo = 1 AND aprovado = 0;
+        ''')
+    ).scalar()
+
     nome_usuario = f"{current_user.nome_completo.split(' ')[0]} {current_user.nome_completo.split(' ')[1]}"
 
     if form.validate_on_submit(): # se os dados estão de acordo
@@ -108,7 +112,9 @@ def home():
         'saudacao': saudacao,
         'form': form,
         'ultimo_ponto': ultimo_ponto,
-        'nome_usuario': nome_usuario
+        'nome_usuario': nome_usuario,
+        'sugestoes': sugestoes,
+        'qtd_sugestoes': qtd_sugestoes,
     }
     
     return render_template('home.html', **context)

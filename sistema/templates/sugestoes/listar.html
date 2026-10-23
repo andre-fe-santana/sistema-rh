@@ -41,7 +41,7 @@
                                 </div>
                             </div>
                             <div class="col-2">
-                                {{ form.submit(class="btn btn-primary w-100") }}
+                                {{ form.submit(class="btn btn-primary w-100", id="btn-default") }}
                             </div>
                     </div>
                 </form>
@@ -61,16 +61,16 @@
                         <div class="row shadow-sm rounded mb-2 p-4">
                             <div class="col-2 flex-column text-center">
                                 <div class="row d-flex justify-content-center">
-                                    <img src="{{ url_for('static', filename='img/imagens-perfil/' + sugestao.Sugestao.funcionario.foto_perfil ) }}" style="width: 10rem;" alt="Foto do perfil">
+                                    <img src="{{ url_for('static', filename='img/imagens-perfil/' + sugestao.Sugestao.funcionario.foto_perfil ) }}" class="rounded-circle" style="width: 5rem;" alt="Foto do perfil">
                                 </div>
                                 <div class="row">
-                                    <span>{{sugestao.Sugestao.funcionario.nome_completo}}</span>
+                                    <span class="opacity-75 fw-bold">{{sugestao.Sugestao.funcionario.nome_completo}}</span>
                                 </div>
                             </div>
                             <div class="col-8">
                                 <div class="row">
                                     <div class="col">
-                                        <span class="badge text-bg-secondary">{{ sugestao.Sugestao.categoria }}</span>
+                                        <span class="badge text-bg-secondary" id="btn-default">{{ sugestao.Sugestao.categoria }}</span>
                                     </div>
                                 </div>
                                 <div class="row">
@@ -149,7 +149,7 @@
                                 <div class="col-2 flex-column text-center">
                                     <div class="row d-flex justify-content-center">
                                         <img src="{{ url_for('static', filename='img/imagens-perfil/' + sugestao.Sugestao.funcionario.foto_perfil ) }}"
-                                            style="width: 10rem;" alt="Foto do perfil">
+                                            style="width: 10rem;" alt="Foto do perfil" class="rounded-circle">
                                     </div>
                                     <div class="row">
                                         <span><small>{{sugestao.Sugestao.funcionario.nome_completo}}</small></span>
@@ -158,7 +158,7 @@
                                 <div class="col-8">
                                     <div class="row">
                                         <div class="col">
-                                            <span class="badge text-bg-secondary">{{ sugestao.Sugestao.categoria }}</span>
+                                            <span class="badge text-bg-secondary" id="btn-default">{{ sugestao.Sugestao.categoria }}</span>
                                         </div>
                                     </div>
                                     <div class="row">
@@ -172,7 +172,7 @@
                                 </div>
                                 <div class="col-2">
                                     <div class="row">
-                                        <small>
+                                        <small id="span">
                                             <span><i class="fa-solid fa-heart"></i></span>
                                             <span>{{ sugestao.curtidas }}</span>
                                         </small>

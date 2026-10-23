@@ -57,6 +57,11 @@
             height: '100%',
             width: '100%',
             zoom: { enabled: false },
+            toolbar: {
+              offsetX: -20,
+              offsetY: -30,
+              
+            },
           },
           dataLabels: {
             enabled: true,
@@ -64,6 +69,7 @@
           stroke: { 
             curve: 'smooth' 
           },
+          colors: ['#ff5c15', 'grey'],
           labels: {{ meses | tojson }},
           xaxis: {
             type: 'datetime',
@@ -96,6 +102,9 @@
           chart: {
             type: 'bar',
             height: 350,
+            toolbar: {
+              offsetY: -30,
+            },
           },
           plotOptions: {
             bar: {
@@ -110,7 +119,7 @@
           xaxis: {
             categories: {{ contrato_labels | tojson }},
           },
-          colors: ['#6366F1', '#0EA5E9'],
+          colors: ['#ff5c15'],
         }
 
         var chart = new ApexCharts(document.querySelector('#typeChart'), options)
@@ -135,6 +144,11 @@
             type: 'donut',
             width: '100%',
             height: '100%',
+            toolbar: {
+              show: true,
+              offsetX: -20,
+              offsetY: -30,
+            },
           },
           labels: {{ departamento_labels  | tojson }},
           colors: ['#6366F1', '#0EA5E9', '#22C55E', '#F59E0B', '#EF4444', '#FE5D9F'],
@@ -175,6 +189,11 @@
                 series: {{ raca_qtd | tojson }},
                 chart: {
                   type: 'pie',
+                  toolbar: {
+                    show: true,
+                    offsetX: -20,
+                    offsetY: -30,
+                  },
                 },
                 labels: {{ raca_labels | tojson }},
                 legend: {
@@ -217,6 +236,11 @@
               series: {{ generos_qtd | tojson }},
               chart: {
                 type: 'pie',
+                toolbar: {
+                  show:true,
+                  offsetX: -20,
+                  offsetY: -30,
+                },
               },
               labels: {{ generos_labels | tojson }},
               legend: {

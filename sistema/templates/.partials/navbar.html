@@ -1,8 +1,12 @@
-<nav class="navbar navbar-expand-lg bg-primary" data-bs-theme="dark">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/navbar.css' ) }}">
+
+<nav class="navbar navbar-expand-lg shadow d-flex justify-content-center">
     <div class="container-fluid">
-        <!-- Brand dinâmico baseado na autenticação -->
-        <a class="navbar-brand" href="{{ url_for('home' if current_user.is_authenticated else 'homepage') }}">Sistema
-            RH</a>
+            <!-- Brand dinâmico baseado na autenticação -->
+            <a class="navbar-brand" href="{{ url_for('home' if current_user.is_authenticated else 'login') }}">
+                <img src="{{ url_for('static', filename='img/logo/logo.svg' ) }}" alt="Logo do Evolva" id="logoNavbar"  class="d-inline-block align-text-top">
+                Evolua
+            </a>
 
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent"
             aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
@@ -12,56 +16,96 @@
         <div class="collapse navbar-collapse" id="navbarSupportedContent">
             {% if current_user.is_authenticated %}
 
-            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0 d-flex justify-content-center">
                 {% if current_user.acesso == 'admin' %}
                 <li class="nav-item dropdown">
                     <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"
                         aria-expanded="false">
+                        <i class="fa-solid fa-user-tie"></i>
                         Admin
                     </a>
-                    <ul class="dropdown-menu">
-                        <li><a class="dropdown-item" href="{{ url_for('listarFuncionarios') }}">Funcionários</a></li>
-                        <li><a class="dropdown-item" href="{{ url_for('listarDepartamentos') }}">Departamentos e
-                                Equipes</a></li>
-                        <li><a class="dropdown-item" href="{{ url_for('listarFiliais') }}">Filiais</a></li>
-                        <li><a class="dropdown-item" href="{{ url_for('cargos') }}">Cargos</a></li>
-                        <li><a class="dropdown-item" href="{{ url_for('listarBeneficios') }}">Benefícios</a></li>
-                        <li><a class="dropdown-item" href="{{ url_for('sugestoesPendentes') }}">Sugestões Pendentes</a></li>
+                    <ul class="dropdown-menu" class="text-white" id="menuList">
+                        <li><a class="dropdown-item" href="{{ url_for('listarFuncionarios') }}">
+                            <i class="fa-solid fa-user-group"></i>
+                            Funcionários
+                        </a></li>
+                        <li><a class="dropdown-item" href="{{ url_for('listarDepartamentos') }}">
+                            <i class="fa-solid fa-list-ul"></i>
+                            Departamentos e Equipes
+                        </a></li>
+                        <li><a class="dropdown-item" href="{{ url_for('listarFiliais') }}">
+                            <i class="fa-solid fa-building-user"></i>
+                            Filiais
+                        </a></li>
+                        <li><a class="dropdown-item" href="{{ url_for('cargos') }}">
+                            <i class="fa-solid fa-briefcase"></i>
+                            Cargos
+                        </a></li>
+                        <li><a class="dropdown-item" href="{{ url_for('listarBeneficios') }}">
+                            <i class="fa-solid fa-star"></i>
+                            Benefícios
+                        </a></li>
+                        <li><a class="dropdown-item" href="{{ url_for('sugestoesPendentes') }}">
+                            <i class="fa-regular fa-square-check"></i>
+                            Sugestões Pendentes
+                        </a></li>
                     </ul>
                 </li>
                 <li class="nav-item">
-                    <a href="{{ url_for('dashboard' ) }}" class="nav-link">Dashboard</a>
+                    <a href="{{ url_for('dashboard' ) }}" class="nav-link">
+                        <i class="fa-solid fa-chart-pie"></i>
+                        Dashboard
+                    </a>
                 </li>
                 {% endif %}
 
                 <li class="nav-item">
-                    <a class="nav-link" href="{{ url_for('minhaEquipe') }}">Minha Equipe</a>
+                    <a class="nav-link" href="{{ url_for('minhaEquipe') }}">
+                        <i class="fa-solid fa-user-group"></i>
+                        Minha Equipe
+                    </a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="{{ url_for('organograma' ) }}">Organograma</a>
+                    <a class="nav-link" href="{{ url_for('organograma' ) }}">
+                        <i class="fa-solid fa-sitemap"></i>
+                        Organograma
+                    </a>
                 </li>
 
                 <!-- Link compartilhado entre Admin e Comum -->
                 <li class="nav-item">
-                    <a class="nav-link" href="{{ url_for('listarSugestoes' ) }}">Sugestões</a>
+                    <a class="nav-link" href="{{ url_for('listarSugestoes' ) }}">
+                        <i class="fa-regular fa-lightbulb"></i>
+                        Sugestões
+                    </a>
                 </li>
             </ul>
 
-            <ul class="navbar-nav me-4 mb-2 mb-lg-0">
+            <ul class="navbar-nav me-2 mb-lg-0 px-2" id="userProfile">
                 <li class="nav-item dropdown dropstart">
-                    <a class="navbar-link nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"
+                    <a class="navbar-link nav-link dropdown-toggle text-white" href="#" role="button" data-bs-toggle="dropdown"
                         aria-expanded="false">
-                        <span class="mr-2">Olá, {{ current_user.nome_completo.split(' ', 1)[0] }}!</span>
+                        <span class="mr-4 text-white">Olá, {{ current_user.nome_completo.split(' ', 1)[0] }}!</span>
                         <span>
                             <img src="{{ url_for('static', filename='img/imagens-perfil/'+current_user.foto_perfil ) }}" class="rounded-circle" style="width: 2rem;" alt="Foto do Usuário">
                         </span>
                     </a>
-                    <ul class="dropdown-menu">
-                        <li><a class="dropdown-item" href="{{ url_for('meuPerfil') }}">Meu Perfil</a></li>
+                    <ul class="dropdown-menu" id="menuList">
+                        <li>
+                            <a class="dropdown-item" href="{{ url_for('funcionario', id=current_user.id )}}">
+                                <i class="fa-solid fa-user"></i>
+                                Meu Perfil
+                            </a>
+                        </li>
                         <li>
                             <hr class="dropdown-divider">
                         </li>
-                        <li><a class="dropdown-item" href="{{ url_for('logout') }}">Sair</a></li>
+                        <li>
+                            <a class="dropdown-item" href="{{ url_for('logout') }}">
+                                <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                                Sair
+                            </a>
+                        </li>
                     </ul>
                 </li>
             </ul>

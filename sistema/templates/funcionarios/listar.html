@@ -11,7 +11,9 @@
                 <label class="d-flex" for="input-search">
                     <!-- nome ou matricula-->
                     <input type="text" class="form-control me-2" id="input-search" name="pesquisa" placeholder="Procure pelo nome do funcionário">
-                    <button class="btn" id="btn-default" type="submit">Pesquisar</button>
+                    <button class="btn" id="btn-default" type="submit">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                    </button>
                 </label>
             </form>
 
@@ -25,8 +27,8 @@
         <hr>    
 
         <div class="table-responsive">
-            <table class="table table-hover table-sm align-middle">
-                <thead class="table-primary">
+            <table class="table table-hover table align-middle">
+                <thead class="table">
                     <th scope="col">Status</th>
                     <th scope="col">Matrícula</th>
                     <th class="col">Foto</th>
@@ -71,7 +73,9 @@
                         {% if funcionario.ativo == True %}
                             <td>
                                 <a href="{{ url_for('editarFuncionario', id=funcionario.id ) }}">
-                                    <button class="btn btn-warning w-100">Editar</button>
+                                    <button class="btn btn-warning w-100">
+                                        <i class="fa-solid fa-pencil"></i>
+                                    </button>
                                 </a>
                             </td>
                             
@@ -79,7 +83,9 @@
                                 <form action="{{ url_for('desligarFuncionario', id=funcionario.id) }}" method="POST"
                                     onsubmit="return confirm('Desligar funcionário?');">
                                     <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
-                                    <button type="submit" class="btn btn-outline-danger w-100">Deletar</button>
+                                    <button type="submit" class="btn btn-outline-danger w-100">
+                                        <i class="fa-solid fa-remove"></i>
+                                    </button>
                                 </form>
                             </td>
                         {% else %}

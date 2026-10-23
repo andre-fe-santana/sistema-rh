@@ -30,4 +30,4 @@ metadata = MetaData(naming_convention=convention)
 db = SQLAlchemy(app, metadata=metadata)
 migrate = Migrate(app, db, render_as_batch=True)
 
-from sistema.views import homepage # Importa a view raiz "/" obrigatoriamente quando fizer o init
+from sistema.views import login # Importa a view raiz "/" obrigatoriamente quando fizer o init

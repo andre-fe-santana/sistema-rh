@@ -16,3 +16,85 @@
     color: var(--accent) !important;
 }
 
+#profileCard {
+
+    background-color: var(--accent);
+    color: white;
+
+}
+
+/* ------------------------- */
+
+#botoes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    grid-template-areas: 
+        "ponto         dashboard"
+        "equipe   documentos";
+    ;
+
+    gap: 1rem;
+    height: 12rem;
+}
+
+.ponto{
+    
+    grid-area: ponto;
+
+}
+
+.dashboard {
+
+    grid-area: dashboard;
+
+}
+
+.equipe {
+
+    grid-area: equipe;
+
+}
+
+.documentos {
+
+    grid-area: documentos;
+
+}
+
+
+.card {
+    background-color: #fff;
+    border-radius: 0.5rem;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    /* deixa o card respeitar a altura da célula */
+}
+
+.card a {
+    min-width: 100%;
+    min-height: 100%;
+    text-decoration: none;
+}
+
+.card button {
+    min-width: 100%;
+    min-height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.card i {
+    font-size: 1.5rem;
+}
+
+.card form {
+    min-width: 100%;
+    min-height: 100%;
+}

@@ -11,3 +11,8 @@
     border: none;
 
 }
+
+#span {
+    color: var(--accent) !important;
+}
+

@@ -629,3 +629,19 @@ class SugestaoForm(FlaskForm):
         db.session.add(sugestao)
 
         db.session.commit()
+
+class DocumentoForm(FlaskForm):
+
+    motivo = StringField('Motivo do Envio', validators=[DataRequired(), Length(max=200)])
+
+    tipo_documento = SelectField("Tipo de Documento", 
+        choices=[
+            ('', '-- Tipo --'), 
+            ('Atestado', 'Atestado'), 
+            ('Documento Pendente', 'Documento Pendente'), 
+        ],                                 
+        validators=[DataRequired()]
+    )
+
+    arquivo = FileField('Documento',
+        render_kw={'placeholder':'Documento'})

@@ -246,3 +246,4 @@ class CurtidaSugestao(db.Model):
 
     funcionario = db.relationship('Funcionario', backref='curtida_sugestao', lazy=True)
 
+# ---- DOCUMENTOS ----

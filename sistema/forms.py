@@ -614,22 +614,6 @@ class SugestaoForm(FlaskForm):
 
         self.categoria.choices = [(d.nome, d.nome) for d in Departamento.query.filter_by(ativo=True).all()]
 
-    def save(self):
-        
-        sugestao = Sugestao(
-            titulo = self.titulo.data,
-            descricao = self.descricao.data if self.descricao.data else None,
-            categoria = self.categoria.data,
-            aprovado = False,
-            data_criacao = datetime.now(),
-            ultima_modificacao = datetime.now(),
-            ativo = True,         
-        )
-
-        db.session.add(sugestao)
-
-        db.session.commit()
-
 class DocumentoForm(FlaskForm):
 
     motivo = StringField('Motivo do Envio', validators=[DataRequired(), Length(max=200)])

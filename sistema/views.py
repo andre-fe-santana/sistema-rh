@@ -72,19 +72,9 @@ def home():
 
     form = PontoForm() 
 
-    ultimo_ponto = Ponto.query.filter_by(
-        funcionario_id = current_user.id
-    ).order_by(
-        Ponto.data_registro.desc()
-    ).first()
+    ultimo_ponto = Ponto.query.filter_by(funcionario_id = current_user.id).order_by(Ponto.data_registro.desc()).first()
 
-    sugestoes = db.session.query(Sugestao
-    ).filter(
-        Sugestao.ativo == True,
-        Sugestao.aprovado == False,
-    ).order_by(
-        Sugestao.data_criacao
-    ).limit(3).all()
+    sugestoes = db.session.query(Sugestao).filter(Sugestao.ativo == True, Sugestao.aprovado == False,).order_by(Sugestao.data_criacao).limit(3).all()
 
     qtd_sugestoes = db.session.execute(
         text('''

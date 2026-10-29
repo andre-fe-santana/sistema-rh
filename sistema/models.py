@@ -253,7 +253,7 @@ class Documento(db.Model):
 
     id = db.Column(db.Integer, primary_key=True)
     funcionario_id = db.Column(db.Integer, db.ForeignKey('funcionario.id'), nullable=False)
-    gestor_id = db.Column(db.Integer, db.ForeignKey('funcionario.id'), nullable=False)
+    gestor_id = db.Column(db.Integer, db.ForeignKey('funcionario.id'))
     motivo = db.Column(db.String(200), nullable=False)
     tipo = db.Column(db.String(100), nullable=False)
     arquivo = db.Column(db.String(), nullable=False)
@@ -263,4 +263,14 @@ class Documento(db.Model):
     ultima_modificacao = db.Column(db.DateTime)
     motivo_rejeicao = db.Column(db.String(200))
 
-    gestor = db.relationship('Funcionario', backref='documento', lazy=True)
+    funcionario = db.relationship(
+        'Funcionario',
+        foreign_keys=[funcionario_id],
+        backref=db.backref('documentos_enviados', lazy=True)
+    )
+
+    aprovador = db.relationship(
+        'Funcionario', 
+        foreign_keys=[gestor_id],
+        backref=db.backref('documentos_aprovados', lazy=True)  # Nome único para evitar o conflito de duplicidade
+    )

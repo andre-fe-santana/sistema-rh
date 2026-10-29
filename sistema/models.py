@@ -247,3 +247,20 @@ class CurtidaSugestao(db.Model):
     funcionario = db.relationship('Funcionario', backref='curtida_sugestao', lazy=True)
 
 # ---- DOCUMENTOS ----
+
+class Documento(db.Model):
+    __tablename__ = "documento"
+
+    id = db.Column(db.Integer, primary_key=True)
+    funcionario_id = db.Column(db.Integer, db.ForeignKey('funcionario.id'), nullable=False)
+    gestor_id = db.Column(db.Integer, db.ForeignKey('funcionario.id'), nullable=False)
+    motivo = db.Column(db.String(200), nullable=False)
+    tipo = db.Column(db.String(100), nullable=False)
+    arquivo = db.Column(db.String(), nullable=False)
+    status = db.Column(db.String(50), nullable=False, default="Em Análise")
+    ativo = db.Column(db.Boolean(), nullable=False, default=True)
+    data_criacao = db.Column(db.DateTime, nullable=False, default=datetime.now)
+    ultima_modificacao = db.Column(db.DateTime)
+    motivo_rejeicao = db.Column(db.String(200))
+
+    gestor = db.relationship('Funcionario', backref='documento', lazy=True)

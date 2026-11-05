@@ -59,6 +59,10 @@
   min-height: 0;
 }
 
+.chart-area > div {
+  max-height: 100%;
+}
+
 .card-kpi {
   display: flex;
   flex-direction: column;
@@ -68,6 +72,6 @@
 }
 
 .valor {
-  font-size: 2rem; 
+  font-size: 2rem;
   font-weight: bold;
 }

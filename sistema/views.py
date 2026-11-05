@@ -1,5 +1,5 @@
 from sistema import app, db
-from flask import render_template, url_for , request , redirect , flash , abort
+from flask import render_template, url_for , request , redirect , flash , abort , send_from_directory
 from sistema.forms import *
 from sistema.models import *
 from datetime import datetime, time
@@ -7,6 +7,8 @@ from datetime import datetime, time
 from sqlalchemy import func, text
 
 from flask_login import LoginManager, login_user, login_required, logout_user, current_user
+
+
 
 lm = LoginManager(app)
 lm.login_view = 'login' #faz o redirecionamento para a view caso o usuário tente acessar sem logar
@@ -41,7 +43,7 @@ def login():
         user = db.session.query(Funcionario).filter_by(matricula=matricula, senha=senha).first()
 
         if not user:
-            flash('ERRO: Usuário não encontrado ou conta desativada', 'danger')
+            flash('Usuário não encontrado ou conta desativada', 'danger')
             return redirect(url_for('login'))
 
         login_user(user)
@@ -123,7 +125,7 @@ def meuPerfil():
 
     if request.method == 'GET':
         return render_template('usuarios/meu-perfil.html', usuario=usuario, **context)
-    
+
 @app.route('/minha-equipe', methods=['GET', 'POST'])
 @login_required
 def minhaEquipe():
@@ -381,7 +383,6 @@ def listarFuncionarios():
 def funcionario(id):
 
     funcionario = Funcionario.query.get_or_404(id)
-    print(funcionario.foto_perfil)
 
     beneficios = HistoricoBeneficio.query.filter(
         HistoricoBeneficio.funcionario_id == id, # Puxa os beneficios da funcionario escolhido 
@@ -507,7 +508,7 @@ def editarFuncionario(id):
             nome_imagem = str(uuid.uuid1())+ "_" + arquivo_imagem # Concatena o ID com o nome do arquivo
             
             # cria o caminho do arquivo
-            caminho_pasta = os.path.join(current_app.root_path, 'static', 'img', 'imagens-perfil')
+            caminho_pasta = os.path.join(current_app.root_path, 'upload', 'img', 'imagens-perfil')
             os.makedirs(caminho_pasta, exist_ok=True)
             caminho_completo = os.path.join(caminho_pasta, nome_imagem)
 
@@ -1535,6 +1536,126 @@ def descurtirSugestao(id):
 
     return redirect(url_for('listarSugestoes'))
 
+# ------------------------------------------
 
-# TODO - Editar Sugestao
-# TODO - Desativar Sugestao
+# -- DOCUMENTOS --
+
+# ---- Ver Lista de Documentos ----
+
+@app.route('/documentos/', methods=['GET', 'POST'])
+@login_required
+def listarDocumentos():
+
+    # Se for usuario comum
+    if current_user.acesso == "admin":
+        documentos = Documento.query.all()
+    else:
+        documentos = Documento.query.filter_by(
+            Documento.funcionario_id == current_user.id,
+            Documento.ativo == True
+        ).order_by(
+            Documento.data_criacao
+        ).all()
+
+    context = {
+        'titulo': 'Documentos',
+        'documentos': documentos,
+
+    }
+
+    return render_template('/documentos/listar.html', **context)
+
+# ---- Enviar Documento ----
+
+@app.route('/documentos/enviar', methods=['GET', 'POST'])
+@login_required
+def enviarDocumento():
+
+    form = DocumentoForm()
+
+    context = {
+        'titulo': 'Enviar Documento',
+        'form': form,
+    }
+
+    if form.validate_on_submit():
+        # verifica se o campo de arquivo foi preenchido
+        if form.arquivo.data: 
+            # Transforme a imagem em um string de caminho
+            arquivo_documento = secure_filename(form.arquivo.data.filename)
+            # UUID - Cria uma chave unica para o nome do arquivo para evitar duplicidade de nome de arquivo de usuarios
+            arquivo_nome = str(uuid.uuid1())+ "_" + arquivo_documento # Concatena o ID com o nome do arquivo
+
+            # cria o caminho do arquivo
+            caminho_pasta = os.path.join(current_app.root_path, 'upload', 'documentos', f'func_{current_user.id}')
+            os.makedirs(caminho_pasta, exist_ok=True)
+            caminho_completo = os.path.join(caminho_pasta, arquivo_nome)
+
+            arquivo = form.arquivo.data
+            arquivo.save(caminho_completo)
+
+        documento = Documento(
+            funcionario_id = current_user.id,
+            motivo = form.motivo.data,
+            tipo = form.tipo_documento.data,
+            arquivo = arquivo_nome,
+            ativo = True,
+            data_criacao = datetime.now(),
+            ultima_modificacao = datetime.now()
+        )
+
+        db.session.add(documento)
+        db.session.commit()
+                
+
+        return redirect(url_for('listarDocumentos'))
+
+    return render_template('/documentos/enviar.html', **context)
+
+# ---- Visualizar Documento ----
+
+@app.route('/documentos/ver/<int:func_id>/<filename>')
+@login_required
+def visualizarDocumento(func_id, filename):
+
+    #verificando se o usuario que entrou na route é o funcionario ou o admin
+    if current_user.id != func_id and current_user.acesso != 'admin':
+        abort(403, "Você não tem permissão para ver outros arquivos")
+
+    diretorio_funcionario = os.path.join(current_app.config['UPLOAD_FOLDER'], 'documentos', f'{func_id}')
+    
+    return send_from_directory(diretorio_funcionario, filename)
+
+# ---- Aprovar Documento ----
+
+@app.route('/documentos/<int:id>/aprovar')
+@login_required
+def aprovarDocumento(id):
+
+    documento = Documento.query.filter(id == id).first_or_404()
+
+    documento.status = "Aprovado"
+    documento.ultima_modificacao = datetime.now()
+    documento.gestor_id = current_user.id # id do admin que aprovou ela
+    db.session.commit()
+
+    return redirect(url_for('listarDocumentos'))
+
+# ---- Rejeitar Documento ----
+
+@app.route('/documentos/<int:id>/reprovar', methods=['GET', 'POST'])
+@login_required
+def reprovarDocumento(id):
+
+    documento = Documento.query.filter(id == id).first_or_404()
+
+    documento.status = "Rejeitado"
+    documento.ultima_modificacao = datetime.now()
+    documento.gestor_id = current_user.id # id do admin que aprovou ela
+
+    motivo_rejeicao = request.args.get('motivo_rejeicao') 
+    print(motivo_rejeicao)
+    
+    db.session.commit()
+
+    return redirect(url_for('listarDocumentos'))

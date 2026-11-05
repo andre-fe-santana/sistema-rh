@@ -184,7 +184,7 @@ class FuncionarioForm(FlaskForm):
             nome_imagem = str(uuid.uuid1())+ "_" + arquivo_imagem # Concatena o ID com o nome do arquivo
 
             # cria o caminho do arquivo
-            caminho_pasta = os.path.join(current_app.root_path, 'static', 'img', 'imagens-perfil')
+            caminho_pasta = os.path.join(current_app.root_path, 'upload', 'img', 'imagens-perfil')
             os.makedirs(caminho_pasta, exist_ok=True)
             caminho_completo = os.path.join(caminho_pasta, nome_imagem)
 
@@ -616,7 +616,12 @@ class SugestaoForm(FlaskForm):
 
 class DocumentoForm(FlaskForm):
 
-    motivo = StringField('Motivo do Envio', validators=[DataRequired(), Length(max=200)])
+    motivo = TextAreaField('Motivo do Envio', 
+        render_kw={
+            'placeholder':'Descreva o motivo do envio do documento',
+            'rows': 3
+        }, 
+        validators=[DataRequired(), Length(max=200)])
 
     tipo_documento = SelectField("Tipo de Documento", 
         choices=[
@@ -628,4 +633,10 @@ class DocumentoForm(FlaskForm):
     )
 
     arquivo = FileField('Documento',
-        render_kw={'placeholder':'Documento'})
+        render_kw={
+            'placeholder':'Documento',
+            'accept': '.pdf',
+        })
+
+
+    submit = SubmitField('Enviar Documento')

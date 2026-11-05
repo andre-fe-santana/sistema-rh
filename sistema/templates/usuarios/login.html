@@ -20,6 +20,15 @@
         <section>
           <button class="w-100 btn btn-primary btn-lg" id="btn-default" type="submit">Entrar</button>
         </section>
+        {% with messages = get_flashed_messages()  %}
+          {% if messages %}
+              <section class="mt-4 w-100">
+                {% for msg in messages %}
+                  <span class="alert alert-danger" role="alert">{{ msg }}</span>
+                {% endfor %}
+              </section>
+          {% endif %}
+      {% endwith %}
       </form>
     </div>
   </div>

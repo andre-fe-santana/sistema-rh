@@ -184,7 +184,7 @@ class FuncionarioForm(FlaskForm):
             nome_imagem = str(uuid.uuid1())+ "_" + arquivo_imagem # Concatena o ID com o nome do arquivo
 
             # cria o caminho do arquivo
-            caminho_pasta = os.path.join(current_app.root_path, 'static', 'img', 'imagens-perfil')
+            caminho_pasta = os.path.join(current_app.root_path, 'upload', 'img', 'imagens-perfil')
             os.makedirs(caminho_pasta, exist_ok=True)
             caminho_completo = os.path.join(caminho_pasta, nome_imagem)
 
@@ -614,18 +614,29 @@ class SugestaoForm(FlaskForm):
 
         self.categoria.choices = [(d.nome, d.nome) for d in Departamento.query.filter_by(ativo=True).all()]
 
-    def save(self):
-        
-        sugestao = Sugestao(
-            titulo = self.titulo.data,
-            descricao = self.descricao.data if self.descricao.data else None,
-            categoria = self.categoria.data,
-            aprovado = False,
-            data_criacao = datetime.now(),
-            ultima_modificacao = datetime.now(),
-            ativo = True,         
-        )
+class DocumentoForm(FlaskForm):
 
-        db.session.add(sugestao)
+    motivo = TextAreaField('Motivo do Envio', 
+        render_kw={
+            'placeholder':'Descreva o motivo do envio do documento',
+            'rows': 3
+        }, 
+        validators=[DataRequired(), Length(max=200)])
 
-        db.session.commit()
+    tipo_documento = SelectField("Tipo de Documento", 
+        choices=[
+            ('', '-- Tipo --'), 
+            ('Atestado', 'Atestado'), 
+            ('Documento Pendente', 'Documento Pendente'), 
+        ],                                 
+        validators=[DataRequired()]
+    )
+
+    arquivo = FileField('Documento',
+        render_kw={
+            'placeholder':'Documento',
+            'accept': '.pdf',
+        })
+
+
+    submit = SubmitField('Enviar Documento')

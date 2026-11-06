@@ -1,8 +1,8 @@
-"""novo bd para consultas
+"""primeiro migrate
 
-Revision ID: 661ccff71e57
+Revision ID: 2fc557c4d71d
 Revises: 
-Create Date: 2026-09-23 23:19:37.931969
+Create Date: 2026-10-26 10:39:06.390842
 
 """
 from alembic import op
@@ -10,7 +10,7 @@ import sqlalchemy as sa
 
 
 # revision identifiers, used by Alembic.
-revision = '661ccff71e57'
+revision = '2fc557c4d71d'
 down_revision = None
 branch_labels = None
 depends_on = None
@@ -47,7 +47,7 @@ def upgrade():
     sa.Column('id', sa.Integer(), autoincrement=True, nullable=False),
     sa.Column('titulo', sa.String(length=64), nullable=False),
     sa.Column('departamento_id', sa.Integer(), nullable=False),
-    sa.Column('lider_id', sa.Integer(), nullable=False),
+    sa.Column('lider_id', sa.Integer(), nullable=True),
     sa.Column('data_criacao', sa.Date(), nullable=False),
     sa.Column('ativo', sa.Boolean(), nullable=False),
     sa.ForeignKeyConstraint(['departamento_id'], ['departamento.id'], name=op.f('fk_equipe_departamento_id_departamento')),
@@ -71,18 +71,18 @@ def upgrade():
     )
     op.create_table('funcionario',
     sa.Column('id', sa.Integer(), nullable=False),
+    sa.Column('foto_perfil', sa.String(), nullable=True),
     sa.Column('nome_completo', sa.String(length=240), nullable=False),
     sa.Column('genero', sa.String(length=16), nullable=False),
     sa.Column('raca', sa.String(length=10), nullable=False),
     sa.Column('cpf', sa.String(length=14), nullable=False),
-    sa.Column('cep', sa.Integer(), nullable=False),
-    sa.Column('logradouro', sa.String(length=120), nullable=False),
-    sa.Column('numero', sa.Integer(), nullable=False),
-    sa.Column('complemento', sa.Integer(), nullable=True),
-    sa.Column('bairro', sa.String(length=64), nullable=False),
-    sa.Column('cidade', sa.String(length=36), nullable=False),
-    sa.Column('estado', sa.String(length=36), nullable=False),
-    sa.Column('telfixo', sa.String(length=13), nullable=False),
+    sa.Column('cep', sa.String(length=11), nullable=True),
+    sa.Column('logradouro', sa.String(length=100), nullable=True),
+    sa.Column('numero', sa.Integer(), nullable=True),
+    sa.Column('bairro', sa.String(length=100), nullable=True),
+    sa.Column('cidade', sa.String(length=100), nullable=True),
+    sa.Column('estado', sa.String(length=2), nullable=True),
+    sa.Column('telfixo', sa.String(length=13), nullable=True),
     sa.Column('celular', sa.String(length=17), nullable=False),
     sa.Column('matricula', sa.Integer(), nullable=False),
     sa.Column('email', sa.String(length=120), nullable=False),
@@ -91,13 +91,10 @@ def upgrade():
     sa.Column('data_admissao', sa.Date(), nullable=False),
     sa.Column('data_desligamento', sa.Date(), nullable=True),
     sa.Column('gestor_id', sa.Integer(), nullable=True),
-    sa.Column('contrato_id', sa.Integer(), nullable=True),
     sa.Column('departamento_id', sa.Integer(), nullable=True),
     sa.Column('filial_id', sa.Integer(), nullable=True),
     sa.Column('equipe_id', sa.Integer(), nullable=True),
-    sa.Column('status', sa.String(length=15), nullable=False),
     sa.Column('ativo', sa.Boolean(), nullable=False),
-    sa.ForeignKeyConstraint(['contrato_id'], ['contrato.id'], name=op.f('fk_funcionario_contrato_id_contrato')),
     sa.ForeignKeyConstraint(['departamento_id'], ['departamento.id'], name=op.f('fk_funcionario_departamento_id_departamento')),
     sa.ForeignKeyConstraint(['equipe_id'], ['equipe.id'], name=op.f('fk_funcionario_equipe_id_equipe')),
     sa.ForeignKeyConstraint(['filial_id'], ['filial.id'], name=op.f('fk_funcionario_filial_id_filial')),
@@ -113,6 +110,19 @@ def upgrade():
     sa.Column('ativo', sa.Boolean(), nullable=False),
     sa.PrimaryKeyConstraint('id')
     )
+    op.create_table('salario',
+    sa.Column('id', sa.Integer(), nullable=False),
+    sa.Column('valor_bruto', sa.Float(), nullable=False),
+    sa.Column('desconto_irpf', sa.Float(), nullable=False),
+    sa.Column('desconto_inss', sa.Float(), nullable=False),
+    sa.Column('desconto_vt', sa.Float(), nullable=False),
+    sa.Column('desconto_va_vr', sa.Float(), nullable=True),
+    sa.Column('valor_liquido', sa.Float(), nullable=False),
+    sa.Column('data_inicio', sa.Date(), nullable=False),
+    sa.Column('data_criacao', sa.Date(), nullable=False),
+    sa.Column('data_fim', sa.Date(), nullable=True),
+    sa.PrimaryKeyConstraint('id')
+    )
     op.create_table('beneficio',
     sa.Column('id', sa.Integer(), nullable=False),
     sa.Column('tipo', sa.String(length=64), nullable=False),
@@ -122,31 +132,23 @@ def upgrade():
     sa.ForeignKeyConstraint(['operadora_id'], ['operadora.id'], name=op.f('fk_beneficio_operadora_id_operadora')),
     sa.PrimaryKeyConstraint('id')
     )
-    op.create_table('contrato',
+    op.create_table('historico_cargo',
     sa.Column('id', sa.Integer(), nullable=False),
     sa.Column('hora_inicio', sa.Time(), nullable=False),
     sa.Column('hora_fim', sa.Time(), nullable=False),
-    sa.Column('almoco_inicio', sa.Time(), nullable=True),
-    sa.Column('almoco_fim', sa.Time(), nullable=True),
     sa.Column('tipo', sa.String(length=50), nullable=False),
-    sa.Column('data_inicio', sa.Date(), nullable=False),
-    sa.Column('data_fim', sa.Date(), nullable=False),
-    sa.Column('data_criacao', sa.Date(), nullable=False),
-    sa.Column('ativo', sa.Boolean(), nullable=False),
-    sa.Column('empresaterceira_id', sa.Integer(), nullable=True),
-    sa.ForeignKeyConstraint(['empresaterceira_id'], ['empresa_terceira.id'], name=op.f('fk_contrato_empresaterceira_id_empresa_terceira')),
-    sa.PrimaryKeyConstraint('id')
-    )
-    op.create_table('historico_cargo',
-    sa.Column('id', sa.Integer(), nullable=False),
     sa.Column('cargo_id', sa.Integer(), nullable=False),
     sa.Column('funcionario_id', sa.Integer(), nullable=False),
+    sa.Column('salario_id', sa.Integer(), nullable=True),
+    sa.Column('terceira_id', sa.Integer(), nullable=True),
     sa.Column('data_criacao', sa.Date(), nullable=False),
     sa.Column('data_inicio', sa.Date(), nullable=False),
-    sa.Column('data_fim', sa.Date(), nullable=False),
+    sa.Column('data_fim', sa.Date(), nullable=True),
     sa.Column('ativo', sa.Boolean(), nullable=True),
     sa.ForeignKeyConstraint(['cargo_id'], ['cargo.id'], name=op.f('fk_historico_cargo_cargo_id_cargo')),
     sa.ForeignKeyConstraint(['funcionario_id'], ['funcionario.id'], name=op.f('fk_historico_cargo_funcionario_id_funcionario')),
+    sa.ForeignKeyConstraint(['salario_id'], ['salario.id'], name=op.f('fk_historico_cargo_salario_id_salario')),
+    sa.ForeignKeyConstraint(['terceira_id'], ['empresa_terceira.id'], name=op.f('fk_historico_cargo_terceira_id_empresa_terceira')),
     sa.PrimaryKeyConstraint('id')
     )
     op.create_table('ponto',
@@ -156,21 +158,26 @@ def upgrade():
     sa.ForeignKeyConstraint(['funcionario_id'], ['funcionario.id'], name=op.f('fk_ponto_funcionario_id_funcionario')),
     sa.PrimaryKeyConstraint('id')
     )
-    op.create_table('salario',
+    op.create_table('sugestao',
     sa.Column('id', sa.Integer(), nullable=False),
     sa.Column('funcionario_id', sa.Integer(), nullable=False),
-    sa.Column('valor_bruto', sa.Float(), nullable=False),
-    sa.Column('desconto_irpf', sa.Float(), nullable=False),
-    sa.Column('desconto_inss', sa.Float(), nullable=False),
-    sa.Column('desconto_vt', sa.Float(), nullable=False),
-    sa.Column('desconto_va', sa.Float(), nullable=False),
-    sa.Column('desconto_vr', sa.Float(), nullable=False),
-    sa.Column('valor_liquido', sa.Float(), nullable=False),
-    sa.Column('data_inicio', sa.Date(), nullable=False),
-    sa.Column('data_criacao', sa.Date(), nullable=False),
-    sa.Column('data_fim', sa.Date(), nullable=True),
+    sa.Column('titulo', sa.String(length=240), nullable=False),
+    sa.Column('descricao', sa.String(), nullable=False),
+    sa.Column('categoria', sa.String(length=30), nullable=False),
+    sa.Column('aprovado', sa.Boolean(), nullable=True),
+    sa.Column('data_criacao', sa.DateTime(), nullable=False),
+    sa.Column('ultima_modificacao', sa.DateTime(), nullable=True),
     sa.Column('ativo', sa.Boolean(), nullable=False),
-    sa.ForeignKeyConstraint(['funcionario_id'], ['funcionario.id'], name=op.f('fk_salario_funcionario_id_funcionario')),
+    sa.ForeignKeyConstraint(['funcionario_id'], ['funcionario.id'], name=op.f('fk_sugestao_funcionario_id_funcionario')),
+    sa.PrimaryKeyConstraint('id')
+    )
+    op.create_table('curtida_sugestao',
+    sa.Column('id', sa.Integer(), nullable=False),
+    sa.Column('funcionario_id', sa.Integer(), nullable=False),
+    sa.Column('sugestao_id', sa.Integer(), nullable=False),
+    sa.Column('data_criacao', sa.DateTime(), nullable=False),
+    sa.ForeignKeyConstraint(['funcionario_id'], ['funcionario.id'], name=op.f('fk_curtida_sugestao_funcionario_id_funcionario')),
+    sa.ForeignKeyConstraint(['sugestao_id'], ['sugestao.id'], name=op.f('fk_curtida_sugestao_sugestao_id_sugestao')),
     sa.PrimaryKeyConstraint('id')
     )
     op.create_table('historico_beneficio',
@@ -191,11 +198,12 @@ def upgrade():
 def downgrade():
     # ### commands auto generated by Alembic - please adjust! ###
     op.drop_table('historico_beneficio')
-    op.drop_table('salario')
+    op.drop_table('curtida_sugestao')
+    op.drop_table('sugestao')
     op.drop_table('ponto')
     op.drop_table('historico_cargo')
-    op.drop_table('contrato')
     op.drop_table('beneficio')
+    op.drop_table('salario')
     op.drop_table('operadora')
     op.drop_table('funcionario')
     op.drop_table('filial')

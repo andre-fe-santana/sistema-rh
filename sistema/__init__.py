@@ -14,7 +14,8 @@ app = Flask(__name__)
 app.config['SQLALCHEMY_DATABASE_URI'] = os.getenv('DATABASE_URL') #definindo qual vai ser o endereco do banco de dados
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False # desabilita a checagem instantânea do bd a cada save 
 app.config['SECRET_KEY'] = os.getenv('SECRET_KEY')
-UPLOAD_FOLDER = 'static/img/imagens-perfil'
+
+UPLOAD_FOLDER = os.path.join(app.root_path, 'upload')
 app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
 
 #nomeia regras de registros unicos automaticamente

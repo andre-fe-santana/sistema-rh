@@ -1,0 +1,136 @@
+{% extends '.partials/base.html' %}
+
+{% block content %}
+    
+    <main class="container-fluid">
+
+        <div class="row">
+            <div class="col-10">
+                <h1>Documentos</h1>
+            </div>
+            <div class="col-2">
+                <a href="{{ url_for('enviarDocumento', id=current_user.id ) }}">
+                    <button class="btn w-100" id="btn-default">
+                        <i class="fa-solid fa-paper-plane"></i>
+                        Enviar Documento
+                    </button>
+                </a>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table">
+                    {% if current_user.acesso == "admin" %}
+                    <th class="col">Funcionário</th>
+                    {% endif %}
+                    <th class="col">Documento</th>
+                    <th class="col">Motivo</th>
+                    <th class="col">Enviado em</th>
+                    <th class="col">Tipo</th>
+                    <th class="col">Status</th>
+                    <th class="col">Motivo de Rejeição</th>
+                    <th class="col">Responsável</th>
+                    {% if current_user.acesso == "admin" %}
+                    <th class="col" colspan="2">Ações</th>
+                    {% endif %}
+                </thead>
+            <tbody>
+                {% if documentos %}
+                    {% for documento in documentos %}
+                        <tr>
+                            {% if current_user.acesso == "admin" %}
+                            <td>{{documento.funcionario.nome_completo}}</td>
+                            {% endif %}
+                            <td>
+                                <a class="text-decoration-none" href="{{ url_for('visualizarDocumento', func_id=documento.funcionario_id, filename=documento.arquivo) }}" target="_blank">
+                                    <i class="fa-solid fa-file"></i>
+                                    {{documento.nome_arquivo}}
+                                </a>
+                            </td>
+                            <td>{{documento.motivo}}</td>
+                            <td>{{documento.data_criacao.strftime("%d/%m/%y - %H:%M")}}</td>
+                            <td>{{documento.tipo}}</td>
+
+                            {% if documento.status == "Aprovado" %}
+                                <td><span class="badge text-bg-success">
+                                    {{ documento.status }}
+                                </span></td>
+                            {% elif documento.status == "Em Análise" %}
+                                <td><span class="badge text-bg-warning">
+                                    {{ documento.status }}
+                                </span></td>
+                            {% else %}
+                                <td><span class="badge text-bg-danger">
+                                    {{ documento.status }}
+                                </span></td>
+                            {% endif %}
+                            
+                            {% if documento.motivo_rejeicao %}
+                                <td>{{ documento.motivo_rejeicao }}</td>
+                            {% else %}
+                                <td>-</td>
+                            {% endif %}
+
+                            <td>{{ documento.aprovador.nome_completo }}</td>
+                            
+                            {% if current_user.acesso == "admin" %}
+                            <td>
+                                <a href="{{ url_for('aprovarDocumento', id=documento.id ) }}">
+                                    <button class="btn btn-success w-100">
+                                        <i class="fa-solid fa-check"></i>
+                                    </button>
+                                </a>
+                            </td>
+                            
+                            <td>
+                                <button class="btn btn-outline-danger w-100" data-bs-toggle="modal" data-bs-target="#formResposta{{ documento.id }}">
+                                    <i class="fa-solid fa-remove"></i>
+                                </button>
+                            </td>
+                            {% endif %}
+
+                        {% if current_user.acesso == "admin" %}
+                    
+                        <div class="modal fade" id="formResposta{{ documento.id }}" tabindex="-1" aria-labelledby="ModalLabel{{ documento.id }}" aria-hidden="true">
+                            <div class="modal-dialog">
+                                <div class="modal-content">
+
+                                    <!-- O action direciona direto para a rota Python passando o ID correto e o método é POST -->
+                                    <form method="POST" action="{{ url_for('reprovarDocumento', id=documento.id) }}">
+                                        <div class="modal-header">
+                                            <h1 class="modal-title fs-5" id="ModalLabel{{ documento.id }}">Rejeitar Arquivo - {{ documento.nome_arquivo }}</h1>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                        </div>
+                                        <div class="modal-body">
+                                            <textarea name="motivo" style="width: 100%;" cols="50" rows="10" placeholder="Descreva em detalhes o porquê do arquivo não ter sido aceito..." required></textarea>
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn btn-outline-danger" data-bs-dismiss="modal">Cancelar</button>
+                                            <button type="submit" class="btn btn-success">Enviar Mensagem</button>
+                                        </div>
+                                    </form>
+
+                                </div>
+                            </div>
+                        </div>
+
+                        {% endif %}
+                    
+                        </tr>
+                    {% endfor %}
+
+                {% else %}
+
+                    <div class="row">
+                        <div class="col-12 text-center m-2">Não há documentos cadastrados ainda</div>
+                    </div>
+                
+                {% endif %}
+            </tbody>
+            </table>
+        </div>
+        
+    </main>
+
+{% endblock %}

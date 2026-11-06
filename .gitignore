@@ -11,3 +11,4 @@ instance/
 .vscode/*.code-snippets
 *.code-workspace
 sistema/static/img/imagens-perfil/
+upload/

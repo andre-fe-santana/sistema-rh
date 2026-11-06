@@ -1549,8 +1549,9 @@ def listarDocumentos():
     # Se for usuario comum
     if current_user.acesso == "admin":
         documentos = Documento.query.all()
+
     else:
-        documentos = Documento.query.filter_by(
+        documentos = Documento.query.filter(
             Documento.funcionario_id == current_user.id,
             Documento.ativo == True
         ).order_by(
@@ -1587,7 +1588,7 @@ def enviarDocumento():
             arquivo_nome = str(uuid.uuid1())+ "_" + arquivo_documento # Concatena o ID com o nome do arquivo
 
             # cria o caminho do arquivo
-            caminho_pasta = os.path.join(current_app.root_path, 'upload', 'documentos', f'func_{current_user.id}')
+            caminho_pasta = os.path.join(current_app.root_path, 'upload', 'documentos', f'{current_user.id}')
             os.makedirs(caminho_pasta, exist_ok=True)
             caminho_completo = os.path.join(caminho_pasta, arquivo_nome)
 
@@ -1598,6 +1599,7 @@ def enviarDocumento():
             funcionario_id = current_user.id,
             motivo = form.motivo.data,
             tipo = form.tipo_documento.data,
+            nome_arquivo = arquivo_documento,
             arquivo = arquivo_nome,
             ativo = True,
             data_criacao = datetime.now(),
@@ -1632,10 +1634,13 @@ def visualizarDocumento(func_id, filename):
 @login_required
 def aprovarDocumento(id):
 
-    documento = Documento.query.filter(id == id).first_or_404()
+    getUserAcess()
+
+    documento = Documento.query.filter(Documento.id == id).first_or_404()
 
     documento.status = "Aprovado"
     documento.ultima_modificacao = datetime.now()
+    documento.motivo_rejeicao = None
     documento.gestor_id = current_user.id # id do admin que aprovou ela
     db.session.commit()
 
@@ -1643,19 +1648,19 @@ def aprovarDocumento(id):
 
 # ---- Rejeitar Documento ----
 
-@app.route('/documentos/<int:id>/reprovar', methods=['GET', 'POST'])
+@app.route('/documentos/<int:id>/reprovar', methods=['POST'])
 @login_required
 def reprovarDocumento(id):
 
-    documento = Documento.query.filter(id == id).first_or_404()
+    getUserAcess()
+
+    documento = Documento.query.filter(Documento.id == id).first_or_404()
 
     documento.status = "Rejeitado"
     documento.ultima_modificacao = datetime.now()
     documento.gestor_id = current_user.id # id do admin que aprovou ela
+    documento.motivo_rejeicao = request.form.get("motivo")
 
-    motivo_rejeicao = request.args.get('motivo_rejeicao') 
-    print(motivo_rejeicao)
-    
     db.session.commit()
 
     return redirect(url_for('listarDocumentos'))
